@@ -10,17 +10,17 @@ The game gets its own icon, opens full screen and works without internet.
 ## How it plays
 
 - **10 levels, 60 seconds each.** Each level has a goal. Reach it in 60 seconds to pass and go up a level; miss it and you can retry the level or start the game again from level 1.
-- **Every level plays differently:**
+- **Every level plays differently**, in its own room with its own floor and furniture drawn around the edges:
   1. First night (kitchen): the basics.
-  2. The swarm: lots of cockroaches at once. Unlocks the slipper.
+  2. The swarm (living room): lots of cockroaches at once. Unlocks the slipper.
   3. Flickering light (bathroom): the bulb keeps going out.
-  4. Ladybird picnic: ladybirds everywhere, leave them alone. Unlocks the newspaper.
+  4. Ladybird picnic (patio): ladybirds everywhere, leave them alone. Unlocks the newspaper.
   5. Lights out (basement): you only see near your finger.
-  6. Armored roaches: shelled ones need two hits (one with the frying pan, unlocked here).
+  6. Armored roaches (garage): shelled ones need two hits (one with the frying pan, unlocked here).
   7. Marching lines (diner): lines march across; any that escape break your multiplier.
   8. The nest (pantry): smash the eggs before they hatch.
-  9. Midnight gold: golden roaches everywhere and every roach splits in two.
-  10. The Queen: a 90-second boss fight. Beating her completes the game.
+  9. Midnight gold (dining room): golden roaches everywhere and every roach splits in two.
+  10. The Queen (throne room): a 90-second boss fight. Beating her completes the game.
 - **Points:** 10 a cockroach. Smash in a row without missing to build a multiplier (x2 at 5, x3 at 10, x4 at 20). A miss resets it. Points double in the last 10 seconds. 1 to 3 stars per level.
 - **Game score:** points from every level you pass add up. A hits counter shows smashes during each level, and the game keeps a total of hits and the most hits per level. Passing levels in a row without failing earns a bonus: +100 for the 2nd, +200 for the 3rd, and so on. Failing (or quitting mid-level) resets it.
 - **Continue or start over:** the start screen continues your game where you left off, or starts a new one from level 1.

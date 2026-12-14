@@ -385,6 +385,13 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .field[data-scene="basement"]{background-color:#9a958c;background-image:radial-gradient(circle at 20% 30%,rgba(0,0,0,.08) 0 2px,transparent 3px),radial-gradient(circle at 70% 60%,rgba(255,255,255,.08) 0 2px,transparent 3px),linear-gradient(to right,rgba(60,55,48,.35) 3px,transparent 3px);background-size:23px 23px,31px 31px,240px 100%}
 .field[data-scene="diner"]{background-color:#f4efe4;background-image:conic-gradient(#232323 25%,transparent 0 50%,#232323 0 75%,transparent 0);background-size:110px 110px}
 .field[data-scene="pantry"]{background-color:#d9b98a;background-image:linear-gradient(to bottom,rgba(90,55,20,.35) 2px,transparent 2px),linear-gradient(to right,rgba(90,55,20,.18) 1px,transparent 1px);background-size:100% 46px,230px 46px}
+.decor{position:absolute;top:0;right:0;bottom:0;left:0;z-index:1;pointer-events:none;overflow:hidden}
+.decor div{position:absolute;filter:drop-shadow(0 5px 4px rgba(20,12,6,.35))}
+.decor svg{display:block;width:100%;height:100%;overflow:hidden}
+.field[data-scene="living"]{background-color:#c48a55;background-image:linear-gradient(to right,rgba(80,45,20,.45) 2px,transparent 2px),linear-gradient(to right,rgba(80,45,20,.45) 2px,transparent 2px),linear-gradient(to bottom,rgba(80,45,20,.5) 2px,transparent 2px),linear-gradient(to bottom,rgba(255,235,200,.12) 50%,transparent 50%);background-size:240px 76px,240px 76px,100% 38px,100% 76px;background-position:0 0,120px 38px,0 0,0 0}
+.field[data-scene="patio"]{background-color:#cbc2ae;background-image:linear-gradient(to right,#9c927e 3px,transparent 3px),linear-gradient(to right,#9c927e 3px,transparent 3px),linear-gradient(to bottom,#9c927e 3px,transparent 3px),radial-gradient(circle at 30% 40%,rgba(255,255,255,.18) 0 18px,transparent 30px);background-size:130px 140px,130px 140px,100% 70px,90px 70px;background-position:0 0,65px 70px,0 0,0 0}
+.field[data-scene="garage"]{background-color:#b7b4ad;background-image:radial-gradient(ellipse at 70% 60%,rgba(40,30,20,.28) 0 40px,transparent 70px),linear-gradient(to right,transparent calc(50% - 6px),#e8c23a calc(50% - 6px) calc(50% + 6px),transparent calc(50% + 6px)),radial-gradient(circle,rgba(0,0,0,.09) 1.5px,transparent 2px);background-size:420px 360px,100% 100%,17px 17px}
+.field[data-scene="dining"]{background-color:#8a5a34;background-image:repeating-linear-gradient(45deg,rgba(60,32,14,.5) 0 2px,transparent 2px 34px),repeating-linear-gradient(-45deg,rgba(255,220,170,.08) 0 17px,transparent 17px 34px)}
 .field[data-scene="throne"]{background-color:#5b2a4a;background-image:conic-gradient(#7a3a62 25%,transparent 0 50%,#7a3a62 0 75%,transparent 0);background-size:120px 120px}
 .field[data-month="10"]:not([data-scene]),.field[data-month="10"][data-scene="kitchen"]{background-color:#f6dcc0}
 .whack{position:absolute;z-index:2;pointer-events:none;animation:whack .32s ease-out forwards}
@@ -571,22 +578,22 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   var LEVELS = [
     { name: 'First night',      room: 'kitchen',  goal: 250, bugs: [1, 2, 3], at: [0, 7, 18], spd: 0.9,
       how: 'Smash as many as you can. Hit them in a row for a multiplier.' },
-    { name: 'The swarm',        room: 'kitchen',  goal: 400, bugs: [4, 5, 6], at: [0, 15, 30], spd: 0.75, slowUp: true, unlock: 'Slipper',
-      how: 'Lots of cockroaches at once, all the time. Keep tapping!' },
+    { name: 'The swarm',        room: 'living',  goal: 400, bugs: [4, 5, 6], at: [0, 15, 30], spd: 0.75, slowUp: true, unlock: 'Slipper',
+      how: 'The living room is crawling: lots of cockroaches at once, all the time. Keep tapping!' },
     { name: 'Flickering light', room: 'bath',     goal: 400, bugs: [2, 3], at: [0, 14], spd: 0.95, flicker: true, unlock: 'Bathroom',
       how: 'The bathroom bulb keeps going out. Keep smashing in the dark.' },
-    { name: 'Ladybird picnic',  room: 'kitchen',  goal: 500, bugs: [2, 3], at: [0, 14], spd: 1, picnic: 3, unlock: 'Newspaper',
-      how: 'Ladybirds everywhere. Smash the cockroaches, leave the ladybirds alone (-30).' },
+    { name: 'Ladybird picnic',  room: 'patio',  goal: 500, bugs: [2, 3], at: [0, 14], spd: 1, picnic: 3, unlock: 'Newspaper',
+      how: 'A picnic on the patio, and ladybirds everywhere. Smash the cockroaches, leave the ladybirds alone (-30).' },
     { name: 'Lights out',       room: 'basement', goal: 300, bugs: [2, 3], at: [0, 12], spd: 0.9, twist: 'dark', unlock: 'Basement',
       how: 'The basement has no light. You only see near your finger.' },
-    { name: 'Armored roaches',  room: 'basement', goal: 600, bugs: [2, 3], at: [0, 12], spd: 1, armor: 0.45, unlock: 'Frying pan',
-      how: 'Some cockroaches wear a hard shell: hit them twice (the frying pan does it in one). Worth 25.' },
+    { name: 'Armored roaches',  room: 'garage', goal: 600, bugs: [2, 3], at: [0, 12], spd: 1, armor: 0.45, unlock: 'Frying pan',
+      how: 'In the garage some cockroaches wear a hard shell: hit them twice (the frying pan does it in one). Worth 25.' },
     { name: 'Marching lines',   room: 'diner',    goal: 450, bugs: [1], at: [0], spd: 1, march: true, unlock: 'Diner',
       how: 'Lines of cockroaches march across the diner. Any that get away break your multiplier.' },
     { name: 'The nest',         room: 'pantry',   goal: 750, bugs: [2, 3], at: [0, 14], spd: 1, eggs: true, unlock: 'Pantry',
       how: 'Cockroaches lay eggs. Smash the eggs (20) before they hatch into babies.' },
-    { name: 'Midnight gold',    room: 'kitchen',  goal: 750, bugs: [2, 3, 4], at: [0, 10, 25], spd: 1.05, twist: 'split', gold: 0.35, dusk: true,
-      how: 'Golden cockroaches everywhere, and every cockroach splits in two.' },
+    { name: 'Midnight gold',    room: 'dining',  goal: 750, bugs: [2, 3, 4], at: [0, 10, 25], spd: 1.05, twist: 'split', gold: 0.35, dusk: true,
+      how: 'Midnight in the dining room: golden cockroaches everywhere, and every cockroach splits in two.' },
     { name: 'The Queen',        room: 'throne',   queen: true,
       how: 'The final battle: smash her guards, then hit her 10 times in 90 seconds.' }
   ];
@@ -825,9 +832,92 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function queenName(n){ return n <= 1 ? 'The Queen' : 'Queen ' + roman(n); }
   function title(){ return d.queens ? 'Royal Exterminator' : ''; }
 
+  /* ---------- Furniture around the edges of each room (seen from above) ---------- */
+  var K = 'stroke="#22170f" stroke-width="2.5" stroke-linejoin="round"';
+  var FURN = {     // [width, height, svg inside a viewBox of that size]
+    counter: [300, 74, '<rect x="2" y="-10" width="296" height="82" rx="4" fill="#d9c7a7" ' + K + '/><rect x="2" y="60" width="296" height="12" fill="#b59f7c" ' + K + '/>' +
+      '<rect x="36" y="10" width="78" height="44" rx="10" fill="#c9d2d6" ' + K + '/><circle cx="75" cy="32" r="4" fill="#22170f"/><path d="M75 4v10" ' + K + '/>' +
+      '<rect x="168" y="6" width="96" height="52" rx="4" fill="#2f2f33" ' + K + '/><circle cx="192" cy="20" r="8" fill="none" stroke="#666" stroke-width="3"/><circle cx="240" cy="20" r="8" fill="none" stroke="#666" stroke-width="3"/><circle cx="192" cy="44" r="8" fill="none" stroke="#666" stroke-width="3"/><circle cx="240" cy="44" r="10" fill="none" stroke="#c44" stroke-width="3"/>'],
+    fridge: [92, 96, '<rect x="2" y="-10" width="88" height="104" rx="6" fill="#eef1f2" ' + K + '/><path d="M2 40h88" ' + K + '/><path d="M70 50v26M70 14v16" stroke="#22170f" stroke-width="4" stroke-linecap="round"/>'],
+    table: [190, 190, '<circle cx="95" cy="95" r="70" fill="#a86a3c" ' + K + '/><circle cx="95" cy="95" r="54" fill="none" stroke="#8a5230" stroke-width="2"/>' +
+      '<rect x="78" y="0" width="34" height="26" rx="6" fill="#7a4a28" ' + K + '/><rect x="164" y="78" width="26" height="34" rx="6" fill="#7a4a28" ' + K + '/><ellipse cx="80" cy="84" rx="16" ry="11" fill="#f3ecd8" ' + K + '/>'],
+    bin: [54, 54, '<circle cx="27" cy="27" r="23" fill="#4f9d2e" ' + K + '/><circle cx="27" cy="27" r="15" fill="none" stroke="#2e6a18" stroke-width="3"/>'],
+    mat: [120, 60, '<rect x="4" y="4" width="112" height="52" rx="8" fill="#b4563a" ' + K + '/><rect x="14" y="14" width="92" height="32" rx="4" fill="none" stroke="#e8b28a" stroke-width="3" stroke-dasharray="6 5"/>'],
+    sofa: [250, 90, '<rect x="2" y="2" width="246" height="96" rx="18" fill="#3c6fa8" ' + K + '/><rect x="2" y="56" width="246" height="40" rx="10" fill="#2f5a8a" ' + K + '/>' +
+      '<rect x="28" y="8" width="94" height="46" rx="10" fill="#4f86c4" ' + K + '/><rect x="128" y="8" width="94" height="46" rx="10" fill="#4f86c4" ' + K + '/>'],
+    armchair: [100, 100, '<rect x="6" y="6" width="88" height="88" rx="18" fill="#c0563c" ' + K + '/><rect x="22" y="22" width="56" height="56" rx="10" fill="#d8735a" ' + K + '/>'],
+    tv: [200, 50, '<rect x="2" y="-10" width="196" height="56" rx="4" fill="#7a5a3e" ' + K + '/><rect x="40" y="4" width="120" height="14" rx="3" fill="#222" ' + K + '/><circle cx="20" cy="26" r="6" fill="#4f9d2e" ' + K + '/>'],
+    plant: [86, 86, '<g fill="#3f8a32" ' + K + '><ellipse cx="43" cy="18" rx="12" ry="20"/><ellipse cx="68" cy="43" rx="20" ry="12"/><ellipse cx="43" cy="68" rx="12" ry="20"/><ellipse cx="18" cy="43" rx="20" ry="12"/><ellipse cx="60" cy="22" rx="10" ry="16" transform="rotate(45 60 22)"/><ellipse cx="24" cy="62" rx="10" ry="16" transform="rotate(45 24 62)"/></g><circle cx="43" cy="43" r="13" fill="#b4563a" ' + K + '/>'],
+    rug: [260, 160, '<rect x="4" y="4" width="252" height="152" rx="10" fill="#b8475a" ' + K + '/><rect x="22" y="22" width="216" height="116" rx="6" fill="none" stroke="#f2c14e" stroke-width="5"/><rect x="60" y="52" width="140" height="56" rx="28" fill="none" stroke="#f2c14e" stroke-width="3"/>'],
+    tub: [110, 230, '<rect x="2" y="2" width="118" height="226" rx="36" fill="#fbfdff" ' + K + '/><rect x="18" y="18" width="84" height="194" rx="30" fill="#cfe7f1" ' + K + '/><circle cx="60" cy="196" r="5" fill="#22170f"/><path d="M60 230v-22" ' + K + '/>'],
+    toilet: [80, 110, '<rect x="6" y="-10" width="68" height="36" rx="6" fill="#fbfdff" ' + K + '/><ellipse cx="40" cy="68" rx="30" ry="38" fill="#fbfdff" ' + K + '/><ellipse cx="40" cy="70" rx="18" ry="24" fill="#cfe7f1" ' + K + '/>'],
+    vanity: [150, 70, '<rect x="2" y="-10" width="146" height="76" rx="4" fill="#e9d9c0" ' + K + '/><ellipse cx="75" cy="28" rx="40" ry="22" fill="#fbfdff" ' + K + '/><circle cx="75" cy="30" r="4" fill="#22170f"/>'],
+    bathmat: [130, 70, '<rect x="4" y="4" width="122" height="62" rx="20" fill="#f6a6b8" ' + K + '/><rect x="16" y="16" width="98" height="38" rx="14" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/>'],
+    grass: [60, 400, '<rect x="-20" y="-10" width="78" height="420" fill="#6fb04a" ' + K + '/><g stroke="#3f8a32" stroke-width="3" stroke-linecap="round"><path d="M14 30l6-14M30 70l-4-14M12 120l8-12M34 170l-5-14M16 220l7-13M30 270l-4-14M12 320l8-12M34 370l-5-14"/></g>'],
+    blanket: [200, 160, '<g transform="rotate(-8 100 80)"><rect x="14" y="14" width="172" height="132" fill="#fff" ' + K + '/><g fill="#d8352a" opacity=".9"><rect x="14" y="14" width="172" height="22"/><rect x="14" y="58" width="172" height="22"/><rect x="14" y="102" width="172" height="22"/></g><g fill="#d8352a" opacity=".55"><rect x="14" y="14" width="22" height="132"/><rect x="58" y="14" width="22" height="132"/><rect x="102" y="14" width="22" height="132"/><rect x="146" y="14" width="22" height="132"/></g><rect x="14" y="14" width="172" height="132" fill="none" ' + K + '/></g><rect x="110" y="60" width="56" height="40" rx="8" fill="#c99350" ' + K + '/><path d="M118 70h40M118 80h40M118 90h40" stroke="#8a5a20" stroke-width="2"/>'],
+    chair: [90, 90, '<rect x="10" y="10" width="70" height="70" rx="10" fill="#e8e2d0" ' + K + '/><path d="M10 26h70" ' + K + '/><path d="M22 40h46M22 52h46M22 64h46" stroke="#b8ae96" stroke-width="3"/>'],
+    boxes: [170, 130, '<rect x="4" y="4" width="90" height="80" fill="#c9965a" ' + K + '/><path d="M49 4v80" stroke="#e8d0a0" stroke-width="10"/><rect x="74" y="50" width="88" height="76" fill="#b98448" ' + K + '/><path d="M74 88h88" stroke="#e8d0a0" stroke-width="10"/>'],
+    washer: [100, 100, '<rect x="4" y="-10" width="92" height="106" rx="6" fill="#eef1f2" ' + K + '/><circle cx="50" cy="52" r="30" fill="#9fb8c8" ' + K + '/><circle cx="50" cy="52" r="20" fill="#c8dbe6"/><circle cx="20" cy="10" r="5" fill="#22170f"/>'],
+    heater: [100, 100, '<circle cx="50" cy="50" r="44" fill="#c9c9c9" ' + K + '/><circle cx="50" cy="50" r="30" fill="none" stroke="#999" stroke-width="3"/><path d="M50 6V-20" stroke="#8a7a5a" stroke-width="10"/>'],
+    pipes: [400, 30, '<path d="M0 12h400" stroke="#8a7a5a" stroke-width="12"/><path d="M0 12h400" stroke="#b09c74" stroke-width="5"/><g fill="#6a5a3a"><rect x="96" y="2" width="12" height="20" rx="2"/><rect x="246" y="2" width="12" height="20" rx="2"/></g>'],
+    bench: [300, 80, '<rect x="2" y="-10" width="296" height="86" fill="#8a6a44" ' + K + '/><path d="M2 20h296M2 48h296" stroke="#6e5232" stroke-width="2"/>' +
+      '<g fill="#9aa3ab" ' + K + '><path d="M40 22l50 14-4 8-50-14z"/><circle cx="36" cy="26" r="9"/><rect x="130" y="16" width="60" height="16" rx="3"/><rect x="186" y="12" width="16" height="24" rx="2" fill="#d8352a"/></g><rect x="230" y="8" width="56" height="44" rx="4" fill="#d8352a" ' + K + '/><path d="M240 18h36" ' + K + '/>'],
+    tires: [150, 110, '<g ' + K + '><circle cx="50" cy="56" r="44" fill="#2a2a2a"/><circle cx="50" cy="56" r="20" fill="#777"/><circle cx="110" cy="40" r="36" fill="#2a2a2a"/><circle cx="110" cy="40" r="16" fill="#777"/></g>'],
+    drum: [80, 80, '<circle cx="40" cy="40" r="36" fill="#2f6aa8" ' + K + '/><circle cx="40" cy="40" r="26" fill="none" stroke="#1f4a78" stroke-width="3"/><circle cx="52" cy="28" r="5" fill="#1f4a78"/>'],
+    booth: [100, 220, '<rect x="-10" y="4" width="70" height="212" rx="14" fill="#d8352a" ' + K + '/><path d="M-10 110h70" ' + K + '/><rect x="42" y="40" width="54" height="140" rx="6" fill="#e9e6df" ' + K + '/><circle cx="68" cy="80" r="12" fill="#fff" ' + K + '/><circle cx="68" cy="140" r="12" fill="#fff" ' + K + '/>'],
+    stools: [320, 90, '<rect x="0" y="-10" width="320" height="44" fill="#c9ccd0" ' + K + '/><rect x="0" y="22" width="320" height="10" fill="#e9e6df" ' + K + '/><g fill="#d8352a" ' + K + '><circle cx="40" cy="66" r="18"/><circle cx="120" cy="66" r="18"/><circle cx="200" cy="66" r="18"/><circle cx="280" cy="66" r="18"/></g>'],
+    jukebox: [100, 80, '<rect x="6" y="-10" width="88" height="86" rx="40" fill="#f2c14e" ' + K + '/><rect x="22" y="10" width="56" height="44" rx="20" fill="#9b4fd0" ' + K + '/><path d="M30 30h40M30 40h40" stroke="#f2c14e" stroke-width="3"/>'],
+    shelf: [320, 70, '<rect x="0" y="-10" width="320" height="76" fill="#a87a48" ' + K + '/><path d="M0 58h320" stroke="#7a5228" stroke-width="5"/>' +
+      '<g ' + K + '><circle cx="30" cy="26" r="16" fill="#e8c86a"/><circle cx="66" cy="26" r="16" fill="#d8352a"/><circle cx="102" cy="26" r="16" fill="#e8c86a"/><rect x="132" y="10" width="40" height="34" rx="4" fill="#4f9d2e"/><circle cx="198" cy="26" r="16" fill="#f3ecd8"/><circle cx="234" cy="26" r="16" fill="#c96a2a"/><rect x="260" y="10" width="44" height="34" rx="4" fill="#3c8fd0"/></g>'],
+    sacks: [160, 120, '<g ' + K + '><path d="M10 60c0-34 20-50 40-50s40 16 40 50-16 52-40 52-40-18-40-52z" fill="#d8c08a"/><path d="M80 70c0-30 18-44 36-44s36 14 36 44-14 44-36 44-36-14-36-44z" fill="#c9ae74"/></g><path d="M36 30h28M100 42h30" stroke="#8a6a34" stroke-width="3"/>'],
+    crate: [90, 90, '<rect x="6" y="6" width="78" height="78" fill="#c99350" ' + K + '/><path d="M6 6l78 78M84 6L6 84" stroke="#8a5a20" stroke-width="5"/><rect x="6" y="6" width="78" height="78" fill="none" ' + K + '/>'],
+    longtable: [120, 320, '<rect x="-30" y="10" width="110" height="300" rx="6" fill="#6e3f22" ' + K + '/><g fill="#4e2c16" ' + K + '><rect x="86" y="40" width="30" height="40" rx="6"/><rect x="86" y="140" width="30" height="40" rx="6"/><rect x="86" y="240" width="30" height="40" rx="6"/></g>' +
+      '<g fill="#f6e6a0" ' + K + '><rect x="14" y="90" width="12" height="12"/><rect x="14" y="210" width="12" height="12"/></g><circle cx="20" cy="88" r="7" fill="#ffcf4a" opacity=".9"/><circle cx="20" cy="208" r="7" fill="#ffcf4a" opacity=".9"/>'],
+    sideboard: [220, 56, '<rect x="2" y="-10" width="216" height="62" rx="4" fill="#5a3418" ' + K + '/><path d="M74 -10v62M146 -10v62" stroke="#3a1f0c" stroke-width="2"/><circle cx="60" cy="20" r="12" fill="#e9eef0" ' + K + '/><circle cx="160" cy="22" r="9" fill="#f2c14e" ' + K + '/>'],
+    clock: [70, 70, '<circle cx="35" cy="35" r="31" fill="#7a4a28" ' + K + '/><circle cx="35" cy="35" r="22" fill="#f3ecd8" ' + K + '/><path d="M35 35V19M35 35l10 6" stroke="#22170f" stroke-width="3" stroke-linecap="round"/>'],
+    throne: [160, 120, '<rect x="10" y="-10" width="140" height="80" rx="10" fill="#d4a017" ' + K + '/><rect x="36" y="20" width="88" height="70" rx="12" fill="#8a1c3a" ' + K + '/><g fill="#f6c21c" ' + K + '><circle cx="22" cy="10" r="10"/><circle cx="138" cy="10" r="10"/></g>'],
+    pillar: [80, 80, '<circle cx="40" cy="40" r="34" fill="#e0d6c2" ' + K + '/><circle cx="40" cy="40" r="22" fill="none" stroke="#b8ac94" stroke-width="4"/>'],
+    runner: [120, 900, '<rect x="10" y="0" width="100" height="900" fill="#b0202e" stroke="#f2c14e" stroke-width="5"/><rect x="24" y="0" width="72" height="900" fill="none" stroke="#f2c14e" stroke-width="2" stroke-dasharray="10 8"/>']
+  };
+  /* Where each room's furniture sits: [piece, corner or edge, x, y]. Corners: tl tr bl br; edges: t b l r (centred). Floor-level things first. */
+  var DECOR = {
+    kitchen:  [['mat', 'b', 0, 4], ['counter', 'tl', 0, 0], ['fridge', 'tr', 8, 0], ['table', 'bl', -70, -70], ['bin', 'br', 14, 14]],
+    living:   [['rug', 'c', 0, 0], ['tv', 't', 0, 0], ['sofa', 'b', 0, -16], ['armchair', 'tl', -10, 30], ['armchair', 'br', -10, 30], ['plant', 'tr', 6, 6], ['plant', 'bl', 4, 70]],
+    bath:     [['bathmat', 'c', 0, 60], ['tub', 'r', -10, 0], ['toilet', 'tl', 24, 0], ['vanity', 'bl', 20, -10]],
+    patio:    [['grass', 'l', -14, 0], ['grass', 'r', -14, 0, 180], ['blanket', 'br', 30, 20], ['plant', 'tl', 30, 8], ['plant', 'tr', 30, 8], ['chair', 't', 0, 6]],
+    basement: [['pipes', 't', 0, -4], ['boxes', 'tl', 0, 14], ['washer', 'tr', 8, 0], ['heater', 'br', 6, 6], ['boxes', 'bl', -20, -10]],
+    garage:   [['bench', 't', 0, 0], ['tires', 'bl', 6, 6], ['drum', 'br', 10, 10], ['drum', 'br', 90, 14]],
+    diner:    [['stools', 't', 0, 0], ['booth', 'l', 0, 40], ['booth', 'r', 0, 40, 180], ['jukebox', 'b', 0, 0]],
+    pantry:   [['shelf', 'tl', 0, 0], ['shelf', 'tr', 0, 0], ['sacks', 'br', 8, 6], ['crate', 'bl', 10, 10]],
+    dining:   [['rug', 'c', 0, 0], ['longtable', 'l', 0, 0], ['sideboard', 't', 30, 0], ['clock', 'tr', 14, 14], ['plant', 'br', 8, 8]],
+    throne:   [['runner', 'c', 0, 0], ['throne', 't', 0, 96], ['pillar', 'tl', 14, 14], ['pillar', 'tr', 14, 14], ['pillar', 'bl', 14, 14], ['pillar', 'br', 14, 14]]
+  };
+  var decorEl = document.createElement('div');
+  decorEl.className = 'decor';
+  field.insertBefore(decorEl, field.firstChild);
+  var decorFor = '';
+  function setScene(id){
+    field.setAttribute('data-scene', id);
+    decorFor = id; drawDecor();
+  }
+  function drawDecor(){
+    var list = DECOR[decorFor] || [], k = Math.max(0.75, Math.min(1.45, scale * 1.1)), html = '';
+    list.forEach(function(p){
+      var f = FURN[p[0]], w = f[0] * k, h = f[1] * k, a = p[1], dx = p[2] * k, dy = p[3] * k, x, y;
+      if (p[0] === 'grass' || p[0] === 'runner'){ h = H + 40; w = f[0] * k; }
+      x = a === 'tl' || a === 'bl' || a === 'l' ? dx : a === 'tr' || a === 'br' || a === 'r' ? W - w - dx : (W - w) / 2 + dx;
+      y = a === 't' || a === 'tl' || a === 'tr' ? dy : a === 'b' || a === 'bl' || a === 'br' ? H - h - dy : (H - h) / 2 + dy;
+      if (p[0] === 'grass' || p[0] === 'runner') y = -20;
+      html += '<div style="left:' + x.toFixed(0) + 'px;top:' + y.toFixed(0) + 'px;width:' + w.toFixed(0) + 'px;height:' + h.toFixed(0) + 'px' +
+        (p[4] ? ';transform:rotate(' + p[4] + 'deg)' : '') + '"><svg viewBox="0 0 ' + f[0] + ' ' + f[1] + '" preserveAspectRatio="none">' + f[2] + '</svg></div>';
+    });
+    decorEl.innerHTML = html;
+  }
+
   /* ---------- Bugs on the floor ---------- */
   function measure(){
     W = field.clientWidth; H = field.clientHeight;
+    drawDecor();
     scale = Math.max(0.75, Math.min(1.35, Math.min(W, H) / 620));
     for (var i = 0; i < bugs.length; i++){ size(bugs[i]); bugs[i].x = clampX(bugs[i].x); bugs[i].y = clampY(bugs[i].y); }
   }
@@ -1147,7 +1237,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     clearMarks(); clearBugs();
     CARDS.forEach(function(c){ $(c).hidden = true; });
     quitBtn.hidden = false;
-    field.setAttribute('data-scene', scene());
+    setScene(scene());
     field.classList.remove('dark', 'last10');
     field.classList.toggle('night', R.night || !!(R.L && R.L.dusk));
     field.classList.toggle('lightsout', R.twist === 'dark' || !!R.peppers.dark);
@@ -1823,7 +1913,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (bits.length) bits[0] = bits[0].charAt(0).toUpperCase() + bits[0].slice(1);
     $('start-best').textContent = bits.length ? bits.join(', ') + '. ' + got + ' of ' + BADGES.length + ' stickers.' :
       'Tap a cockroach to smash it. Score the goal in 60 seconds to pass each level.';
-    field.setAttribute('data-scene', d.runDone ? 'kitchen' : lev.room);
+    setScene(d.runDone ? 'kitchen' : lev.room);
     showOnly('start');
   }
   $('pick-tool').addEventListener('click', function(e){
