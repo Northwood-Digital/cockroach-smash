@@ -12,11 +12,11 @@ The game gets its own icon, opens full screen and works without internet.
 - **10 levels, 60 seconds each.** Each level has a goal. Reach it in 60 seconds to pass and go up a level; miss it and you can retry the level or start the game again from level 1.
 - **Every level plays differently**, in its own room with its own floor and furniture around the edges. Cockroaches hide under the furniture; tap it to scare them out:
   1. First night (kitchen): the basics.
-  2. The swarm (living room): lots of cockroaches at once. Unlocks the slipper.
+  2. The swarm (living room): lots of cockroaches at once. Unlocks the slipper power-up.
   3. Flickering light (bathroom): the bulb keeps going out (in the dark, the torch works as in level 5).
   4. Ladybird picnic (patio): ladybirds everywhere, leave them alone. Unlocks the newspaper.
   5. Lights out (basement): you only see near the torch. On a phone, hold one finger down as the torch and drag it about, and tap with another finger to smash. With a mouse the light follows the pointer.
-  6. Armored roaches (garage): shelled ones need two hits (one with the frying pan, unlocked here).
+  6. Armored roaches (garage): shelled ones need two hits (one with the frying pan power-up, unlocked here).
   7. Marching lines (diner): fast lines march across; each one that escapes costs 5 points and breaks your multiplier.
   8. The nest (pantry): smash the eggs before they hatch.
   9. Midnight gold (dining room): golden roaches everywhere and every roach splits in two.
@@ -26,6 +26,7 @@ The game gets its own icon, opens full screen and works without internet.
 - **Continue or start over:** the start screen continues your game where you left off, or starts a new one from level 1.
 - **The Queen's diary:** each time you beat her she drops a new page of her diary (8 funny pages). Reread them from the start screen.
 - **After the Queen:** rematches against a stronger Queen each time, peppers for better trophies, crowns for speed, finishing moves, gold slipper, Night Infestation, secret roaches.
+- **Power-ups:** you smash with your finger. Tools you unlock (slipper after level 1, newspaper after level 3, frying pan after level 5, gold slipper for beating the Queen) sit in the power-up bar at the bottom of the screen. Tap one during a level for 10 seconds of wider hits (the pan and gold slipper also crack shells in one hit). Each one works once per level and comes back at the next level.
 - **Music and sound:** seven tunes made in the game, with no sound files: Sunny kitchen (cheerful), Brave slipper march, Roach rock, Kitchen jig (Celtic), Cozy evening (calm instrumental), Jingle Bells and Deck the Halls (Jingle Bells is the default in December). New tunes go in the `TRACKS` list in the script. The Options screen (on the start screen) has switches and volume sliders for sound effects and music, and the tune picker (a thin music bar under the top bar is there during play too: tap the tune name to switch tunes, drag the slider for music volume, or tap the gear to pause and open Options); the speaker button at the top turns sound effects on or off, and the music note button next to it turns the music on or off.
 - **Every day:** a daily challenge with a different twist (does not change your game).
 
