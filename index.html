@@ -156,6 +156,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <div class="modes">
       <button class="mode" id="btn-daily" type="button"><b>Daily challenge</b><small id="daily-what"></small></button>
       <button class="mode queen" id="btn-queen" type="button"><b id="queen-label">The Queen</b><small id="queen-what"></small></button>
+      <button class="mode palace" id="btn-palace" type="button" hidden><b>Queen's palace</b><small id="palace-what"></small></button>
     </div>
     <h3 class="pick-h">Your power-ups</h3>
     <div class="picker info" id="pick-tool" aria-label="Power-ups"></div>
@@ -220,6 +221,14 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <div class="tracks" id="opt-tracks" aria-label="Choose the music"></div>
     <p class="small">Tap a tune to hear it. The speaker and music note buttons at the top work too.</p>
     <button class="play" id="btn-options-close" type="button">Back</button>
+  </section>
+
+  <section class="card" id="palace" hidden>
+    <h2>The Queen's palace</h2>
+    <p class="small" id="palace-sub"></p>
+    <ol class="plist" id="palace-list"></ol>
+    <button class="play" id="btn-palace-go" type="button">Play</button>
+    <p class="links"><button class="linkbtn" id="btn-palace-back" type="button">Back</button></p>
   </section>
 
   <section class="card" id="book" hidden>
@@ -431,6 +440,12 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .field[data-scene="garage"]{background-color:#b7b4ad;background-image:radial-gradient(ellipse at 70% 60%,rgba(40,30,20,.28) 0 40px,transparent 70px),linear-gradient(to right,transparent calc(50% - 6px),#e8c23a calc(50% - 6px) calc(50% + 6px),transparent calc(50% + 6px)),radial-gradient(circle,rgba(0,0,0,.09) 1.5px,transparent 2px);background-size:420px 360px,100% 100%,17px 17px}
 .field[data-scene="dining"]{background-color:#8a5a34;background-image:repeating-linear-gradient(45deg,rgba(60,32,14,.5) 0 2px,transparent 2px 34px),repeating-linear-gradient(-45deg,rgba(255,220,170,.08) 0 17px,transparent 17px 34px)}
 .field[data-scene="throne"]{background-color:#5b2a4a;background-image:conic-gradient(#7a3a62 25%,transparent 0 50%,#7a3a62 0 75%,transparent 0);background-size:120px 120px}
+.field[data-scene="attic"]{background-color:#b89a72;background-image:radial-gradient(circle at 30% 40%,rgba(255,255,255,.18) 0 1px,transparent 2px),linear-gradient(to right,rgba(70,45,20,.45) 3px,transparent 3px),linear-gradient(to bottom,rgba(255,240,210,.12),rgba(60,40,20,.15));background-size:23px 31px,96px 100%,100% 100%}
+.field[data-scene="roof"]{background-color:#a4473a;background-image:radial-gradient(ellipse 30px 18px at 50% 100%,#8c3a2f 96%,transparent),radial-gradient(ellipse 30px 18px at 0 50%,#b55245 96%,transparent),radial-gradient(ellipse 30px 18px at 100% 50%,#b55245 96%,transparent);background-size:60px 36px}
+.field[data-scene="sewer"]{background-color:#3f4a3c;background-image:linear-gradient(to right,transparent 42%,#2f5560 42% 58%,transparent 58%),linear-gradient(to right,rgba(0,0,0,.3) 2px,transparent 2px),linear-gradient(to bottom,rgba(0,0,0,.3) 2px,transparent 2px);background-size:100% 100%,44px 30px,44px 30px}
+.field[data-scene="laundry"]{background-color:#eef4fb;background-image:conic-gradient(#9cc3e6 25%,transparent 0 50%,#9cc3e6 0 75%,transparent 0);background-size:36px 36px}
+.field[data-scene="royal"]{background-color:#1f4a3a;background-image:conic-gradient(#c9a227 25%,transparent 0 50%,#c9a227 0 75%,transparent 0);background-size:90px 90px}
+.roach.queen.king svg{filter:hue-rotate(160deg) saturate(1.5) brightness(.8) drop-shadow(0 0 12px rgba(0,160,120,.8))}
 .field[data-month="10"]:not([data-scene]),.field[data-month="10"][data-scene="kitchen"]{background-color:#f6dcc0}
 .whack{position:absolute;z-index:5;pointer-events:none;animation:whack .32s ease-out forwards}
 .whack svg{display:block;width:100%;height:100%}
@@ -500,6 +515,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .book .b.locked .medal{background:#d8c890;color:#8a7a50;border-color:#8a7a50;box-shadow:none}
 .book .b.locked{opacity:.75}
 @media (max-width:420px){.book{grid-template-columns:repeat(3,1fr)}}
+.plist{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:5px;text-align:left}
+.plist li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;border:2px solid var(--ink);border-radius:8px;background:rgba(253,246,227,.6);font-size:13px}
+.plist li.now{background:var(--paper);box-shadow:0 0 0 3px var(--tomato)}
+.plist li.locked{opacity:.5}
+.plist .linkbtn{text-decoration:none;font-size:15px;padding:0;text-align:left}
 .ladder{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column-reverse;gap:4px;text-align:left}
 .ladder li{display:flex;align-items:center;gap:10px;padding:5px 8px;border:2px solid var(--ink);border-radius:8px;background:rgba(253,246,227,.6);font-size:14px;line-height:1.2}
 .ladder li b{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--hazard);font:400 16px/1 var(--display)}
@@ -691,6 +711,20 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     { name: 'The Queen',        room: 'throne',   queen: true, unlock: 'Golden hour',
       how: 'The final battle: smash 12 guards, then hit her 10 times in 90 seconds. Her shield comes back halfway.' }
   ];
+  /* The Queen's palace: a bonus world that opens after the Queen is beaten. Same fields as LEVELS. */
+  var PALACE = [
+    { name: 'The dusty attic',  room: 'attic',   goal: 650, bugs: [3, 4], at: [0, 15], spd: 1.1, flicker: true,
+      how: 'Up in the attic the old lamp flickers. Keep smashing in the dark: hold one finger as a torch.' },
+    { name: 'The rooftop',      room: 'roof',    goal: 650, bugs: [2], at: [0], spd: 1.15, march: true,
+      how: 'Lines of roaches march over the roof tiles. Every one that gets away costs 5 points.' },
+    { name: 'The sewer',        room: 'sewer',   goal: 450, bugs: [3, 4], at: [0, 12], spd: 1.05, twist: 'dark',
+      how: 'Pitch dark down in the sewer. Hold one finger as a torch and tap with another to smash.' },
+    { name: 'Laundry day',      room: 'laundry', goal: 850, bugs: [3, 4], at: [0, 15], spd: 1.1, eggs: true, armor: 0.35,
+      how: 'Roaches in the laundry: shelled ones, and eggs everywhere. Use your power-ups!' },
+    { name: 'The Roach King',   room: 'royal',   king: true,
+      how: "The Queen's husband guards the royal kitchen. He is bigger and tougher than any Queen so far." }
+  ];
+  var palIdx = 0, kingFight = false;
   /* ================================= */
 
   function $(id){ return document.getElementById(id); }
@@ -698,7 +732,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       bar = $('clockbar'), clockEl = $('clock'), statTime = $('stat-time'), statScore = $('stat-score'),
       startCard = $('start'), endCard = $('end'), playBtn = $('btn-play'), againBtn = $('btn-again'),
       quitBtn = $('btn-quit'), soundBtn = $('btn-sound'), tpl = $('roach-tpl'), spotEl = $('spot');
-  var CARDS = ['start', 'end', 'qprep', 'path', 'book', 'diary', 'options'];
+  var CARDS = ['start', 'end', 'qprep', 'path', 'book', 'diary', 'options', 'palace'];
 
   var splash = $('splash');
   if (splash) $('sp-run').appendChild(tpl.content.cloneNode(true));
@@ -1149,7 +1183,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     { id: 'daily',  icon: 'cal',   name: 'Daily visitor', how: 'Play 7 daily challenges' },
     { id: 'k',      icon: 'crown', name: 'Thousand',      how: '1,000 smashed in total' },
     { id: 'queen',  icon: 'queen', name: 'Queen slayer',  how: 'Beat the Queen Cockroach' },
-    { id: 'double', icon: 'two',   name: 'Double smash',  how: 'Smash two cockroaches with one hit' }
+    { id: 'double', icon: 'two',   name: 'Double smash',  how: 'Smash two cockroaches with one hit' },
+    { id: 'king',   icon: 'crown', name: 'King slayer',   how: "Beat the Roach King in the Queen's palace" }
   ];
   var LADY_SVG = '<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(50 50) rotate(90)">' +
     '<ellipse cx="2" cy="5" rx="15" ry="17" fill="#000" opacity=".25"/>' +
@@ -1260,7 +1295,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   $('powerbar').addEventListener('click', function(e){   // keyboard
     if (e.detail) return; var b = e.target.closest('.pu'); if (b && !b.disabled) usePower(b.getAttribute('data-id'));
   });
-  function scene(){ return mode === 'queen' ? 'throne' : mode === 'daily' ? 'kitchen' : lvl().room; }
+  function scene(){ return mode === 'queen' ? (R && R.king ? 'royal' : 'throne') : mode === 'daily' ? 'kitchen' : mode === 'palace' ? PALACE[palIdx].room : mode === 'endless' ? 'kitchen' : lvl().room; }
   function qLevel(){ return d.queens + 1; }
   function roman(n){ var r = '', v = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]; v.forEach(function(p){ while (n >= p[0]){ r += p[1]; n -= p[0]; } }); return r; }
   function queenName(n){ return n <= 1 ? 'The Queen' : 'Queen ' + roman(n); }
@@ -1324,6 +1359,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     diner:    [['stools', 't', 0, 0], ['booth', 'l', 0, 40], ['booth', 'r', 0, 40, 180], ['jukebox', 'b', 0, 0]],
     pantry:   [['shelf', 'tl', 0, 0], ['shelf', 'tr', 0, 0], ['sacks', 'br', 8, 6], ['crate', 'bl', 10, 10]],
     dining:   [['rug', 'c', 0, 0], ['longtable', 'l', 0, 0], ['sideboard', 't', 30, 0], ['clock', 'tr', 14, 14], ['plant', 'br', 8, 8]],
+    attic:    [['rug', 'c', 0, 0], ['boxes', 'tl', 0, 10], ['boxes', 'br', 0, 10, 180], ['crate', 'bl', 10, 10], ['chair', 'tr', 16, 16]],
+    roof:     [['pipes', 't', 0, -4], ['plant', 'tl', 16, 40], ['plant', 'br', 16, 16], ['crate', 'bl', 12, 12]],
+    sewer:    [['pipes', 't', 0, -4], ['pipes', 'b', 0, -4, 180], ['drum', 'tl', 14, 40], ['drum', 'br', 14, 40], ['crate', 'tr', 12, 40]],
+    laundry:  [['bathmat', 'c', 0, 40], ['washer', 'tl', 8, 0], ['washer', 'tr', 8, 0], ['sacks', 'br', 8, 6], ['boxes', 'bl', -20, -10]],
+    royal:    [['runner', 'c', 0, 0], ['throne', 't', 0, 96], ['pillar', 'tl', 14, 14], ['pillar', 'tr', 14, 14], ['pillar', 'bl', 14, 14], ['pillar', 'br', 14, 14]],
     throne:   [['runner', 'c', 0, 0], ['throne', 't', 0, 96], ['pillar', 'tl', 14, 14], ['pillar', 'tr', 14, 14], ['pillar', 'bl', 14, 14], ['pillar', 'br', 14, 14]]
   };
   var FLAT = { mat: 1, rug: 1, bathmat: 1, runner: 1, grass: 1, pipes: 1 };   // flat on the floor: nothing hides under these
@@ -1711,7 +1751,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function newRound(m){
     return { pu: { on: null, until: 0, used: {} }, mode: m, pts: 0, hits: 0, taps: 0, misses: 0, streak: 0, bestStreak: 0, mult: 1, golds: 0, ladies: 0, badges: [],
              night: (m === 'normal') && d.night && d.queens > 0, twist: '', peppers: {}, dbl: false, t0: clock,
-             L: m === 'normal' ? lvl() : null, camp: m === 'normal' || (m === 'queen' && qCamp), marched: 0, escaped: 0 };
+             L: m === 'normal' ? lvl() : m === 'palace' ? PALACE[palIdx] : null, camp: m === 'normal' || (m === 'queen' && qCamp && !kingFight),
+             king: m === 'queen' && kingFight, marched: 0, escaped: 0 };
   }
   function every(a){ return rnd(a[0], a[1]); }
   function goldEvery(){ return every(GOLD_EVERY) * (R.L && R.L.gold ? R.L.gold : 1); }
@@ -1722,6 +1763,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (m === 'normal' && lvl().queen) return showQprep(true);
     mode = m;
     R = newRound(m);
+    kingFight = false;
     if (m === 'daily') R.twist = TWISTS[dayNum() % TWISTS.length].id;
     if (R.L && R.L.twist) R.twist = R.L.twist;
     if (m === 'queen') PEPPERS.forEach(function(p){ R.peppers[p.id] = !!d.peppers[p.id]; });
@@ -1749,12 +1791,13 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (m === 'queen') queenStart();
     else {
       if (m === 'daily'){ var tw = TWISTS[dayNum() % TWISTS.length]; banner(tw.name, tw.how); }
+      else if (m === 'palace') banner('Palace ' + (palIdx + 1) + ' of 5', R.L.name + ': get ' + fmt(R.L.goal) + ' points');
       else banner('Level ' + lv(), R.L.name + ': get ' + fmt(R.L.goal) + ' points');
       refill();
     }
     drawScore(); drawMult(); drawClock(); drawLevel(); drawPower();
     var fresh1 = powers().filter(function(u){ return !(d.puSeen || {})[u.id]; })[0];
-    if (fresh1){ var r0 = R; setTimeout(function(){ if (R === r0 && state === 'play' && !R.pu.on) banner('New power-up: ' + fresh1.name + '!', 'Tap it in the bar at the bottom'); }, 2000); }
+    if (fresh1){ var r0 = R; setTimeout(function(){ if (R === r0 && state === 'play' && !R.pu.on) banner('New power-up!', 'Tap the ' + fresh1.name + ' in the bar at the bottom'); }, 2000); }
   }
 
   function wanted(){
@@ -1860,25 +1903,27 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   /* ---------- The Queen ---------- */
   function qHits(q){ return 10 + 3 * (q - 1); }     // hits to beat Queen number q
   function qGuards(q){ return 12 + 3 * (q - 1); }   // guards to smash before her shield drops
+  function bossName(q){ return R && R.king ? 'The Roach King' : queenName(q); }
   function queenStart(){
-    var q = qLevel();
-    R.q = { lvl: q, stage: 1, guards: 0, need: qGuards(q), max: qHits(q), nextEgg: 0, nextDash: 0, nextTele: 0, tele: null, reshield: false };
+    var q = R.king ? 3 : qLevel();
+    R.q = { lvl: q, stage: 1, guards: 0, need: R.king ? 14 : qGuards(q), max: R.king ? 15 : qHits(q), nextEgg: 0, nextDash: 0, nextTele: 0, tele: null, reshield: false };
     R.q.hp = R.q.max;
     var sp = 0.8 * (1 + 0.1 * (q - 1)) * (R.peppers.fast ? 1.4 : 1);
     R.queen = makeBug('queen', { x: W / 2, y: H * 0.3, a: Math.PI / 2, size: 2.6, speed: sp });
     R.queen.pauseUntil = Infinity;
     R.queen.el.classList.add('shield');
+    if (R.king) R.queen.el.classList.add('king');
     $('qbar').hidden = false;
-    $('qname').textContent = queenName(q);
+    $('qname').textContent = bossName(q);
     drawQueen();
-    banner(queenName(q), 'Smash her guards first');
+    banner(bossName(q), R.king ? 'Smash his guards first' : 'Smash her guards first');
     snd('roar');
     refill();
   }
   function drawQueen(){
     var q = R.q;
     $('qhp').style.width = Math.max(0, q.hp / q.max * 100) + '%';
-    $('qinfo').textContent = q.stage === 1 ? (q.reshield ? 'Shield up! Guards: ' + (5 - (q.need - q.guards)) + ' of 5' : 'Smash her guards: ' + q.guards + ' of ' + q.need) :
+    $('qinfo').textContent = q.stage === 1 ? (q.reshield ? 'Shield up! Guards: ' + (5 - (q.need - q.guards)) + ' of 5' : (R.king ? 'Smash his guards: ' : 'Smash her guards: ') + q.guards + ' of ' + q.need) :
       (q.stage === 3 ? 'Furious! ' : '') + q.hp + (q.hp === 1 ? ' hit' : ' hits') + ' left';
   }
   function guardDown(){
@@ -2227,6 +2272,31 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
         snd('sad');
       }
       if (R.night) o.more += ' Night Infestation is on.';
+    } else if (mode === 'palace'){
+      var PL = R.L, ix = palIdx, pst = starsFor(p, PL.goal);
+      o.cells.push(['Stars', starText(pst)]);
+      d.palStars = d.palStars || {};
+      if (p >= PL.goal){
+        d.palStars[ix] = Math.max(d.palStars[ix] || 0, pst);
+        if ((d.palaceAt || 0) <= ix) d.palaceAt = ix + 1;
+        var pn = PALACE[ix + 1];
+        o.title = 'Palace room ' + (ix + 1) + ' cleared!';
+        o.rank = 'Goal ' + fmt(PL.goal) + ' &#10003;';
+        o.more = 'Next: ' + pn.name + '. ' + pn.how;
+        o.again = pn.king ? 'Fight the Roach King' : 'Next palace room';
+        o.onAgain = function(){ palIdx = ix + 1; if (PALACE[palIdx].king){ kingFight = true; startRound('queen'); } else startRound('palace'); };
+        lastShare = 'I cleared ' + PL.name + " in the Queen's palace of Cockroach Smash with " + fmt(p) + ' points!';
+        snd('chime', true);
+      } else {
+        o.title = PL.name + ': not this time';
+        o.word = 'points, needed ' + fmt(PL.goal);
+        o.rank = 'Just ' + fmt(PL.goal - p) + ' more points.';
+        o.more = 'Palace rooms do not change your game. Try again as often as you like.';
+        o.again = 'Try again';
+        o.onAgain = function(){ startRound('palace'); };
+        snd('sad');
+      }
+      o.rewards = false;
     } else if (mode === 'daily'){
       var t = today(), tw = TWISTS[dayNum() % TWISTS.length];
       if (d.daily.date !== t){ d.daily = { date: t, best: 0 }; d.dailyDays++; }
@@ -2257,11 +2327,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (camp) failLevel();
     keep();
     showEnd({
-      title: camp ? 'Level 10 failed' : 'So close!', big: q.stage === 1 ? q.max : q.hp, word: q.stage === 1 ? 'hits left (her guards held)' : (q.hp === 1 ? 'hit left' : 'hits left'),
+      title: camp ? 'Level 10 failed' : R.king ? 'The King escaped!' : 'So close!', big: q.stage === 1 ? q.max : q.hp, word: q.stage === 1 ? 'hits left (her guards held)' : (q.hp === 1 ? 'hit left' : 'hits left'),
       cells: [['Points', fmt(R.pts)], ['Hits', R.hits], ['Accuracy', acc()], ['Guards', Math.min(q.guards, q.need) + '/' + q.need]],
-      rank: queenName(q.lvl) + ' got away this time.', more: 'Use your power-ups: the frying pan counts as two hits and the bug spray slows her down.' + (camp ? ' Game score so far: ' + fmt(d.runScore) + '.' : ''),
+      rank: bossName(q.lvl) + ' got away this time.', more: 'Use your power-ups: the frying pan counts as two hits and the bug spray slows her down.' + (camp ? ' Game score so far: ' + fmt(d.runScore) + '.' : ''),
       rewards: camp ? undefined : false, restart: camp,
-      again: 'Try again', onAgain: function(){ startRound('queen'); }
+      again: 'Try again', onAgain: R.king ? function(){ kingFight = true; startRound('queen'); } : function(){ startRound('queen'); }
     });
     snd('chime', false);
   }
@@ -2274,12 +2344,15 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     var q = R.q, used = Math.round(QUEEN_ROUND - timeLeft), pc = 0;
     PEPPERS.forEach(function(p){ if (R.peppers[p.id]) pc++; });
     var crowns = used <= 45 ? 3 : used <= 65 ? 2 : 1;
-    d.queens++;
-    d.crowns[q.lvl] = Math.max(d.crowns[q.lvl] || 0, crowns);
-    d.trophy = Math.max(d.trophy, pc);
+    if (R.king){ d.king = (d.king || 0) + 1; d.palaceAt = PALACE.length; earn('king'); }
+    else {
+      d.queens++;
+      d.crowns[q.lvl] = Math.max(d.crowns[q.lvl] || 0, crowns);
+      d.trophy = Math.max(d.trophy, pc);
+    }
     R.pts += 500; drawScore(true);
     d.qBest = Math.max(d.qBest, R.pts);
-    earn('queen');
+    if (!R.king) earn('queen');
     var bonus = 0;
     if (R.camp){                                // level 10 passed: the game is complete
       bonus = passLevel(R.pts);
@@ -2303,7 +2376,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       bugs.forEach(function(r){ r.flee = true; r.a = Math.atan2(r.y - H / 2, r.x - W / 2) + rnd(-0.3, 0.3); });
     });
     later(1300, function(){
-      var v = $('victory'), first = d.queens === 1;
+      var v = $('victory'), first = !R.king && d.queens === 1;
       field.classList.remove('lightsout');
       $('trophy').innerHTML = trophySvg(TROPHY[pc][1]);
       var conf = '', cols = ['#f6c21c', '#e5432b', '#4f9d2e', '#3c8fd0', '#fdf6e3', '#9b4fd0'];
@@ -2312,8 +2385,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
           'px;--rot:' + rnd(-720, 720).toFixed(0) + 'deg;--d:' + (3.3 + rnd(0, 1.6)).toFixed(2) + 's"></i>';
       }
       $('confetti').innerHTML = conf;
-      $('v-title').textContent = first ? 'Kitchen cleared' : queenName(q.lvl) + ' defeated';
-      $('v-sub').textContent = first ? 'Royal Exterminator' : TROPHY[pc][0] + ' trophy';
+      $('v-title').textContent = R.king ? 'The King is beaten!' : first ? 'Kitchen cleared' : queenName(q.lvl) + ' defeated';
+      $('v-sub').textContent = R.king ? 'Palace cleared' : first ? 'Royal Exterminator' : TROPHY[pc][0] + ' trophy';
       $('v-skip').hidden = first;
       v.hidden = false; v.classList.remove('go'); void v.offsetWidth; v.classList.add('go');
     });
@@ -2357,10 +2430,35 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     var v = $('victory'); v.hidden = true; v.classList.remove('go');
     slow = 1;
     stopPlay();
+    if (R.king) return kingLetter();
     var e = d.queens <= 1 ? null : ['drain', 'fridge', 'letter', 'move'][d.queens - 2] || pickOne(['drain', 'fridge', 'letter', 'move']);
     if (e) playMovie(e, afterWin); else afterWin();
   }
   $('v-skip').addEventListener('click', endVictory);
+  var KING_PAGE = 'So. You beat my wife AND me. I am writing this from inside the toaster, which is where kings go to think. ' +
+    'Fine: the house is yours. But know this, giant: we will be back next summer, when you leave the biscuit tin open. We always are.';
+  function kingLetter(){           // the last page of the story, in the diary
+    var pg = $('diary-page');
+    pg.innerHTML = '<b>A letter from the King</b>' + KING_PAGE + '<span class="sig">- His Majesty, the Roach King</span>';
+    pg.classList.add('new');
+    $('diary-sub').textContent = 'The last page of the story. You cleared the palace!';
+    $('diary-prev').parentNode.hidden = true;
+    $('btn-diary-close').textContent = 'Keep going';
+    diaryDone = showKingWin;
+    showOnly('diary');
+  }
+  function showKingWin(){
+    var w = R.win;
+    lastShare = 'I beat the Roach King in Cockroach Smash in ' + w.used + ' seconds!';
+    showEnd({
+      title: 'The Roach King defeated!', big: R.pts, word: 'points',
+      cells: [['Time', w.used + 's'], ['Hits', R.hits], ['Accuracy', acc()], ['King wins', d.king]],
+      rank: 'The palace is cleared. You found the last page of the story.',
+      more: 'New sticker: King slayer. Fight him again from the palace any time.',
+      rewards: false,
+      again: 'Fight the King again', onAgain: function(){ kingFight = true; startRound('queen'); }
+    });
+  }
   function showWin(){
     var w = R.win, crowns = '';
     for (var i = 0; i < 3; i++) crowns += '<span class="' + (i < w.crowns ? '' : 'off') + '">♛</span>';
@@ -2528,6 +2626,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     qb.disabled = !d.queens;
     $('queen-label').textContent = queenName(qLevel());
     $('queen-what').textContent = qb.disabled ? 'Rematches after level 10' : 'Rematch, beaten ' + d.queens + (d.queens === 1 ? ' time' : ' times');
+    $('btn-palace').hidden = !d.queens;
+    $('palace-what').textContent = d.king ? 'Cleared! King beaten ' + d.king + 'x' : 'Room ' + (Math.min(d.palaceAt || 0, 4) + 1) + ' of 5';
     $('pick-tool').innerHTML = pickerHTML(TOOLS.filter(function(u){ return u.id !== 'finger'; }), '', function(u){ return TOOL_SVG[u.id]; },
       function(u){ return '<small>' + u.does + '</small>'; });
     drawPower();
@@ -2613,8 +2713,31 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   playBtn.addEventListener('click', function(){ if (d.runDone) newGame(); else startRound('normal'); });
   $('btn-daily').addEventListener('click', function(){ startRound('daily'); });
   $('btn-queen').addEventListener('click', function(){ showQprep(false); });
+  function showPalace(){
+    var at = Math.min(d.palaceAt || 0, PALACE.length - 1), stars = d.palStars || {};
+    $('palace-sub').textContent = d.king ? 'Palace cleared! Replay any room, or fight the King again.' :
+      'A bonus world for Queen beaters: 4 rooms, then the Roach King. Your power-ups come with you.';
+    $('palace-list').innerHTML = PALACE.map(function(L, i){
+      var done = i < (d.palaceAt || 0), open = i <= at;
+      return '<li class="' + (done ? 'done' : i === at ? 'now' : 'locked') + '"><button type="button" class="linkbtn" data-i="' + i + '"' + (open ? '' : ' disabled') + '>' +
+        '<b>' + (i + 1) + '. ' + L.name + '</b></button><small>' + (L.king ? 'Boss fight' : 'Goal ' + fmt(L.goal)) + (stars[i] ? ' ' + starText(stars[i]) : '') + (open ? '' : ' (locked)') + '</small></li>';
+    }).join('');
+    palIdx = at;
+    $('btn-palace-go').textContent = PALACE[palIdx].king ? 'Fight the Roach King' : 'Play: ' + PALACE[palIdx].name;
+    showOnly('palace');
+  }
+  $('btn-palace').addEventListener('click', showPalace);
+  $('btn-palace-back').addEventListener('click', showStart);
+  $('palace-list').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b || b.disabled) return;
+    palIdx = +b.getAttribute('data-i');
+    $('btn-palace-go').textContent = PALACE[palIdx].king ? 'Fight the Roach King' : 'Play: ' + PALACE[palIdx].name;
+  });
+  $('btn-palace-go').addEventListener('click', function(){
+    if (PALACE[palIdx].king){ kingFight = true; startRound('queen'); } else startRound('palace');
+  });
   $('btn-restart').addEventListener('click', newGame);
-  $('btn-fight').addEventListener('click', function(){ startRound('queen'); });
+  $('btn-fight').addEventListener('click', function(){ kingFight = false; startRound('queen'); });
   $('btn-qback').addEventListener('click', showStart);
   $('btn-path').addEventListener('click', showPath);
   $('btn-path-close').addEventListener('click', showStart);
