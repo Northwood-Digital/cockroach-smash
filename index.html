@@ -169,6 +169,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <h2 id="end-title">Time's up</h2>
     <p class="big" id="end-count">0</p>
     <p class="word" id="end-word">points</p>
+    <div class="newpu" id="end-unlock" hidden></div>
     <div class="breakdown" id="end-break"></div>
     <p class="rank" id="end-rank"></p>
     <p class="more" id="end-more"></p>
@@ -541,9 +542,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .pu.on .fill{opacity:.45;background:#fff}
 .pu:disabled{opacity:.4;border-style:dashed;animation:none}
 .pu.used:disabled{opacity:.35}
-.rewards .unlock{display:flex;gap:10px;align-items:center;font-weight:500}
-.rewards .unlock svg{flex:none;width:54px;height:38px}
-.rewards .unlock b{display:block;font-size:17px}
+.newpu{display:flex;gap:10px;align-items:center;margin:0 0 12px;padding:8px 10px;border:3px solid var(--ink);border-radius:8px;background:#9be37a;text-align:left;font-size:14px;line-height:1.3;animation:popin .5s ease-out}
+@keyframes popin{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.newpu[hidden]{display:none}
+.newpu svg{flex:none;width:56px;height:40px}
+.newpu b{display:block;font-size:17px}
 .card .picker.info button{pointer-events:none}
 .volbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;height:30px;padding:0 10px;background:var(--ink);color:var(--paper);font-size:14px}
 .volbar input{flex:1;min-width:60px;max-width:170px;height:18px;accent-color:var(--hazard)}
@@ -2019,14 +2022,14 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       '<div class="bar"><span style="width:0"></span></div><div class="small">Hits this game: ' + fmt(d.runHits) + '</div>';
     if (R.badges.length) html += '<div class="got">' + R.badges.map(function(b){
       return '<span class="chip">' + medal(b.icon) + b.name + '</span>'; }).join('') + '</div>';
-    if (R.unlocked){
-      var pu = TOOLS.filter(function(u){ return u.name === R.unlocked; })[0];
-      html += pu ? '<div class="unlock">' + TOOL_SVG[pu.id] + '<div><b>New power-up: ' + pu.name + '!</b>' + pu.does + '. In a level, tap it in the bar at the bottom of the screen for ' + PU_SECS + ' seconds of power. You get it again every level.</div></div>'
-                 : '<div class="unlock">Unlocked: ' + R.unlocked + '</div>';
-    }
+    if (R.unlocked && !TOOLS.some(function(u){ return u.name === R.unlocked; })) html += '<div class="unlock">Unlocked: ' + R.unlocked + '</div>';
     return html;
   }
   function showEnd(o){
+    var pu = R && R.unlocked && TOOLS.filter(function(u){ return u.name === R.unlocked; })[0], nu = $('end-unlock');
+    nu.hidden = !pu;
+    if (pu) nu.innerHTML = TOOL_SVG[pu.id] + '<div><b>New power-up: ' + pu.name + '!</b>' + pu.does + '. In a level, tap it in the bar at the bottom of the screen for ' + PU_SECS + ' seconds of power. It comes back every level.</div>';
+    drawPower();
     $('end-title').textContent = o.title;
     $('end-count').textContent = fmt(o.big);
     $('end-word').textContent = o.word || 'points';
