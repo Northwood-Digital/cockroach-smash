@@ -12,3 +12,5 @@ Both:
 - Progress is saved in the browser (localStorage), separately for each version.
 
 Next: pick one version (or combine rooms and tools) and merge it into the main game at the root index.html.
+
+**Update:** the main game now combines both: levels alternate between new rooms and new tools, up to the Queen at level 10. Progress from these test versions carries over the first time the main game opens.
