@@ -64,6 +64,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   <div class="name">Cockroach Smash</div>
   <div class="stat" id="stat-time"><small>Time</small><b id="time">60</b></div>
   <div class="stat score" id="stat-score"><small>Points</small><b id="score">0</b><em class="mult" id="mult" hidden>x2</em></div>
+  <div class="stat" id="stat-hits"><small>Hits</small><b id="hits">0</b></div>
   <div class="stat best" id="stat-best"><small id="best-label">Best</small><b><span class="crownmark" id="crownmark" hidden aria-label="Queen beaten"></span><span id="best">0</span></b></div>
   <button class="lvl" id="lvl" type="button" aria-label="Level and path"><small>Level</small><b id="lvl-n">1</b><i><span id="lvl-bar"></span></i></button>
   <button id="btn-sound" type="button" aria-pressed="true" aria-label="Sound">
@@ -622,7 +623,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   var d = { xp: 0, badges: {}, rounds: 0, normals: 0, total: 0, best: 0, mostSmashed: 0, room: 'kitchen', tool: 'finger',
             finisher: 'slipper', night: false, queens: 0, qBest: 0, crowns: {}, trophy: -1, seen: {}, stars: {},
             daily: { date: '', best: 0 }, dailyDays: 0, peppers: {},
-            level: 1, runScore: 0, passStreak: 0, runDone: false, bestRun: 0, lvlStars: {} };   // level: where this game is up to
+            level: 1, runScore: 0, runHits: 0, passStreak: 0, runDone: false, bestRun: 0, lvlStars: {}, lvlHits: {} };   // level: where this game is up to
   (function(){
     var s = null;
     try { s = JSON.parse(load(KEY) || 'null'); } catch (e) {}
@@ -1089,6 +1090,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   /* ---------- Top bar ---------- */
   function drawScore(bump){
     scoreEl.textContent = R ? fmt(R.pts) : 0;
+    $('hits').textContent = R ? R.hits : 0;
     var goal = R && R.L && state === 'play';                 // in a level the Best box shows the goal
     $('best-label').textContent = goal ? 'Goal' : 'Best';
     bestEl.textContent = goal ? fmt(R.L.goal) : fmt(Math.max(d.best, R && (mode === 'normal') ? R.pts : 0));
@@ -1443,7 +1445,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function acc(){ return R.taps ? Math.round(R.hits / R.taps * 100) + '%' : '-'; }
   function rewardsBox(){
     var html = '<div class="xp"><span>Game score ' + fmt(d.runScore) + '</span><span>Level ' + lv() + ' of ' + LEVELS.length + '</span></div>' +
-      '<div class="bar"><span style="width:0"></span></div>';
+      '<div class="bar"><span style="width:0"></span></div><div class="small">Hits this game: ' + fmt(d.runHits) + '</div>';
     if (R.badges.length) html += '<div class="got">' + R.badges.map(function(b){
       return '<span class="chip">' + medal(b.icon) + b.name + '</span>'; }).join('') + '</div>';
     if (R.unlocked) html += '<div class="unlock">Unlocked: ' + R.unlocked + '</div>';
@@ -1486,6 +1488,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     d.passStreak++;
     var bonus = d.passStreak >= 2 ? STREAK_BONUS * (d.passStreak - 1) : 0;
     d.runScore += p + bonus;
+    d.runHits += R.hits;
     return bonus;
   }
   function bonusLine(bonus, last){
@@ -1495,7 +1498,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   }
   function failLevel(){ d.passStreak = 0; }
   function newGame(){
-    d.level = 1; d.runScore = 0; d.passStreak = 0; d.runDone = false; keep();
+    d.level = 1; d.runScore = 0; d.runHits = 0; d.passStreak = 0; d.runDone = false; keep();
     startRound('normal');
   }
 
@@ -1503,12 +1506,13 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (mode === 'queen') return queenFail();
     stopPlay();
     d.rounds++;
-    var p = R.pts, record = false, o = { cells: [['Smashed', R.hits], ['Best streak', R.bestStreak], ['Accuracy', acc()]] };
+    var p = R.pts, record = false, o = { cells: [['Hits', R.hits], ['Best streak', R.bestStreak], ['Accuracy', acc()]] };
     if (mode === 'normal'){
       var L = R.L, n = d.level, st = starsFor(p, L.goal);
       record = p > d.best && p > 0;
       if (record) d.best = p;
       d.mostSmashed = Math.max(d.mostSmashed, R.hits);
+      d.lvlHits[n] = Math.max(d.lvlHits[n] || 0, R.hits);
       o.cells.push(['Stars', starText(st)]);
       if (p >= L.goal){
         var bonus = passLevel(p);
@@ -1567,7 +1571,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     keep();
     showEnd({
       title: camp ? 'Level 10 failed' : 'So close!', big: q.stage === 1 ? q.max : q.hp, word: q.stage === 1 ? 'hits left (her guards held)' : (q.hp === 1 ? 'hit left' : 'hits left'),
-      cells: [['Points', fmt(R.pts)], ['Best streak', R.bestStreak], ['Accuracy', acc()], ['Guards', Math.min(q.guards, q.need) + '/' + q.need]],
+      cells: [['Points', fmt(R.pts)], ['Hits', R.hits], ['Accuracy', acc()], ['Guards', Math.min(q.guards, q.need) + '/' + q.need]],
       rank: queenName(q.lvl) + ' got away this time.', more: 'Bigger tools help: the frying pan counts as two hits.' + (camp ? ' Game score so far: ' + fmt(d.runScore) + '.' : ''),
       rewards: camp ? undefined : false, restart: camp,
       again: 'Try again', onAgain: function(){ startRound('queen'); }
@@ -1593,6 +1597,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (R.camp){                                // level 10 passed: the game is complete
       bonus = passLevel(R.pts);
       d.lvlStars[10] = Math.max(d.lvlStars[10] || 0, crowns);
+      d.lvlHits[10] = Math.max(d.lvlHits[10] || 0, R.hits);
       d.runDone = true;
       d.bestRun = Math.max(d.bestRun, d.runScore);
     }
@@ -1644,7 +1649,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (R.camp) lastShare = 'I finished all 10 levels of Cockroach Smash with a game score of ' + fmt(d.runScore) + '!';
     showEnd({
       title: R.camp ? 'Game complete!' : queenName(w.lvl) + ' defeated!', big: R.camp ? d.runScore : R.pts, word: R.camp ? 'game score' : 'points',
-      cells: [['Time', w.used + 's'], ['Best streak', R.bestStreak], ['Accuracy', acc()], ['Trophy', TROPHY[w.pc][0]]],
+      cells: [['Time', w.used + 's'], ['Hits', R.camp ? fmt(d.runHits) : R.hits], ['Accuracy', acc()], ['Trophy', TROPHY[w.pc][0]]],
       rank: '<span class="crowns">' + crowns + '</span><br>' + (w.crowns < 3 ? 'Beat her in ' + (w.crowns === 1 ? 65 : 45) + ' seconds for another crown.' : 'Three crowns. Royal Exterminator!') +
         (R.camp ? bonusLine(w.bonus, true) + '<br>Best game score: ' + fmt(d.bestRun) : ''),
       more: 'She will be back, stronger: ' + queenName(w.lvl + 1) + '. New: ' + unlockedNow(w.lvl),
@@ -1786,7 +1791,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   }
   function showStart(){
     var L = lv(), lev = lvl(), got = Object.keys(d.badges).length;
-    $('start-lvl').textContent = d.runDone ? 'Game complete! Game score ' + fmt(d.runScore) :
+    $('start-lvl').textContent = d.runDone ? 'Game complete! Game score ' + fmt(d.runScore) + ', ' + fmt(d.runHits) + ' hits' :
       'Level ' + L + ' of ' + LEVELS.length + ': ' + lev.name;
     $('start-bar').style.width = Math.round((d.runDone ? 1 : part()) * 100) + '%';
     var t = d.runDone ? 'You beat all 10 levels. Start a new game to beat your game score, or fight the Queen again.' :
@@ -1807,7 +1812,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     $('night-row').hidden = !d.queens;
     $('night').checked = !!d.night;
     var bits = [];
-    if (d.runScore && !d.runDone) bits.push('Game score so far ' + fmt(d.runScore));
+    if (d.runScore && !d.runDone) bits.push('Game score so far ' + fmt(d.runScore) + ' (' + fmt(d.runHits) + ' hits)');
     if (d.bestRun) bits.push('best game ' + fmt(d.bestRun));
     if (d.best) bits.push('best level ' + fmt(d.best) + ' points');
     if (bits.length) bits[0] = bits[0].charAt(0).toUpperCase() + bits[0].slice(1);
@@ -1835,14 +1840,14 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function showPath(){
     var L = d.runDone ? LEVELS.length + 1 : lv();
     $('path-sub').textContent = (d.runDone ? 'You finished all 10 levels. ' : 'You are on level ' + lv() + '. ') +
-      'Reach each goal in 60 seconds to go up a level. Game score: ' + fmt(d.runScore) + '.';
+      'Reach each goal in 60 seconds to go up a level. Game score: ' + fmt(d.runScore) + ', ' + fmt(d.runHits) + ' hits.';
     $('ladder').innerHTML = LADDER.map(function(u){
       var cls = u.top ? 'top' : u.lvl < L ? 'done' : u.lvl === L ? 'now' : '';
       if (u.top && L === QUEEN_AT) cls += ' now';
       var g = LEVELS[u.lvl - 1].goal, st = d.lvlStars[u.lvl];
       return '<li class="' + cls + '"><b>' + u.lvl + '</b><span>' + u.name + (u.lvl < L ? ' ✓' : '') +
         (st ? '<span class="stars">' + (u.top ? '♛♛♛'.slice(0, st) : starText(st)) + '</span>' : '') +
-        '<small>' + (g ? 'Goal ' + fmt(g) + '. ' : '') + u.note + (u.unlock ? ' Unlocks: ' + u.unlock + '.' : '') + '</small></span></li>';
+        '<small>' + (g ? 'Goal ' + fmt(g) + '. ' : '') + (d.lvlHits[u.lvl] ? 'Most hits: ' + d.lvlHits[u.lvl] + '. ' : '') + u.note + (u.unlock ? ' Unlocks: ' + u.unlock + '.' : '') + '</small></span></li>';
     }).join('');
     showOnly('path');
   }
