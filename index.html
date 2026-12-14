@@ -2802,7 +2802,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   /* What the Queen thinks of how you played this level */
   function playNote(n){
     var t = R.taps ? Math.round(R.hits / R.taps * 100) : 0, tries = ((d.tries || {})[n] || 0) + 1, hr = new Date().getHours(), took = R.puTook || {}, c = [];
-    function add(cond, s){ if (cond) c.push(s); }
+    var used = (d.story && d.story.psUsed) || [], k = 0;
+    function add(cond, s){ k++; if (cond && used.indexOf(k) < 0) c.push([k, s]); }   // each kind of P.S. once per story
     add(tries >= 2, 'It took you ' + tries + ' tries to get through the {room}. I counted. HA!');
     add(tries >= 4, 'You failed the {room} ' + (tries - 1) + ' times before you passed. My guards made up a song about it.');
     add(tries === 1 && n > 1 && d.passStreak >= 3, 'You have not failed a single level this game. Not one. Do you ever sleep?');
@@ -2821,10 +2822,15 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     add(R.night, 'Even at night you find us. Do you have eyes like a cat?');
     add(hr >= 21 || hr < 5, 'Also, it is very late. Should you not be in bed, giant?');
     add(hr >= 5 && hr < 9, 'Smashing before breakfast? Have you even brushed your teeth?');
-    if (!c.length) c = ['You squashed ' + R.hits + ' of my children in the {room}. {kid} is VERY upset.',
-                        fmt(R.pts) + ' points. Is that good? It sounds good. I hate it.',
-                        'You smashed ' + R.hits + ' of us today. I have written all their names down. It took ages.'];
-    return pickOne(c);
+    if (!c.length){
+      add(true, 'You squashed ' + R.hits + ' of my children in the {room}. {kid} is VERY upset.');
+      add(true, fmt(R.pts) + ' points. Is that good? It sounds good. I hate it.');
+      add(true, 'You smashed ' + R.hits + ' of us today. I have written all their names down. It took ages.');
+      add(true, 'I watched you in the {room} today. You make a funny face when you smash.');
+    }
+    var pick = c.length ? pickOne(c) : [0, 'You squashed ' + R.hits + ' of my children in the {room}. {kid} is VERY upset.'];
+    if (d.story){ d.story.psUsed = used.concat([pick[0]]); }
+    return pick[1];
   }
   function addPage(n){                           // level n passed: find page n. Returns true if there is a new page.
     var st = d.story;
