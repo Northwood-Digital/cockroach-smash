@@ -54,7 +54,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .hud button{flex:none;display:grid;place-items:center;height:40px;min-width:40px;padding:0 10px;border-radius:8px;
   background:transparent;border:2px solid rgba(253,246,227,.45);color:var(--paper);font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
 .hud button:hover{border-color:var(--paper)}
-#btn-sound[aria-pressed="true"] .off,#btn-sound[aria-pressed="false"] .on{display:none}
+#btn-sound[aria-pressed="true"] .off,#btn-sound[aria-pressed="false"] .on,#btn-music[aria-pressed="true"] .off,#btn-music[aria-pressed="false"] .on{display:none}
 .clock{flex:none;height:6px;background:#3a2a1d}
 .clock i{display:block;height:100%;background:var(--hazard);transform-origin:left center}
 .clock.low i{background:var(--tomato)}
@@ -67,15 +67,19 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   <div class="stat" id="stat-hits"><small>Hits</small><b id="hits">0</b></div>
   <div class="stat best" id="stat-best"><small id="best-label">Best</small><b><span class="crownmark" id="crownmark" hidden aria-label="Queen beaten"></span><span id="best">0</span></b></div>
   <button class="lvl" id="lvl" type="button" aria-label="Level and path"><small>Level</small><b id="lvl-n">1</b><i><span id="lvl-bar"></span></i></button>
-  <button id="btn-sound" type="button" aria-pressed="true" aria-label="Sound">
+  <button id="btn-sound" type="button" aria-pressed="true" aria-label="Sound effects">
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg>
+  </button>
+  <button id="btn-music" type="button" aria-pressed="true" aria-label="Music">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/><path class="off" d="M3 3l18 18" stroke-width="2.4"/></svg>
   </button>
   <button id="btn-quit" type="button" hidden>Quit</button>
 </header>
 <div class="clock" id="clock"><i id="clockbar"></i></div>
+<div class="volbar"><button type="button" id="btn-tune" aria-label="Next tune">♫ <span id="tune-name"></span> ›</button><input type="range" id="vol-music2" min="0" max="100" step="5" aria-label="Music volume"><button type="button" id="btn-gear" aria-label="Options (pauses the game)">⚙</button></div>
 
 <style>
-.field{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;cursor:crosshair;
+.field{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;cursor:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%2740%27%20height=%2740%27%20viewBox=%270%200%2040%2040%27%3E%3Cg%20fill=%27none%27%20stroke-linecap=%27round%27%3E%3Ccircle%20cx=%2720%27%20cy=%2720%27%20r=%2711%27%20stroke=%27%23000%27%20stroke-width=%275%27/%3E%3Cpath%20d=%27M20%202v10M20%2028v10M2%2020h10M28%2020h10%27%20stroke=%27%23000%27%20stroke-width=%276%27/%3E%3Ccircle%20cx=%2720%27%20cy=%2720%27%20r=%2711%27%20stroke=%27%23ffd21f%27%20stroke-width=%272.5%27/%3E%3Cpath%20d=%27M20%202v10M20%2028v10M2%2020h10M28%2020h10%27%20stroke=%27%23ffd21f%27%20stroke-width=%273%27/%3E%3C/g%3E%3Ccircle%20cx=%2720%27%20cy=%2720%27%20r=%273%27%20fill=%27%23e8352b%27%20stroke=%27%23000%27%20stroke-width=%271.5%27/%3E%3C/svg%3E") 20 20,crosshair;
   background-color:var(--tile-a);
   background-image:
     linear-gradient(to right,var(--grout) 2px,transparent 2px),
@@ -155,7 +159,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <h3 class="pick-h">Smash with</h3>
     <div class="picker" id="pick-tool" aria-label="Choose a tool"></div>
     <div class="night" id="night-row" hidden><label><input type="checkbox" id="night"> Night Infestation <small>faster roaches and new kinds</small></label></div>
-    <p class="links"><button class="linkbtn" id="btn-path" type="button">Path to the Queen</button> · <button class="linkbtn" id="btn-book" type="button">Sticker book</button><span id="diary-link" hidden> · <button class="linkbtn" id="btn-diary" type="button">Queen's diary</button></span></p>
+    <p class="links"><button class="linkbtn" id="btn-path" type="button">Path to the Queen</button> · <button class="linkbtn" id="btn-book" type="button">Sticker book</button> · <button class="linkbtn" id="btn-options" type="button">Options</button><span id="diary-link" hidden> · <button class="linkbtn" id="btn-diary" type="button">Queen's diary</button></span></p>
     <p class="note" id="start-best"></p>
     <p class="keys">Keyboard: S starts and quits.</p>
   </section>
@@ -196,6 +200,23 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <div class="page" id="diary-page"></div>
     <p class="diarynav"><button class="linkbtn" id="diary-prev" type="button">‹ Earlier page</button> <button class="linkbtn" id="diary-next" type="button">Next page ›</button></p>
     <button class="play" id="btn-diary-close" type="button">Back</button>
+  </section>
+
+  <section class="card" id="options" hidden>
+    <h2>Options</h2>
+    <p class="paused">Game paused</p>
+    <div class="opts">
+      <label><input type="checkbox" id="opt-sfx"> Sound effects</label>
+      <label><input type="checkbox" id="opt-music"> Music</label>
+    </div>
+    <div class="vols">
+      <label>Sound volume <input type="range" id="vol-sfx" min="0" max="100" step="5"></label>
+      <label>Music volume <input type="range" id="vol-music" min="0" max="100" step="5"></label>
+    </div>
+    <h3 class="pick-h">Pick a tune</h3>
+    <div class="tracks" id="opt-tracks" aria-label="Choose the music"></div>
+    <p class="small">Tap a tune to hear it. The speaker and music note buttons at the top work too.</p>
+    <button class="play" id="btn-options-close" type="button">Back</button>
   </section>
 
   <section class="card" id="book" hidden>
@@ -332,7 +353,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .lvl i{display:block;width:48px;height:5px;margin-top:3px;border-radius:3px;background:#3a2a1d;overflow:hidden}
 .lvl i span{display:block;height:100%;width:0;background:#9be37a;transition:width .5s}
 .lvl.up b{animation:bump .35s ease-out}
-@media (max-width:600px){.lvl{flex:1;min-width:0}.lvl i{width:40px}.hud .stat b,.lvl b{font-size:21px}.mult{font-size:11px;padding:2px 4px;bottom:-10px;right:-8px}.hud button#btn-sound,.hud #btn-quit{padding:0 6px;min-width:34px}}
+@media (max-width:600px){.lvl{flex:1;min-width:0}.lvl i{width:40px}.hud .stat b,.lvl b{font-size:21px}.mult{font-size:11px;padding:2px 4px;bottom:-10px;right:-8px}.hud button#btn-sound,.hud button#btn-music,.hud #btn-quit{padding:0 4px;min-width:32px}.hud button svg{width:19px;height:19px}.stat small{letter-spacing:.04em;font-size:10px}}
 
 /* Floating points, banners and toasts */
 .pts{position:absolute;z-index:6;pointer-events:none;font:400 22px/1 var(--display);color:var(--paper);
@@ -389,7 +410,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .shadowq{position:absolute;z-index:1;width:300px;height:180px;border-radius:50%;pointer-events:none;
   background:radial-gradient(ellipse,rgba(20,10,5,.55),rgba(20,10,5,0) 70%);filter:blur(4px)}
 .spot{position:absolute;top:0;right:0;bottom:0;left:0;z-index:3;pointer-events:none;display:none;
-  background:radial-gradient(circle at var(--sx,50%) var(--sy,50%),transparent 0 90px,rgba(8,6,4,.94) 170px)}
+  background:radial-gradient(circle at var(--sx,50%) var(--sy,50%),transparent 0 105px,rgba(8,6,4,.94) 185px)}
 .field.lightsout .spot{display:block}
 .field.night{background-color:#9fb0c4;filter:saturate(.8)}
 .field.night::after{background:radial-gradient(ellipse at 50% 40%,rgba(40,60,120,.05) 30%,rgba(10,15,40,.55))}
@@ -502,6 +523,22 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .card .page .sig{display:block;text-align:right;font-weight:700}
 .card .page.new::after{content:"NEW PAGE";position:absolute;right:-10px;top:-12px;padding:2px 8px;border-radius:5px;background:var(--tomato);color:var(--paper);font:400 14px/1.3 var(--display);font-style:normal;transform:rotate(6deg)}
 .diarynav{display:flex;justify-content:space-between;margin:-4px 0 10px!important}
+.opts{display:flex;justify-content:center;gap:18px;margin:0 0 14px;font-weight:700;font-size:17px}
+.opts input{width:20px;height:20px;vertical-align:-4px;accent-color:var(--ink)}
+.volbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;height:30px;padding:0 10px;background:var(--ink);color:var(--paper);font-size:14px}
+.volbar input{flex:1;min-width:60px;max-width:170px;height:18px;accent-color:var(--hazard)}
+.volbar button{background:none;border:0;color:var(--paper);font-weight:700;font-size:14px;padding:4px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48%}
+.volbar #btn-gear{font-size:20px;line-height:1;padding:2px 4px}
+.card .paused{display:none;font-weight:700;margin:-6px auto 10px}
+.card.ingame .paused{display:block}
+.vols{display:flex;flex-direction:column;gap:6px;margin:0 0 12px;font-weight:700;font-size:15px}
+.vols label{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.vols input{flex:1;max-width:190px;accent-color:var(--ink)}
+.tracks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.tracks button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:6px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);line-height:1.15}
+.tracks button b{font-size:15px}.tracks button small{font-size:11px;font-weight:500}
+.tracks button[aria-pressed="true"]{background:var(--ink);color:var(--hazard)}
+.tracks.off button[aria-pressed="true"]{background:var(--paper);color:var(--ink);border-style:dashed}
 .diarynav .linkbtn:disabled{opacity:.3;text-decoration:none;cursor:default}
 .card .crowns{font-size:26px;letter-spacing:4px;color:var(--ink);margin:0 0 6px}
 .card .crowns .off{opacity:.25}
@@ -602,11 +639,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     { name: 'The swarm',        room: 'living',  goal: 400, bugs: [4, 5, 6], at: [0, 15, 30], spd: 0.75, slowUp: true, unlock: 'Slipper',
       how: 'The living room is crawling: lots of cockroaches at once, all the time. Keep tapping!' },
     { name: 'Flickering light', room: 'bath',     goal: 400, bugs: [2, 3], at: [0, 14], spd: 0.95, flicker: true, unlock: 'Bathroom',
-      how: 'The bathroom bulb keeps going out. Keep smashing in the dark.' },
+      how: 'The bathroom bulb keeps going out. In the dark, hold one finger down as a torch and tap with another to smash.' },
     { name: 'Ladybird picnic',  room: 'patio',  goal: 500, bugs: [2, 3], at: [0, 14], spd: 1, picnic: 3, unlock: 'Newspaper',
       how: 'A picnic on the patio, and ladybirds everywhere. Smash the cockroaches, leave the ladybirds alone (-30).' },
     { name: 'Lights out',       room: 'basement', goal: 300, bugs: [2, 3], at: [0, 12], spd: 0.9, twist: 'dark', unlock: 'Basement',
-      how: 'The basement has no light. You only see near your finger.' },
+      how: 'The basement has no light. Hold one finger down as a torch, drag it about, and tap with another finger to smash.' },
     { name: 'Armored roaches',  room: 'garage', goal: 550, bugs: [2, 3], at: [0, 12], spd: 1, armor: 0.45, unlock: 'Frying pan',
       how: 'In the garage some cockroaches wear a hard shell: hit them twice (the frying pan does it in one). Worth 25.' },
     { name: 'Marching lines',   room: 'diner',    goal: 550, bugs: [1], at: [0], spd: 1, march: true, unlock: 'Diner',
@@ -625,7 +662,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       bar = $('clockbar'), clockEl = $('clock'), statTime = $('stat-time'), statScore = $('stat-score'),
       startCard = $('start'), endCard = $('end'), playBtn = $('btn-play'), againBtn = $('btn-again'),
       quitBtn = $('btn-quit'), soundBtn = $('btn-sound'), tpl = $('roach-tpl'), spotEl = $('spot');
-  var CARDS = ['start', 'end', 'qprep', 'path', 'book', 'diary'];
+  var CARDS = ['start', 'end', 'qprep', 'path', 'book', 'diary', 'options'];
 
   var splash = $('splash');
   if (splash) $('sp-run').appendChild(tpl.content.cloneNode(true));
@@ -633,6 +670,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   var state = 'idle';        // idle | play | over | victory | movie
   var mode = 'normal';       // normal | parade | queen | daily
   var bugs = [], R = null, timeLeft = ROUND, roundLen = ROUND;
+  var paused = false;
   var W = 0, H = 0, scale = 1, clock = 0, shownTime = -1, muted = false, slow = 1;
   var MONTH = new Date().getMonth() + 1;
   field.setAttribute('data-month', MONTH);
@@ -676,9 +714,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   muted = load('roachMuted') === '1';
 
   /* ---------- Sound (made in the browser, no files) ---------- */
-  var actx = null;
-  function audio(){
-    if (muted) return null;
+  var actx = null, MUSIC_MAX = 0.55;
+  function vol01(k){ var v = parseFloat(load(k)); return isNaN(v) ? 1 : Math.max(0, Math.min(1, v)); }
+  var sfxVol = vol01('roachSfxVol'), musicVol = vol01('roachMusicVol');   // volume sliders in Options, 0 to 1
+  function audio(){ return muted ? null : ctx(); }   // sound effects
+  function ctx(){
     try {
       if (!actx){
         var AC = window.AudioContext || window.webkitAudioContext;
@@ -694,7 +734,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     o.type = type;
     o.frequency.setValueAtTime(f0, t);
     o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-    g.gain.setValueAtTime(vol, t);
+    vol = Math.max(0.002, vol * sfxVol); g.gain.setValueAtTime(vol, t);
     g.gain.exponentialRampToValueAtTime(0.001, t + dur);
     o.connect(g); g.connect(ac.destination);
     o.start(t); o.stop(t + dur + 0.02);
@@ -706,7 +746,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     var src = ac.createBufferSource(), lp = ac.createBiquadFilter(), g = ac.createGain();
     src.buffer = buf; lp.type = 'lowpass';
     lp.frequency.setValueAtTime(f0, t); lp.frequency.exponentialRampToValueAtTime(f1, t + dur);
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.01, t + dur);
+    vol = Math.max(0.011, vol * sfxVol); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.01, t + dur);
     src.connect(lp); lp.connect(g); g.connect(ac.destination); src.start(t);
   }
   function snd(name, arg){
@@ -741,13 +781,260 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       }
     } catch (e) {}
   }
-  function showSound(){ soundBtn.setAttribute('aria-pressed', muted ? 'false' : 'true'); }
-  soundBtn.addEventListener('click', function(){
-    muted = !muted;
-    save('roachMuted', muted ? '1' : '0');
-    showSound();
-    if (!muted) snd('thud');
+  /* ---------- Music (made in the browser, no files) ---------- */
+  // A track: tempo, chords (one per bar, 4 beats) and a tune written as note:beats ('r' is a rest).
+  // style 'bells' adds sleigh bells and a bell sound on the tune.
+  var TRACKS = [
+    { id: 'sunny', name: 'Sunny kitchen', tag: 'Cheerful', bpm: 136,
+      chords: 'C Am F G C Am Dm G F G Em Am Dm G C C',
+      tune: 'E5:1 G5:1 C6:1.5 G5:.5 A5:1 G5:1 E5:2 F5:1 A5:1 C6:1 A5:1 G5:3 r:1 ' +
+            'E5:1 G5:1 C6:1.5 D6:.5 E6:1 D6:1 C6:2 D5:1 F5:1 A5:1 F5:1 G5:2 B4:1 D5:1 ' +
+            'C6:1 A5:1 F5:1 A5:1 B5:1 G5:1 D5:2 G5:1 E5:1 B4:1 E5:1 A5:2 C6:2 ' +
+            'D6:1 C6:1 A5:1 F5:1 G5:1 A5:1 B5:1 D6:1 C6:2 G5:1 E5:1 C5:3 r:1' },
+    { id: 'march', name: 'Brave slipper march', tag: 'March', bpm: 152,
+      chords: 'G G D D G C D G',
+      tune: 'D4:.5 G4:.5 B4:1 D5:1 G5:1 F#5:.5 E5:.5 D5:1 B4:2 A4:.5 D5:.5 F#5:1 A5:1 F#5:1 E5:.5 F#5:.5 E5:1 D5:2 ' +
+            'D4:.5 G4:.5 B4:1 D5:1 G5:1 E5:1 G5:1 C6:1 E5:1 D5:1 F#5:.5 A5:.5 C6:1 F#5:1 G5:3 r:1' },
+    { id: 'jingle', name: 'Jingle Bells', tag: 'Christmas', bpm: 160, style: 'bells', xmas: true,
+      chords: 'C C C F Dm G G C C C C F Dm G G C ' +
+              'C C C C F C D G C C C C F C G C',
+      tune: 'G4:1 E5:1 D5:1 C5:1 G4:3 G4:.5 G4:.5 G4:1 E5:1 D5:1 C5:1 A4:4 A4:1 F5:1 E5:1 D5:1 B4:4 G5:1 G5:1 F5:1 D5:1 E5:4 ' +
+            'G4:1 E5:1 D5:1 C5:1 G4:4 G4:1 E5:1 D5:1 C5:1 A4:3 A4:1 A4:1 F5:1 E5:1 D5:1 G5:1 G5:1 G5:1 G5:1 A5:1 G5:1 F5:1 D5:1 C5:4 ' +
+            'E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:.5 E5:.5 E5:1 D5:1 D5:1 E5:1 D5:2 G5:2 ' +
+            'E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:.5 E5:.5 G5:1 G5:1 F5:1 D5:1 C5:4' },
+    { id: 'deck', name: 'Deck the Halls', tag: 'Christmas', bpm: 140, style: 'bells', xmas: true,
+      chords: 'C C G C C C G C G C D G C C F C',
+      tune: 'G5:1.5 F5:.5 E5:1 D5:1 C5:1 D5:1 E5:1 C5:1 D5:.5 E5:.5 F5:.5 D5:.5 E5:1.5 D5:.5 C5:1 B4:1 C5:2 ' +
+            'G5:1.5 F5:.5 E5:1 D5:1 C5:1 D5:1 E5:1 C5:1 D5:.5 E5:.5 F5:.5 D5:.5 E5:1.5 D5:.5 C5:1 B4:1 C5:2 ' +
+            'D5:1.5 E5:.5 F5:1 D5:1 E5:1.5 F5:.5 G5:1 D5:1 E5:.5 F#5:.5 G5:1 A5:.5 B5:.5 C6:1 B5:1 A5:1 G5:2 ' +
+            'G5:1.5 F5:.5 E5:1 D5:1 C5:1 D5:1 E5:1 C5:1 A5:.5 A5:.5 A5:.5 A5:.5 G5:1.5 F5:.5 E5:1 D5:1 C5:2' },
+    { id: 'rock', name: 'Roach rock', tag: 'Rock', bpm: 150, style: 'rock',
+      chords: 'Em C G D Em C D Em',
+      tune: 'E5:.5 G5:.5 A5:.5 B5:1 A5:.5 G5:.5 E5:.5 G5:1 E5:.5 D5:.5 E5:2 B4:.5 D5:.5 G5:.5 A5:.5 B5:1 A5:.5 G5:.5 A5:1.5 F#5:.5 D5:2 ' +
+            'E5:.5 G5:.5 A5:.5 B5:1 D6:.5 B5:.5 A5:.5 G5:1 A5:1 G5:.5 E5:1.5 F#5:.5 G5:.5 A5:1 D6:1 A5:1 E5:3 r:1' },
+    { id: 'jig', name: 'Kitchen jig', tag: 'Celtic', bpm: 330, bar: 6, style: 'celtic',      // Celtic: counted in quick eighths, 6 to a bar
+      chords: 'D G D A D G A D',
+      tune: 'A4:1 D5:1 F#5:1 A5:2 F#5:1 G5:1 B5:1 G5:1 D5:2 B4:1 A4:1 D5:1 F#5:1 A5:1 F#5:1 D5:1 E5:2 C#5:1 A4:3 ' +
+            'F#5:1 A5:1 D6:1 A5:2 F#5:1 G5:1 B5:1 D6:1 B5:1 A5:1 G5:1 F#5:1 E5:1 D5:1 E5:1 C#5:1 A4:1 D5:5 r:1' },
+    { id: 'cozy', name: 'Cozy evening', tag: 'Calm instrumental', bpm: 92, style: 'chill',
+      chords: 'C Am F G Em Am Dm G',
+      tune: 'E5:2 G5:1 E5:1 A4:1 C5:1 E5:2 F5:2 E5:1 C5:1 D5:4 E5:1 G5:1 B5:2 A5:2 G5:1 E5:1 F5:1 E5:1 D5:1 C5:1 D5:2 G4:2' }
+  ];
+  var CHORD = { C: [0, 4, 7], Am: [9, 12, 16], F: [5, 9, 12], G: [7, 11, 14], Dm: [2, 5, 9], Em: [4, 7, 11], D: [2, 6, 9], A: [9, 13, 16] };
+  var NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  function midi(n){ var m = /^([A-G])(#?)(\d)$/.exec(n); return 12 * (+m[3] + 1) + NOTE[m[1]] + (m[2] ? 1 : 0); }
+  function hz(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+  TRACKS.forEach(function(t){                   // turn the text into a list of notes, in beats
+    var ev = [], at = 0;
+    t.tune.split(/\s+/).forEach(function(w){
+      var p = w.split(':'), len = +p[1];
+      if (p[0] !== 'r') ev.push({ t: at, len: len, m: midi(p[0]), part: 'lead' });
+      at += len;
+    });
+    var BAR = t.bar || 4;
+    t.chords.split(/\s+/).forEach(function(c, bar){
+      var root = CHORD[c][0], b = bar * BAR, k;
+      var fifth = (root + 7) % 12, low = function(n){ return 48 + n - (n > 7 ? 12 : 0); };
+      if (t.style === 'rock'){                  // chugging guitar and a drum kit
+        for (k = 0; k < 8; k++) ev.push({ t: b + k / 2, len: 0.45, m: 40 + (root + 8) % 12, part: 'power' });
+        [0, 2, 2.5].forEach(function(x){ ev.push({ t: b + x, part: 'kick' }); });
+        [1, 3].forEach(function(x){ ev.push({ t: b + x, part: 'snare' }); });
+        for (k = 0; k < 8; k++) ev.push({ t: b + k / 2, part: 'hat' });
+      } else if (t.style === 'celtic'){         // a drone like bagpipes and a hand drum
+        ev.push({ t: b, len: BAR, m: low(root), part: 'drone' });
+        ev.push({ t: b, len: BAR, m: low(root) + 7, part: 'drone' });
+        [0, 3].forEach(function(x){ ev.push({ t: b + x, part: 'drum', loud: x === 0 }); });
+        ev.push({ t: b + 5, part: 'drum' });
+      } else if (t.style === 'chill'){          // gentle rolling chords
+        ev.push({ t: b, len: 4, m: low(root), part: 'pad' });
+        var arp = [0, 1, 2, 1, 2, 1, 0, 1];
+        for (k = 0; k < 8; k++) ev.push({ t: b + k / 2, len: 1, m: 60 + CHORD[c][arp[k]], part: 'arp' });
+      } else {
+        ev.push({ t: b, len: 0.9, m: low(root), part: 'bass' });            // oom: the chord's root
+        ev.push({ t: b + 2, len: 0.9, m: low(fifth), part: 'bass' });       // and its fifth
+        [1, 3].forEach(function(x){ ev.push({ t: b + x, len: 0.45, chord: CHORD[c], part: 'pah' }); });   // pah
+        if (t.style === 'bells') for (k = 0; k < 8; k++) ev.push({ t: b + k / 2, part: 'jingle', loud: k % 2 === 0 });
+      }
+    });
+    t.beats = Math.max(at, t.chords.split(/\s+/).length * BAR);
+    ev.sort(function(a, b){ return a.t - b.t; });
+    t.ev = ev;
   });
+  var musicOn = load('roachMusic') !== '0', trackId = load('roachTrack'),
+      mus = null;                               // what's playing: { t: track, i: next note, at: when the loop began, gain }
+  if (!TRACKS.some(function(t){ return t.id === trackId; })) trackId = new Date().getMonth() === 11 ? 'jingle' : 'sunny';   // December: Jingle Bells
+  function trackOf(id){ return TRACKS.filter(function(t){ return t.id === id; })[0] || TRACKS[0]; }
+  var jingleBuf = null;
+  var noiseBuf = null;
+  function hit(ac, out, t, vol, type, freq, dur){   // a short burst of noise for drums
+    if (!noiseBuf){
+      var n = Math.floor(ac.sampleRate * 0.3); noiseBuf = ac.createBuffer(1, n, ac.sampleRate);
+      var nd = noiseBuf.getChannelData(0); for (var i = 0; i < n; i++) nd[i] = Math.random() * 2 - 1;
+    }
+    var src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = noiseBuf; f.type = type; f.frequency.value = freq;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(f); f.connect(g); g.connect(out); src.start(t); src.stop(t + dur + 0.02);
+  }
+  function kickAt(ac, out, t, f0, f1, vol, dur){
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function mNote(ac, out, e, t, spb, style){
+    var o, g, dur = e.len * spb, bells = style === 'bells';
+    if (e.part === 'lead' && style === 'rock'){
+      [['square', 1, 0.05], ['sawtooth', 1.005, 0.035]].forEach(function(h){
+        o = ac.createOscillator(); g = ac.createGain(); var lp = ac.createBiquadFilter();
+        o.type = h[0]; o.frequency.value = hz(e.m) * h[1]; lp.type = 'lowpass'; lp.frequency.value = 2600;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(h[2], t + 0.01);
+        g.gain.setTargetAtTime(0.0001, t + Math.max(0.05, dur * 0.85), 0.04);
+        o.connect(lp); lp.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.3);
+      });
+    } else if (e.part === 'lead' && style === 'celtic'){   // a tin whistle with a little wobble
+      o = ac.createOscillator(); g = ac.createGain();
+      o.type = 'sine'; o.frequency.value = hz(e.m);
+      if (dur > 0.3){ var lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 5.5; lg.gain.value = hz(e.m) * 0.008; lfo.connect(lg); lg.connect(o.frequency); lfo.start(t + 0.12); lfo.stop(t + dur + 0.2); }
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.17, t + 0.025);
+      g.gain.setTargetAtTime(0.0001, t + Math.max(0.04, dur * 0.8), 0.04);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.3);
+      var o2 = ac.createOscillator(), g2 = ac.createGain(); o2.type = 'triangle'; o2.frequency.value = hz(e.m) * 2;
+      g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(0.025, t + 0.025); g2.gain.setTargetAtTime(0.0001, t + Math.max(0.04, dur * 0.8), 0.04);
+      o2.connect(g2); g2.connect(out); o2.start(t); o2.stop(t + dur + 0.3);
+    } else if (e.part === 'power'){             // rock guitar: root, fifth and octave, a bit fuzzy
+      [1, 1.4983, 2].forEach(function(r){
+        o = ac.createOscillator(); g = ac.createGain(); var lp = ac.createBiquadFilter();
+        o.type = 'sawtooth'; o.frequency.value = hz(e.m) * r; lp.type = 'lowpass'; lp.frequency.value = 1400;
+        g.gain.setValueAtTime(0.05, t); g.gain.setTargetAtTime(0.0001, t + dur * 0.8, 0.03);
+        o.connect(lp); lp.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.2);
+      });
+    } else if (e.part === 'kick') kickAt(ac, out, t, 130, 45, 0.5, 0.16);
+    else if (e.part === 'snare'){ hit(ac, out, t, 0.22, 'highpass', 1500, 0.14); kickAt(ac, out, t, 220, 160, 0.12, 0.08); }
+    else if (e.part === 'hat') hit(ac, out, t, 0.05, 'highpass', 8000, 0.04);
+    else if (e.part === 'drum'){ kickAt(ac, out, t, 110, 60, e.loud ? 0.32 : 0.2, 0.22); hit(ac, out, t, 0.05, 'lowpass', 900, 0.08); }
+    else if (e.part === 'drone' || e.part === 'pad'){
+      o = ac.createOscillator(); g = ac.createGain(); var v = e.part === 'drone' ? 0.045 : 0.09;
+      o.type = e.part === 'drone' ? 'triangle' : 'sine'; o.frequency.value = hz(e.m);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.08);
+      g.gain.setTargetAtTime(0.0001, t + dur - 0.1, 0.05);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.3);
+    } else if (e.part === 'arp'){               // soft piano
+      [[1, 'triangle', 0.06], [2, 'sine', 0.02]].forEach(function(h){
+        o = ac.createOscillator(); g = ac.createGain();
+        o.type = h[1]; o.frequency.value = hz(e.m) * h[0];
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(h[2], t + 0.008);
+        g.gain.setTargetAtTime(0.0001, t + 0.02, 0.25);
+        o.connect(g); g.connect(out); o.start(t); o.stop(t + 1.6);
+      });
+    } else if (e.part === 'lead'){
+      [[1, bells ? 'sine' : 'triangle', 0.16], [2, 'sine', bells ? 0.07 : 0.035], [bells ? 3.01 : 0.5, 'sine', bells ? 0.03 : 0.05]].forEach(function(h){
+        o = ac.createOscillator(); g = ac.createGain();
+        o.type = h[1]; o.frequency.value = hz(e.m) * h[0];
+        var hold = bells ? 0.05 : Math.max(0.05, dur * 0.7), tail = bells ? Math.max(0.5, dur) : 0.18;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(h[2], t + 0.015);
+        g.gain.setTargetAtTime(h[2] * 0.55, t + 0.02, 0.12);
+        g.gain.setTargetAtTime(0.0001, t + hold, tail / 4);
+        o.connect(g); g.connect(out); o.start(t); o.stop(t + hold + tail + 0.1);
+      });
+    } else if (e.part === 'bass'){
+      o = ac.createOscillator(); g = ac.createGain();
+      o.type = 'triangle'; o.frequency.value = hz(e.m);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.01);
+      g.gain.setTargetAtTime(0.0001, t + 0.05, dur / 3);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.3);
+    } else if (e.part === 'pah'){
+      e.chord.forEach(function(n){
+        o = ac.createOscillator(); g = ac.createGain();
+        o.type = 'sine'; o.frequency.value = hz(60 + n);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.045, t + 0.01);
+        g.gain.setTargetAtTime(0.0001, t + 0.04, 0.07);
+        o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.5);
+      });
+    } else if (e.part === 'jingle'){
+      if (!jingleBuf){
+        var len = Math.floor(ac.sampleRate * 0.12); jingleBuf = ac.createBuffer(1, len, ac.sampleRate);
+        var dd = jingleBuf.getChannelData(0);
+        for (var i = 0; i < len; i++) dd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+      }
+      var src = ac.createBufferSource(), hp = ac.createBiquadFilter(); g = ac.createGain();
+      src.buffer = jingleBuf; hp.type = 'highpass'; hp.frequency.value = 6500;
+      g.gain.value = e.loud ? 0.12 : 0.06;
+      src.connect(hp); hp.connect(g); g.connect(out); src.start(t);
+    }
+  }
+  function musicTick(){
+    if (!mus) return;
+    var ac = mus.ac, t = mus.t, spb = 60 / t.bpm;
+    if (ac.state !== 'running') return;
+    while (true){
+      var e = t.ev[mus.i], when = mus.at + e.t * spb;
+      if (when < ac.currentTime - 1){ mus.at += ac.currentTime + 0.1 - when; when = ac.currentTime + 0.1; }   // woke up after a long sleep: carry on from here
+      if (when > ac.currentTime + 0.4) break;
+      if (when >= ac.currentTime - 0.05) try { mNote(ac, mus.out, e, when, spb, t.style); } catch (err) {}
+      mus.i++;
+      if (mus.i >= t.ev.length){ mus.i = 0; mus.at += t.beats * spb; }
+    }
+  }
+  setInterval(musicTick, 120);
+  function stopMusic(){
+    if (!mus) return;
+    var m = mus; mus = null;
+    try { m.out.gain.setTargetAtTime(0.0001, m.ac.currentTime, 0.15); setTimeout(function(){ m.out.disconnect(); }, 900); } catch (e) {}
+  }
+  function startMusic(){                       // needs a tap or key first (phones only allow sound after one)
+    if (!musicOn){ stopMusic(); return; }
+    var ac = ctx(); if (!ac) return;
+    if (mus && mus.t.id === trackId) return;
+    stopMusic();
+    var out = ac.createGain(); out.gain.value = MUSIC_MAX * musicVol; out.connect(ac.destination);
+    mus = { ac: ac, t: trackOf(trackId), i: 0, at: ac.currentTime + 0.15, out: out };
+    musicTick();
+  }
+  document.addEventListener('pointerdown', function(){ if (musicOn && !splash){ if (!mus) startMusic(); else ctx(); } }, true);
+  document.addEventListener('keydown', function(){ if (musicOn && !splash && !mus) startMusic(); }, true);
+  document.addEventListener('visibilitychange', function(){   // quiet while the game is in the background
+    if (!actx) return;
+    try { if (document.hidden) actx.suspend(); else if (mus || !muted) actx.resume(); } catch (e) {}
+  });
+  function showSound(){
+    soundBtn.setAttribute('aria-pressed', muted ? 'false' : 'true');
+    $('btn-music').setAttribute('aria-pressed', musicOn ? 'true' : 'false');
+    $('opt-sfx').checked = !muted; $('opt-music').checked = musicOn;
+    var bs = $('opt-tracks').querySelectorAll('button');
+    for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', bs[i].dataset.id === trackId ? 'true' : 'false');
+    $('opt-tracks').classList.toggle('off', !musicOn);
+    if (typeof showTune === 'function') showTune();
+  }
+  function setSound(sfx, music){
+    muted = !sfx; musicOn = music;
+    save('roachMuted', muted ? '1' : '0'); save('roachMusic', musicOn ? '1' : '0');
+    showSound();
+    if (musicOn) startMusic(); else stopMusic();
+  }
+  soundBtn.addEventListener('click', function(){ setSound(muted, musicOn); if (!muted) snd('thud'); });   // speaker: sound effects
+  $('btn-music').addEventListener('click', function(){ setSound(!muted, !musicOn); });                   // note: music
+  TRACKS.forEach(function(t){
+    var b = document.createElement('button');
+    b.type = 'button'; b.dataset.id = t.id;
+    b.innerHTML = '<b>' + t.name + '</b><small>' + t.tag + '</small>';
+    b.addEventListener('click', function(){ trackId = t.id; save('roachTrack', t.id); setSound(!muted, true); });
+    $('opt-tracks').appendChild(b);
+  });
+  $('vol-sfx').value = Math.round(sfxVol * 100); $('vol-music').value = Math.round(musicVol * 100);
+  $('vol-sfx').addEventListener('input', function(){ sfxVol = this.value / 100; save('roachSfxVol', String(sfxVol)); });
+  $('vol-sfx').addEventListener('change', function(){ if (!muted) snd('chime', 1); });   // hear the new level
+  $('vol-music2').value = $('vol-music').value;
+  $('vol-music2').addEventListener('input', function(){ $('vol-music').value = this.value; $('vol-music').dispatchEvent(new Event('input')); });
+  $('vol-music').addEventListener('input', function(){
+    musicVol = this.value / 100; save('roachMusicVol', String(musicVol)); $('vol-music2').value = this.value;
+    if (!musicOn && musicVol > 0) setSound(!muted, true);   // moving the slider up turns the music on
+    if (mus) try { mus.out.gain.setTargetAtTime(MUSIC_MAX * musicVol, mus.ac.currentTime, 0.05); } catch (e) {}
+  });
+  $('opt-sfx').addEventListener('change', function(){ setSound(this.checked, musicOn); if (this.checked) snd('thud'); });
+  $('opt-music').addEventListener('change', function(){ setSound(!muted, this.checked); });
+
 
   /* ---------- What there is to unlock ---------- */
   var TOOL_SVG = {
@@ -1292,6 +1579,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function goldEvery(){ return every(GOLD_EVERY) * (R.L && R.L.gold ? R.L.gold : 1); }
 
   function startRound(m){
+    paused = false;
     audio();                                   // sound is allowed from this click on
     if (m === 'normal' && lvl().queen) return showQprep(true);
     mode = m;
@@ -1617,13 +1905,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     }
   }
 
-  function press(e, cx, cy, type){
-    if (state !== 'play') return;
+  function press(e, cx, cy, type, how){         // how: 'light' = this finger only lights (a miss doesn't count), 'keep' = don't move the light
+    if (state !== 'play' || paused) return;
     e.preventDefault();
     var box = field.getBoundingClientRect(), px = cx - box.left, py = cy - box.top;
-    moveSpot(px, py);
-    R.taps++;
-    whack(px, py);
+    if (how !== 'keep') moveSpot(px, py);
     var base = (type === 'mouse' ? 32 : 42) * scale * tool().reach, hit = null, best = Infinity;
     for (var i = 0; i < bugs.length; i++){
       if (hidden(bugs[i]) || bugs[i].gone) continue;   // under furniture or teleporting: out of reach
@@ -1632,6 +1918,9 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
           dist = Math.hypot(bx - px, by - py);
       if (dist <= reach && dist / reach < best){ best = dist / reach; hit = r; }
     }
+    if (how === 'light' && !hit) return;        // first finger in the dark: just holds the torch
+    R.taps++;
+    whack(px, py);
     if (hit) hitBug(hit, px, py);
     else if (flushOut(px, py)){}
     else if (onShadow(px, py)){ snd('squeak'); popText(px, py - 30, '?!'); }
@@ -2024,6 +2313,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   /* ---------- Menus ---------- */
   function showOnly(id){ CARDS.forEach(function(c){ $(c).hidden = c !== id; }); var el = $(id); if (el) el.scrollTop = 0; }
   function menu(){
+    paused = false;
     vT.forEach(clearTimeout); vT = [];
     $('victory').hidden = true;
     state = 'idle'; R = null; timeLeft = ROUND; roundLen = ROUND; shownTime = -1; slow = 1;
@@ -2155,6 +2445,26 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   $('btn-path').addEventListener('click', showPath);
   $('btn-path-close').addEventListener('click', showStart);
   $('btn-book').addEventListener('click', showBook);
+  $('btn-options').addEventListener('click', function(){ openOptions(); });
+  function openOptions(){
+    showSound();
+    var inGame = state === 'play';
+    if (inGame){ paused = true; $('btn-options-close').textContent = 'Resume'; }
+    else $('btn-options-close').textContent = 'Back';
+    $('options').classList.toggle('ingame', inGame);
+    showOnly('options');
+  }
+  $('btn-gear').addEventListener('click', function(){ if ($('options').hidden) openOptions(); });
+  $('btn-options-close').addEventListener('click', function(){
+    if (paused){ paused = false; $('options').hidden = true; }
+    else showStart();
+  });
+  function showTune(){ $('tune-name').textContent = trackOf(trackId).name; }
+  $('btn-tune').addEventListener('click', function(){   // next tune, right away
+    var i = TRACKS.indexOf(trackOf(trackId));
+    trackId = TRACKS[(i + 1) % TRACKS.length].id; save('roachTrack', trackId);
+    setSound(!muted, true);
+  });
   $('btn-book-close').addEventListener('click', showStart);
   $('btn-menu').addEventListener('click', menu);
   $('btn-share').addEventListener('click', share);
@@ -2171,6 +2481,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (e && e.preventDefault) e.preventDefault();
     snd('squish');                             // the first tap also turns sound on
     splash.classList.add('out');
+    startMusic();
     setTimeout(function(){
       if (splash){ splash.remove(); splash = null; }
       try { playBtn.focus({ preventScroll: true }); } catch (err) {}
@@ -2183,11 +2494,23 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 
   /* ---------- Input ---------- */
   if (window.PointerEvent){
-    field.addEventListener('pointerdown', function(e){ press(e, e.clientX, e.clientY, e.pointerType); });
-    field.addEventListener('pointermove', function(e){
+    // In the dark on a phone: the first finger down is the torch. Keep it on the screen and drag it about,
+    // and tap with another finger to smash. If that first touch lands on a cockroach it still squashes it.
+    var torchId = null;
+    field.addEventListener('pointerdown', function(e){
+      var dark = field.classList.contains('lightsout') && e.pointerType !== 'mouse';
+      if (!dark){ press(e, e.clientX, e.clientY, e.pointerType); return; }
+      if (torchId === null){ torchId = e.pointerId; press(e, e.clientX, e.clientY, e.pointerType, 'light'); }
+      else press(e, e.clientX, e.clientY, e.pointerType, 'keep');
+    });
+    window.addEventListener('pointermove', function(e){   // on the window: a squashed roach can take the finger's events with it
       if (state !== 'play') return;
+      if (e.pointerType !== 'mouse' && torchId !== null && e.pointerId !== torchId) return;   // only the torch finger moves the light
       var box = field.getBoundingClientRect(); moveSpot(e.clientX - box.left, e.clientY - box.top);
     });
+    var torchOff = function(e){ if (e.pointerId === torchId) torchId = null; };
+    window.addEventListener('pointerup', torchOff);
+    window.addEventListener('pointercancel', torchOff);
   } else {                                       // older phones and browsers
     field.addEventListener('touchstart', function(e){
       for (var i = 0; i < e.changedTouches.length; i++) press(e, e.changedTouches[i].clientX, e.changedTouches[i].clientY, 'touch');
@@ -2211,6 +2534,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   var last = 0, owed = 0;
   function frame(ts){
     requestAnimationFrame(frame);
+    if (paused){ last = ts; return; }            // Options opened during a level: everything stops
     var dt = Math.min(0.1, (ts - last) / 1000 || 0);   // a hidden tab pauses the game
     last = ts;
     clock += dt;
@@ -2244,7 +2568,13 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     for (i = 0; i < bugs.length; i++) place(bugs[i]);
   }
 
-  if (/debug/.test(location.hash)) window.roachDebug = { movie: playMovie, d: d, start: startRound, menu: menu };
+  if (/debug/.test(location.hash)) window.roachDebug = { movie: playMovie, d: d, start: startRound, menu: menu, music: function(){ return mus && { id: mus.t.id, i: mus.i, state: mus.ac.state }; }, tracks: TRACKS,
+    render: function(id, secs){                  // test: play a tune into a silent buffer, report errors and loudness
+      var t = trackOf(id), spb = 60 / t.bpm, ac = new OfflineAudioContext(1, 44100 * secs, 44100), out = ac.createGain(), errs = [];
+      out.gain.value = MUSIC_MAX; out.connect(ac.destination); noiseBuf = null; jingleBuf = null;
+      t.ev.forEach(function(e){ if (e.t * spb < secs) try { mNote(ac, out, e, e.t * spb, spb, t.style); } catch (err) { errs.push(err.message); } });
+      return ac.startRendering().then(function(b){ var d = b.getChannelData(0), pk = 0, sum = 0; for (var i = 0; i < d.length; i++){ pk = Math.max(pk, Math.abs(d[i])); sum += d[i] * d[i]; } noiseBuf = null; jingleBuf = null; return { peak: +pk.toFixed(3), rms: +Math.sqrt(sum / d.length).toFixed(3), errs: errs.slice(0, 3) }; });
+    } };
   function boot(){
     showSound();
     measure();
