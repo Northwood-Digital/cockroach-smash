@@ -156,8 +156,9 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       <button class="mode" id="btn-daily" type="button"><b>Daily challenge</b><small id="daily-what"></small></button>
       <button class="mode queen" id="btn-queen" type="button"><b id="queen-label">The Queen</b><small id="queen-what"></small></button>
     </div>
-    <h3 class="pick-h">Smash with</h3>
-    <div class="picker" id="pick-tool" aria-label="Choose a tool"></div>
+    <h3 class="pick-h">Your power-ups</h3>
+    <div class="picker info" id="pick-tool" aria-label="Power-ups"></div>
+    <p class="small">In a level, tap a power-up in the bar at the bottom: 10 seconds of power, once every level.</p>
     <div class="night" id="night-row" hidden><label><input type="checkbox" id="night"> Night Infestation <small>faster roaches and new kinds</small></label></div>
     <p class="links"><button class="linkbtn" id="btn-path" type="button">Path to the Queen</button> · <button class="linkbtn" id="btn-book" type="button">Sticker book</button> · <button class="linkbtn" id="btn-options" type="button">Options</button><span id="diary-link" hidden> · <button class="linkbtn" id="btn-diary" type="button">Queen's diary</button></span></p>
     <p class="note" id="start-best"></p>
@@ -168,6 +169,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <h2 id="end-title">Time's up</h2>
     <p class="big" id="end-count">0</p>
     <p class="word" id="end-word">points</p>
+    <div class="newpu" id="end-unlock" hidden></div>
     <div class="breakdown" id="end-break"></div>
     <p class="rank" id="end-rank"></p>
     <p class="more" id="end-more"></p>
@@ -234,6 +236,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <button class="skip" id="v-skip" type="button" hidden>Skip ›</button>
   </div>
 </main>
+<div class="powerbar" id="powerbar" aria-label="Power-ups"></div>
 
 <div class="movie" id="movie" hidden>
   <div class="stage" id="stage"></div>
@@ -525,6 +528,26 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .diarynav{display:flex;justify-content:space-between;margin:-4px 0 10px!important}
 .opts{display:flex;justify-content:center;gap:18px;margin:0 0 14px;font-weight:700;font-size:17px}
 .opts input{width:20px;height:20px;vertical-align:-4px;accent-color:var(--ink)}
+.powerbar{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:58px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:var(--ink);color:var(--paper)}
+.powerbar .pbh{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.7;line-height:1.1;text-align:center;max-width:70px}
+.powerbar .hint{font-size:14px;font-weight:700;opacity:.8;text-align:center}
+.pu{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:74px;height:48px;padding:2px;border:2px solid var(--hazard);border-radius:9px;background:#3a2a1d;color:var(--paper);font-size:11px;font-weight:700;line-height:1.1;overflow:hidden}
+.pu svg{width:34px;height:22px;position:relative}
+.pu span{position:relative}
+.pu .fill{position:absolute;left:0;bottom:0;width:100%;background:var(--hazard);opacity:.35;height:0}
+.pu.ready{animation:puglow 1.2s ease-in-out infinite alternate}
+.pu.isnew::after{content:"NEW";position:absolute;top:1px;right:2px;padding:0 3px;border-radius:3px;background:var(--tomato);color:#fff;font-size:9px}
+@keyframes puglow{to{box-shadow:0 0 12px 3px rgba(255,210,31,.75)}}
+.pu.on{background:var(--hazard);color:var(--ink);border-color:#fff}
+.pu.on .fill{opacity:.45;background:#fff}
+.pu:disabled{opacity:.4;border-style:dashed;animation:none}
+.pu.used:disabled{opacity:.35}
+.newpu{display:flex;gap:10px;align-items:center;margin:0 0 12px;padding:8px 10px;border:3px solid var(--ink);border-radius:8px;background:#9be37a;text-align:left;font-size:14px;line-height:1.3;animation:popin .5s ease-out}
+@keyframes popin{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.newpu[hidden]{display:none}
+.newpu svg{flex:none;width:56px;height:40px}
+.newpu b{display:block;font-size:17px}
+.card .picker.info button{pointer-events:none}
 .volbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;height:30px;padding:0 10px;background:var(--ink);color:var(--paper);font-size:14px}
 .volbar input{flex:1;min-width:60px;max-width:170px;height:18px;accent-color:var(--hazard)}
 .volbar button{background:none;border:0;color:var(--paper);font-weight:700;font-size:14px;padding:4px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48%}
@@ -1046,10 +1069,10 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   };
   var TOOLS = [
     { id: 'finger',  name: 'Finger',     lvl: 1, reach: 1,    size: 0,   dmg: 1 },
-    { id: 'slipper', name: 'Slipper',    lvl: 2, reach: 1.35, size: 110, dmg: 1 },
-    { id: 'paper',   name: 'Newspaper',  lvl: 4, reach: 1.6,  size: 130, dmg: 1 },
-    { id: 'pan',     name: 'Frying pan', lvl: 6, reach: 1.9,  size: 140, dmg: 2 },
-    { id: 'golden',  name: 'Gold slipper', queens: 1, reach: 1.9, size: 130, dmg: 2 }
+    { id: 'slipper', name: 'Slipper',    lvl: 2, reach: 1.35, size: 110, dmg: 1, does: 'Wider hits' },
+    { id: 'paper',   name: 'Newspaper',  lvl: 4, reach: 1.6,  size: 130, dmg: 1, does: 'Even wider' },
+    { id: 'pan',     name: 'Frying pan', lvl: 6, reach: 1.9,  size: 140, dmg: 2, does: 'Widest, cracks shells' },
+    { id: 'golden',  name: 'Gold slipper', queens: 1, reach: 1.9, size: 130, dmg: 2, does: 'Widest, cracks shells' }
   ];
   var LADDER = LEVELS.map(function(L, i){   // the path to the Queen, one rung per level
     return { lvl: i + 1, name: L.name, note: L.how, unlock: L.unlock, top: !!L.queen };
@@ -1082,6 +1105,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     coin:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v10M9.5 9.5c0-1 1-1.8 2.5-1.8s2.5.8 2.5 1.8-1 1.6-2.5 2-2.5 1-2.5 2 1 1.8 2.5 1.8 2.5-.8 2.5-1.8" stroke-linecap="round"/></svg>',
     clock:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>',
     crown:  '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>',
+    two:    '<svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="8" cy="12" rx="4" ry="6.5" transform="rotate(-20 8 12)"/><ellipse cx="16" cy="12" rx="4" ry="6.5" transform="rotate(20 16 12)"/></svg>',
     bolt:   '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>',
     flag:   '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 2h2v20H5zM8 3h11l-3 4 3 4H8z"/></svg>',
     cal:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
@@ -1099,7 +1123,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     { id: 'reg',    icon: 'clock', name: 'Regular',       how: 'Play 10 rounds' },
     { id: 'daily',  icon: 'cal',   name: 'Daily visitor', how: 'Play 7 daily challenges' },
     { id: 'k',      icon: 'crown', name: 'Thousand',      how: '1,000 smashed in total' },
-    { id: 'queen',  icon: 'queen', name: 'Queen slayer',  how: 'Beat the Queen Cockroach' }
+    { id: 'queen',  icon: 'queen', name: 'Queen slayer',  how: 'Beat the Queen Cockroach' },
+    { id: 'double', icon: 'two',   name: 'Double smash',  how: 'Smash two cockroaches with one hit' }
   ];
   var LADY_SVG = '<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(50 50) rotate(90)">' +
     '<ellipse cx="2" cy="5" rx="15" ry="17" fill="#000" opacity=".25"/>' +
@@ -1130,10 +1155,46 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function part(){ return (d.level - 1) / (LEVELS.length - 1); }   // how far along the levels this game is
   function fresh(){ return d.level === 1 && !d.runScore; }        // nothing to continue
   function isOpen(u){ return u.queens ? d.queens >= u.queens : lv() >= u.lvl; }
-  function tool(){
-    var t = TOOLS.filter(function(x){ return x.id === d.tool && isOpen(x); })[0];
-    return t || TOOLS.filter(function(x){ return !x.queens && isOpen(x); }).pop();   // else the best one open
+  var PU_SECS = 10;          // a power-up lasts this long, once per level
+  function tool(){             // the finger, unless a power-up is running
+    if (R && R.pu && R.pu.on && clock < R.pu.until) return TOOLS.filter(function(x){ return x.id === R.pu.on; })[0];
+    return TOOLS[0];
   }
+  function powers(){ return TOOLS.filter(function(u){ return u.id !== 'finger' && isOpen(u); }); }
+  function drawPower(){          // the bar at the bottom: power-ups to tap during a level
+    var bar = $('powerbar'), list = powers(), playing = state === 'play' && R && R.pu;
+    if (!list.length){ bar.innerHTML = '<span class="hint">Pass level 1 to earn your first power-up: the Slipper</span>'; return; }
+    var seen = d.puSeen || {};
+    bar.innerHTML = '<span class="pbh">' + (playing ? 'Tap for ' + PU_SECS + ' s' : 'Power-ups') + '</span>' + list.map(function(u){
+      var st = playing ? (R.pu.on === u.id ? 'on' : R.pu.used[u.id] ? 'used' : 'ready') : 'idle';
+      return '<button type="button" class="pu ' + st + (seen[u.id] ? '' : ' isnew') + '" data-id="' + u.id + '"' + (st === 'used' || st === 'idle' ? ' disabled' : '') +
+        ' aria-label="' + u.name + ': ' + u.does + ', ' + PU_SECS + ' seconds"><i class="fill"></i>' + TOOL_SVG[u.id] +
+        '<span>' + (st === 'used' ? 'Used' : st === 'on' ? '<b class="secs">' + PU_SECS + '</b> s' : u.name) + '</span></button>';
+    }).join('');
+  }
+  function usePower(id){
+    if (state !== 'play' || paused || !R || !R.pu || R.pu.used[id]) return;
+    if (R.pu.on) R.pu.used[R.pu.on] = true;      // switching ends the one running
+    R.pu.on = id; R.pu.until = clock + PU_SECS; R.pu.used[id] = true;
+    d.puSeen = d.puSeen || {}; d.puSeen[id] = 1; keep();
+    var u = TOOLS.filter(function(x){ return x.id === id; })[0];
+    banner(u.name + '!', u.does + ' for ' + PU_SECS + ' seconds');
+    snd('up', 2);
+    drawPower();
+  }
+  function tickPower(){           // count down the one running
+    if (!R || !R.pu || !R.pu.on) return;
+    var b = $('powerbar').querySelector('.pu.on'), left = R.pu.until - clock;
+    if (left <= 0){ R.pu.on = null; snd('thud'); drawPower(); return; }
+    if (b){ b.querySelector('.secs').textContent = Math.ceil(left); b.querySelector('.fill').style.height = Math.min(100, left / PU_SECS * 100) + '%'; }
+  }
+  $('powerbar').addEventListener('pointerdown', function(e){
+    var b = e.target.closest('.pu'); if (!b || b.disabled) return;
+    e.preventDefault(); usePower(b.getAttribute('data-id'));
+  });
+  $('powerbar').addEventListener('click', function(e){   // keyboard
+    if (e.detail) return; var b = e.target.closest('.pu'); if (b && !b.disabled) usePower(b.getAttribute('data-id'));
+  });
   function scene(){ return mode === 'queen' ? 'throne' : mode === 'daily' ? 'kitchen' : lvl().room; }
   function qLevel(){ return d.queens + 1; }
   function roman(n){ var r = '', v = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]; v.forEach(function(p){ while (n >= p[0]){ r += p[1]; n -= p[0]; } }); return r; }
@@ -1571,7 +1632,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   /* ---------- Rounds ---------- */
   var qCamp = false;           // is the next Queen fight level 10 of the game (true) or a rematch (false)
   function newRound(m){
-    return { mode: m, pts: 0, hits: 0, taps: 0, misses: 0, streak: 0, bestStreak: 0, mult: 1, golds: 0, ladies: 0, badges: [],
+    return { pu: { on: null, until: 0, used: {} }, mode: m, pts: 0, hits: 0, taps: 0, misses: 0, streak: 0, bestStreak: 0, mult: 1, golds: 0, ladies: 0, badges: [],
              night: (m === 'normal') && d.night && d.queens > 0, twist: '', peppers: {}, dbl: false, t0: clock,
              L: m === 'normal' ? lvl() : null, camp: m === 'normal' || (m === 'queen' && qCamp), marched: 0, escaped: 0 };
   }
@@ -1614,7 +1675,9 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       else banner('Level ' + lv(), R.L.name + ': get ' + fmt(R.L.goal) + ' points');
       refill();
     }
-    drawScore(); drawMult(); drawClock(); drawLevel();
+    drawScore(); drawMult(); drawClock(); drawLevel(); drawPower();
+    var fresh1 = powers().filter(function(u){ return !(d.puSeen || {})[u.id]; })[0];
+    if (fresh1){ var r0 = R; setTimeout(function(){ if (R === r0 && state === 'play' && !R.pu.on) banner('New power-up: ' + fresh1.name + '!', 'Tap it in the bar at the bottom'); }, 2000); }
   }
 
   function wanted(){
@@ -1718,8 +1781,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   }
 
   /* ---------- The Queen ---------- */
-  function qHits(q){ return 14 + 3 * (q - 1); }     // hits to beat Queen number q
-  function qGuards(q){ return 16 + 3 * (q - 1); }   // guards to smash before her shield drops
+  function qHits(q){ return 10 + 3 * (q - 1); }     // hits to beat Queen number q
+  function qGuards(q){ return 12 + 3 * (q - 1); }   // guards to smash before her shield drops
   function queenStart(){
     var q = qLevel();
     R.q = { lvl: q, stage: 1, guards: 0, need: qGuards(q), max: qHits(q), nextEgg: 0, nextDash: 0, nextTele: 0, tele: null, reshield: false };
@@ -1886,6 +1949,23 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     refill(px, py);
   }
 
+  function doubleSmash(px, py, n){              // two or more with one hit: bonus points, a power-up boost and a sticker
+    var bonus = 50 * (n - 1) * R.mult; addPts(bonus);
+    var msg = '+' + bonus + ' points';
+    if (R.pu){
+      if (R.pu.on && clock < R.pu.until){ R.pu.until += PU_SECS; msg = 'Power-up +' + PU_SECS + ' seconds!'; }
+      else {
+        var back = powers().filter(function(u){ return R.pu.used[u.id]; }).pop();   // the best one used comes back
+        if (back){ delete R.pu.used[back.id]; msg = back.name + ' is back!'; }
+      }
+      drawPower();
+    }
+    R.doubles = (R.doubles || 0) + 1;
+    banner(n >= 3 ? 'Triple smash!' : 'Double smash!', msg);
+    popText(px, py - 50 * scale, '+' + bonus, 'gold');
+    snd('coin');
+    earn('double');
+  }
   function miss(px, py){
     ripple(px, py);
     snd('thud');
@@ -1910,18 +1990,28 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     e.preventDefault();
     var box = field.getBoundingClientRect(), px = cx - box.left, py = cy - box.top;
     if (how !== 'keep') moveSpot(px, py);
-    var base = (type === 'mouse' ? 32 : 42) * scale * tool().reach, hit = null, best = Infinity;
+    var base = (type === 'mouse' ? 32 : 42) * scale * tool().reach, hit = null, best = Infinity, near = [];
     for (var i = 0; i < bugs.length; i++){
       if (hidden(bugs[i]) || bugs[i].gone) continue;   // under furniture or teleporting: out of reach
       var r = bugs[i], reach = base * (r.size > 1 ? r.size * 0.8 : 0.5 + 0.5 * r.size),
           bx = r.x - Math.cos(r.a) * 5 * scale * r.size, by = r.y - Math.sin(r.a) * 5 * scale * r.size,   // middle of the body
           dist = Math.hypot(bx - px, by - py);
-      if (dist <= reach && dist / reach < best){ best = dist / reach; hit = r; }
+      if (dist <= reach){
+        near.push(r);
+        if (dist / reach < best){ best = dist / reach; hit = r; }
+      }
     }
     if (how === 'light' && !hit) return;        // first finger in the dark: just holds the torch
     R.taps++;
     whack(px, py);
-    if (hit) hitBug(hit, px, py);
+    if (hit){
+      var before = R.hits;
+      hitBug(hit, px, py);
+      if (hit.kind !== 'lady' && hit.kind !== 'queen') near.forEach(function(o){   // anything else under the same hit gets squashed too
+        if (o !== hit && o.kind !== 'lady' && o.kind !== 'queen' && bugs.indexOf(o) >= 0) hitBug(o, px, py);
+      });
+      if (R.hits - before >= 2) doubleSmash(px, py, R.hits - before);
+    }
     else if (flushOut(px, py)){}
     else if (onShadow(px, py)){ snd('squeak'); popText(px, py - 30, '?!'); }
     else miss(px, py);
@@ -1943,6 +2033,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   var lastShare = '';
   function stopPlay(){
     state = 'over';
+    if (R && R.pu) R.pu.on = null;
+    drawPower();
     clearBugs();
     var tp = field.querySelectorAll('.tport'); for (var ti = 0; ti < tp.length; ti++) tp[ti].remove();
     if (R && R.shadow && R.shadow.el){ R.shadow.el.remove(); R.shadow.el = null; }
@@ -1959,10 +2051,14 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       '<div class="bar"><span style="width:0"></span></div><div class="small">Hits this game: ' + fmt(d.runHits) + '</div>';
     if (R.badges.length) html += '<div class="got">' + R.badges.map(function(b){
       return '<span class="chip">' + medal(b.icon) + b.name + '</span>'; }).join('') + '</div>';
-    if (R.unlocked) html += '<div class="unlock">Unlocked: ' + R.unlocked + '</div>';
+    if (R.unlocked && !TOOLS.some(function(u){ return u.name === R.unlocked; })) html += '<div class="unlock">Unlocked: ' + R.unlocked + '</div>';
     return html;
   }
   function showEnd(o){
+    var pu = R && R.unlocked && TOOLS.filter(function(u){ return u.name === R.unlocked; })[0], nu = $('end-unlock');
+    nu.hidden = !pu;
+    if (pu) nu.innerHTML = TOOL_SVG[pu.id] + '<div><b>New power-up: ' + pu.name + '!</b>' + pu.does + '. In a level, tap it in the bar at the bottom of the screen for ' + PU_SECS + ' seconds of power. It comes back every level.</div>';
+    drawPower();
     $('end-title').textContent = o.title;
     $('end-count').textContent = fmt(o.big);
     $('end-word').textContent = o.word || 'points';
@@ -2352,7 +2448,9 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     qb.disabled = !d.queens;
     $('queen-label').textContent = queenName(qLevel());
     $('queen-what').textContent = qb.disabled ? 'Rematches after level 10' : 'Rematch, beaten ' + d.queens + (d.queens === 1 ? ' time' : ' times');
-    $('pick-tool').innerHTML = pickerHTML(TOOLS, tool().id, function(u){ return TOOL_SVG[u.id]; });
+    $('pick-tool').innerHTML = pickerHTML(TOOLS.filter(function(u){ return u.id !== 'finger'; }), '', function(u){ return TOOL_SVG[u.id]; },
+      function(u){ return '<small>' + u.does + '</small>'; });
+    drawPower();
     $('night-row').hidden = !d.queens;
     $('diary-link').hidden = !d.queens;
     $('night').checked = !!d.night;
@@ -2366,10 +2464,6 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     setScene(d.runDone ? 'kitchen' : lev.room);
     showOnly('start');
   }
-  $('pick-tool').addEventListener('click', function(e){
-    var b = e.target.closest('button'); if (!b || b.disabled) return;
-    d.tool = b.getAttribute('data-id'); keep(); showStart();
-  });
   $('night').addEventListener('change', function(){ d.night = this.checked; keep(); showStart(); });
   $('btn-new').addEventListener('click', function(){       // two taps, so a slip can't wipe a game
     var b = this;
@@ -2545,7 +2639,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       }
       if (timeLeft <= 0){ timeLeft = 0; finish(); return; }
       drawClock();
-      tickSpecials(); tickLevel(); tickQueen(); tickShadow(dt);
+      tickSpecials(); tickLevel(); tickQueen(); tickShadow(dt); tickPower();
     }
     var i, r;
     for (i = bugs.length - 1; i >= 0; i--){           // bugs that run out of time
@@ -2568,7 +2662,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     for (i = 0; i < bugs.length; i++) place(bugs[i]);
   }
 
-  if (/debug/.test(location.hash)) window.roachDebug = { movie: playMovie, d: d, start: startRound, menu: menu, music: function(){ return mus && { id: mus.t.id, i: mus.i, state: mus.ac.state }; }, tracks: TRACKS,
+  if (/debug/.test(location.hash)) window.roachDebug = { movie: playMovie, d: d, start: startRound, menu: menu, music: function(){ return mus && { id: mus.t.id, i: mus.i, state: mus.ac.state }; }, tracks: TRACKS, bugs: function(){ return bugs; },
     render: function(id, secs){                  // test: play a tune into a silent buffer, report errors and loudness
       var t = trackOf(id), spb = 60 / t.bpm, ac = new OfflineAudioContext(1, 44100 * secs, 44100), out = ac.createGain(), errs = [];
       out.gain.value = MUSIC_MAX; out.connect(ac.destination); noiseBuf = null; jingleBuf = null;
