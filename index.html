@@ -64,7 +64,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   <div class="name">Cockroach Smash</div>
   <div class="stat" id="stat-time"><small>Time</small><b id="time">60</b></div>
   <div class="stat score" id="stat-score"><small>Points</small><b id="score">0</b><em class="mult" id="mult" hidden>x2</em></div>
-  <div class="stat best"><small>Best</small><b><span class="crownmark" id="crownmark" hidden aria-label="Queen beaten"></span><span id="best">0</span></b></div>
+  <div class="stat best" id="stat-best"><small id="best-label">Best</small><b><span class="crownmark" id="crownmark" hidden aria-label="Queen beaten"></span><span id="best">0</span></b></div>
   <button class="lvl" id="lvl" type="button" aria-label="Level and path"><small>Level</small><b id="lvl-n">1</b><i><span id="lvl-bar"></span></i></button>
   <button id="btn-sound" type="button" aria-pressed="true" aria-label="Sound">
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg>
@@ -146,15 +146,14 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <div class="minibar"><span id="start-bar"></span></div>
     <p class="nextup" id="nextup"></p>
     <button class="play" id="btn-play" type="button">Play</button>
+    <p class="newgame"><button class="linkbtn" id="btn-new" type="button" hidden>New game (back to level 1)</button></p>
     <div class="modes">
       <button class="mode" id="btn-daily" type="button"><b>Daily challenge</b><small id="daily-what"></small></button>
       <button class="mode queen" id="btn-queen" type="button"><b id="queen-label">The Queen</b><small id="queen-what"></small></button>
     </div>
-    <h3 class="pick-h">Room</h3>
-    <div class="picker" id="pick-room" aria-label="Choose a room"></div>
     <h3 class="pick-h">Smash with</h3>
     <div class="picker" id="pick-tool" aria-label="Choose a tool"></div>
-    <div class="night" id="night-row" hidden><label><input type="checkbox" id="night"> Night Infestation <small>faster roaches, new kinds, 1.5x XP</small></label></div>
+    <div class="night" id="night-row" hidden><label><input type="checkbox" id="night"> Night Infestation <small>faster roaches and new kinds</small></label></div>
     <p class="links"><button class="linkbtn" id="btn-path" type="button">Path to the Queen</button> · <button class="linkbtn" id="btn-book" type="button">Sticker book</button></p>
     <p class="note" id="start-best"></p>
     <p class="keys">Keyboard: S starts and quits.</p>
@@ -169,6 +168,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <p class="more" id="end-more"></p>
     <div class="rewards" id="end-rewards"></div>
     <button class="play" id="btn-again" type="button">Play again</button>
+    <p class="restart" id="restart-row" hidden><button class="linkbtn" id="btn-restart" type="button">Start the game again from level 1</button></p>
     <p class="links"><button class="linkbtn" id="btn-menu" type="button">Menu</button> · <button class="linkbtn" id="btn-share" type="button">Share score</button></p>
   </section>
 
@@ -466,6 +466,14 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .peppers label{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);font-weight:700;font-size:14px;line-height:1.2}
 .peppers label small{display:block;font-weight:500;font-size:12px}
 .peppers input{margin-top:2px;width:18px;height:18px;accent-color:var(--tomato)}
+.stat.best.met b{color:#9be37a}
+.newgame,.restart{margin:10px auto 0!important;font-size:15px}
+.restart .linkbtn{font-size:16px}
+.nextup .goal{display:inline-block;margin-top:4px}
+.nextup .fire{color:var(--tomato);font-weight:700}
+.ladder li .stars{margin-left:6px;color:#b07a00;letter-spacing:1px}
+.roach.armor svg{filter:saturate(.15) brightness(1.55) contrast(1.35) drop-shadow(0 0 5px rgba(120,190,255,.95))}
+.roach.armor.cracked svg{filter:saturate(.6) brightness(1.15) drop-shadow(0 0 3px rgba(120,190,255,.6))}
 .card .crowns{font-size:26px;letter-spacing:4px;color:var(--ink);margin:0 0 6px}
 .card .crowns .off{opacity:.25}
 
@@ -540,7 +548,6 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   /* ===== Settings (tune here) ===== */
   var ROUND = 60;            // seconds in a normal round
   var QUEEN_ROUND = 90;      // seconds to beat the Queen
-  var PARADE_ROUND = 40;     // longest a parade can last
   var STAIN_STAYS = 3000;    // ms a stain stays before it fades
   var BASE = 140;            // starting speed, pixels per second
   var STEP_UP = 12;          // speed added for each smash
@@ -554,11 +561,34 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   var LAST = 10;             // double points in the last 10 seconds
   var GOLD_PTS = 50, GOLD_LIFE = 3, GOLD_EVERY = [12, 18];
   var LADY_PTS = -30, LADY_FROM = 4, LADY_EVERY = [9, 16];
-  var XP_PER_POINT = 0.25, XP_BADGE = 50;
   var QUEEN_AT = 10;         // level that unlocks the Queen
-  var PARADE_EVERY = 4;      // every 4th round is a bonus parade
-  var STARS = [300, 700, 1200];               // points for 1, 2, 3 stars in a room
-  var RANKS = [[1500, 'Terror of the Kitchen'], [800, 'Night Hunter'], [350, 'Kitchen Guard'], [1, 'Sleepy Slipper']];
+  var STAR_X = [1, 1.6, 2.2];                 // 1, 2, 3 stars: the level's goal times this
+  var STREAK_BONUS = 100;    // passing levels in a row without failing: +100 for the 2nd, +200 for the 3rd, ...
+  /* The 10 levels. Each one has its own room, goal and twist.
+     bugs/at: how many cockroaches run at once, rising as you smash (bugs[i] from at[i] smashes on).
+     spd: speed compared with normal. goal: points needed in 60 seconds to pass. */
+  var LEVELS = [
+    { name: 'First night',      room: 'kitchen',  goal: 250, bugs: [1, 2, 3], at: [0, 7, 18], spd: 0.9,
+      how: 'Smash as many as you can. Hit them in a row for a multiplier.' },
+    { name: 'The swarm',        room: 'kitchen',  goal: 400, bugs: [4, 5, 6], at: [0, 15, 30], spd: 0.75, slowUp: true, unlock: 'Slipper',
+      how: 'Lots of cockroaches at once, all the time. Keep tapping!' },
+    { name: 'Flickering light', room: 'bath',     goal: 400, bugs: [2, 3], at: [0, 14], spd: 0.95, flicker: true, unlock: 'Bathroom',
+      how: 'The bathroom bulb keeps going out. Keep smashing in the dark.' },
+    { name: 'Ladybird picnic',  room: 'kitchen',  goal: 500, bugs: [2, 3], at: [0, 14], spd: 1, picnic: 3, unlock: 'Newspaper',
+      how: 'Ladybirds everywhere. Smash the cockroaches, leave the ladybirds alone (-30).' },
+    { name: 'Lights out',       room: 'basement', goal: 300, bugs: [2, 3], at: [0, 12], spd: 0.9, twist: 'dark', unlock: 'Basement',
+      how: 'The basement has no light. You only see near your finger.' },
+    { name: 'Armored roaches',  room: 'basement', goal: 600, bugs: [2, 3], at: [0, 12], spd: 1, armor: 0.45, unlock: 'Frying pan',
+      how: 'Some cockroaches wear a hard shell: hit them twice (the frying pan does it in one). Worth 25.' },
+    { name: 'Marching lines',   room: 'diner',    goal: 450, bugs: [1], at: [0], spd: 1, march: true, unlock: 'Diner',
+      how: 'Lines of cockroaches march across the diner. Any that get away break your multiplier.' },
+    { name: 'The nest',         room: 'pantry',   goal: 750, bugs: [2, 3], at: [0, 14], spd: 1, eggs: true, unlock: 'Pantry',
+      how: 'Cockroaches lay eggs. Smash the eggs (20) before they hatch into babies.' },
+    { name: 'Midnight gold',    room: 'kitchen',  goal: 750, bugs: [2, 3, 4], at: [0, 10, 25], spd: 1.05, twist: 'split', gold: 0.35, dusk: true,
+      how: 'Golden cockroaches everywhere, and every cockroach splits in two.' },
+    { name: 'The Queen',        room: 'throne',   queen: true,
+      how: 'The final battle: smash her guards, then hit her 10 times in 90 seconds.' }
+  ];
   /* ================================= */
 
   function $(id){ return document.getElementById(id); }
@@ -591,11 +621,16 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   var KEY = 'roachSave';
   var d = { xp: 0, badges: {}, rounds: 0, normals: 0, total: 0, best: 0, mostSmashed: 0, room: 'kitchen', tool: 'finger',
             finisher: 'slipper', night: false, queens: 0, qBest: 0, crowns: {}, trophy: -1, seen: {}, stars: {},
-            daily: { date: '', best: 0 }, dailyDays: 0, peppers: {} };
+            daily: { date: '', best: 0 }, dailyDays: 0, peppers: {},
+            level: 1, runScore: 0, passStreak: 0, runDone: false, bestRun: 0, lvlStars: {} };   // level: where this game is up to
   (function(){
     var s = null;
     try { s = JSON.parse(load(KEY) || 'null'); } catch (e) {}
-    if (s){ for (var k in d) if (k in s) d[k] = s[k]; return; }
+    if (s){
+      for (var k in d) if (k in s) d[k] = s[k];
+      if (!('level' in s)) d.level = Math.min(LEVELS.length, levelOf(s.xp || 0));   // saves from before pass scores: keep the level they had
+      return;
+    }
     d.mostSmashed = parseInt(load('roachBest'), 10) || 0;      // the old best was a count of smashes
     ['roachRewards_a', 'roachRewards_b'].forEach(function(k){   // carry over progress from the test versions
       try {
@@ -606,7 +641,9 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     });
   })();
   function keep(){ save(KEY, JSON.stringify(d)); }
-  if (/level10/.test(location.hash) && d.xp < 3150){ d.xp = 3150; d.seen = { scout: 1, army: 1, crown: 1 }; keep(); }   // test shortcut: start at level 10
+  if (/level10/.test(location.hash) && d.level < 10){ d.level = 10; d.runDone = false; d.seen = { scout: 1, army: 1, crown: 1 }; keep(); }   // test shortcut: start at level 10
+  var lvlHash = /[#&]lvl(\d+)/.exec(location.hash);   // test shortcut: #lvl6 jumps to level 6
+  if (lvlHash){ d.level = Math.max(1, Math.min(LEVELS.length, +lvlHash[1])); d.runDone = false; d.seen = { scout: 1, army: 1, crown: 1 }; keep(); }
   muted = load('roachMuted') === '1';
 
   /* ---------- Sound (made in the browser, no files) ---------- */
@@ -658,6 +695,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       else if (name === 'sad'){ tone(ac, 'triangle', 392, 370, 0.2, 0.15); tone(ac, 'triangle', 330, 262, 0.35, 0.15, 0.2); }
       else if (name === 'clang'){ tone(ac, 'square', 1400, 1100, 0.15, 0.06); tone(ac, 'sine', 2100, 1900, 0.3, 0.06); }
       else if (name === 'squeak') tone(ac, 'sine', 90, 60, 0.6, 0.35);
+      else if (name === 'buzz'){ tone(ac, 'sawtooth', 120, 110, 0.3, 0.05); tone(ac, 'square', 60, 58, 0.25, 0.03); }
       else if (name === 'egg') tone(ac, 'sine', 700, 1400, 0.08, 0.15);
       else if (name === 'boom'){ noise(ac, 0.6, 900, 60, 0.9); tone(ac, 'sine', 90, 30, 0.6, 0.8); }
       else if (name === 'roar'){ tone(ac, 'sawtooth', 110, 70, 0.7, 0.12); noise(ac, 0.5, 600, 100, 0.25); }
@@ -685,13 +723,6 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     pan:     '<svg viewBox="-20 -14 40 28"><rect x="6" y="-2.5" width="14" height="5" rx="2.5" fill="#5a3a1e" stroke="#22170f" stroke-width="1.4"/><circle cx="-4" cy="0" r="12" fill="#3a3a3e" stroke="#22170f" stroke-width="1.6"/><circle cx="-4" cy="0" r="8.5" fill="#55555c"/><ellipse cx="-7" cy="-4" rx="3.5" ry="2" fill="#fff" opacity=".2"/></svg>',
     golden:  '<svg viewBox="-20 -14 40 28"><path d="M-17 0c0-7 7-11 17-11s18 4 18 11-8 11-18 11S-17 7-17 0z" fill="#f6c21c" stroke="#22170f" stroke-width="1.6"/><path d="M-3-10c5 3 5 17 0 20" stroke="#fff6c8" stroke-width="5" fill="none"/><path d="M8-6l2 3 3-1-2 3 2 3-3-1-2 3v-4l-3-1 3-1z" fill="#fff"/></svg>'
   };
-  var ROOMS = [
-    { id: 'kitchen',  name: 'Kitchen',  lvl: 1, sw: 'linear-gradient(45deg,#cfe3d6 50%,#eef3ea 50%)' },
-    { id: 'bath',     name: 'Bathroom', lvl: 3, sw: 'repeating-linear-gradient(90deg,#a9c6d4 0 2px,#e9f3f8 2px 9px)' },
-    { id: 'basement', name: 'Basement', lvl: 5, sw: '#9a958c' },
-    { id: 'diner',    name: 'Diner',    lvl: 7, sw: 'conic-gradient(#232323 25%,#f4efe4 0 50%,#232323 0 75%,#f4efe4 0)' },
-    { id: 'pantry',   name: 'Pantry',   lvl: 8, sw: 'repeating-linear-gradient(0deg,#d9b98a 0 6px,#a87a48 6px 8px)' }
-  ];
   var TOOLS = [
     { id: 'finger',  name: 'Finger',     lvl: 1, reach: 1,    size: 0,   dmg: 1 },
     { id: 'slipper', name: 'Slipper',    lvl: 2, reach: 1.35, size: 110, dmg: 1 },
@@ -699,18 +730,9 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     { id: 'pan',     name: 'Frying pan', lvl: 6, reach: 1.9,  size: 140, dmg: 2 },
     { id: 'golden',  name: 'Gold slipper', queens: 1, reach: 1.9, size: 130, dmg: 2 }
   ];
-  var LADDER = [        // the path to the Queen, one rung per level
-    { lvl: 1,  name: 'Kitchen and finger', note: 'Where it all starts' },
-    { lvl: 2,  name: 'Slipper', note: 'A bigger hit' },
-    { lvl: 3,  name: 'Bathroom', note: 'And a message from under the fridge' },
-    { lvl: 4,  name: 'Newspaper', note: 'Watch out: ladybirds start visiting. Leave them alone!' },
-    { lvl: 5,  name: 'Basement', note: 'Something big is watching' },
-    { lvl: 6,  name: 'Frying pan', note: 'Counts as two hits on the Queen' },
-    { lvl: 7,  name: 'Diner', note: 'Black and white tiles' },
-    { lvl: 8,  name: 'Pantry', note: 'Wooden shelves, hungry roaches' },
-    { lvl: 9,  name: 'Gold rush', note: 'Golden cockroaches come twice as often' },
-    { lvl: 10, name: 'The Queen Cockroach', note: 'The final battle', top: true }
-  ];
+  var LADDER = LEVELS.map(function(L, i){   // the path to the Queen, one rung per level
+    return { lvl: i + 1, name: L.name, note: L.how, unlock: L.unlock, top: !!L.queen };
+  });
   var MOVIE_AT = { 3: 'scout', 6: 'army', 9: 'crown' };
   var FINISHERS = [
     { id: 'slipper', name: 'Slow-mo slipper', queens: 1 },
@@ -752,7 +774,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     { id: 'fifty',  icon: 'skull', name: 'Exterminator',  how: '50 in one round' },
     { id: 'sharp',  icon: 'eye',   name: 'Sharpshooter',  how: '90% accuracy, 20+ smashed' },
     { id: 'gold',   icon: 'coin',  name: 'Gold rush',     how: 'Smash a golden cockroach' },
-    { id: 'parade', icon: 'flag',  name: 'Perfect parade', how: 'Smash all 20 in a parade' },
+    { id: 'parade', icon: 'flag',  name: 'Line breaker',  how: 'Smash 25 marching roaches in one round' },
     { id: 'reg',    icon: 'clock', name: 'Regular',       how: 'Play 10 rounds' },
     { id: 'daily',  icon: 'cal',   name: 'Daily visitor', how: 'Play 7 daily challenges' },
     { id: 'k',      icon: 'crown', name: 'Thousand',      how: '1,000 smashed in total' },
@@ -778,15 +800,20 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   }
 
   /* ---------- Levels ---------- */
-  /* Level n needs 25*(n-1)*(n+4) XP in total: 150, 350, 600, 900, 1250, 1650, 2100, 2600, 3150 (level 10) */
+  /* Levels: the game goes up one level each time you reach a level's goal.
+     Old saves counted XP instead; need() and levelOf() turn that XP into the level they had reached. */
   function need(n){ return 25 * (n - 1) * (n + 4); }
   function levelOf(xp){ var n = 1; while (xp >= need(n + 1)) n++; return n; }
-  function part(xp){ var n = levelOf(xp), a = need(n), b = need(n + 1); return (xp - a) / (b - a); }
-  function lv(){ return levelOf(d.xp); }
+  function lv(){ return d.level; }
+  function lvl(){ return LEVELS[d.level - 1]; }
+  function part(){ return (d.level - 1) / (LEVELS.length - 1); }   // how far along the levels this game is
+  function fresh(){ return d.level === 1 && !d.runScore; }        // nothing to continue
   function isOpen(u){ return u.queens ? d.queens >= u.queens : lv() >= u.lvl; }
-  function room(){ var r = ROOMS.filter(function(x){ return x.id === d.room && isOpen(x); })[0]; return r || ROOMS[0]; }
-  function tool(){ var t = TOOLS.filter(function(x){ return x.id === d.tool && isOpen(x); })[0]; return t || TOOLS[0]; }
-  function goldRush(){ return lv() >= 9; }
+  function tool(){
+    var t = TOOLS.filter(function(x){ return x.id === d.tool && isOpen(x); })[0];
+    return t || TOOLS.filter(function(x){ return !x.queens && isOpen(x); }).pop();   // else the best one open
+  }
+  function scene(){ return mode === 'queen' ? 'throne' : mode === 'daily' ? 'kitchen' : lvl().room; }
   function qLevel(){ return d.queens + 1; }
   function roman(n){ var r = '', v = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]; v.forEach(function(p){ while (n >= p[0]){ r += p[1]; n -= p[0]; } }); return r; }
   function queenName(n){ return n <= 1 ? 'The Queen' : 'Queen ' + roman(n); }
@@ -818,6 +845,10 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
         hat.className = 'hat'; hat.innerHTML = kind === 'santa' ? SANTA_SVG : CHEF_SVG;
         hat.style.transform = 'translate(-6%,-50%) rotate(90deg)';
         el.appendChild(hat);
+      }
+      if (kind === 'armor'){
+        var ac = document.createElement('div'); ac.className = 'cracks';
+        el.appendChild(ac);
       }
       if (kind === 'queen'){
         var c = document.createElement('div');
@@ -867,7 +898,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 
   function baseSpeed(){
     if (state !== 'play' && state !== 'victory') return BASE * 0.7 * scale;
-    return Math.min(TOP, BASE + (R ? R.hits : 0) * STEP_UP) * scale;
+    var L = R && R.L, up = L && L.slowUp ? STEP_UP / 2 : STEP_UP;
+    return Math.min(TOP, BASE + (R ? R.hits : 0) * up) * scale * (L ? L.spd : 1);
   }
   function speedOf(r){
     if (r.flee) return 900 * scale;
@@ -1014,7 +1046,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function doubleOn(){ return (mode === 'normal' || mode === 'daily') && state === 'play' && timeLeft <= LAST; }
   function addPts(n){
     R.pts = Math.max(0, R.pts + n);
-    if (n > 0) addXp(n * XP_PER_POINT * (R.night ? 1.5 : 1));
+    if (R.L && !R.goalHit && R.pts >= R.L.goal && state === 'play'){
+      R.goalHit = true;
+      banner('Goal reached!', 'Level passed. Keep going for stars');
+      snd('chime', true);
+    }
     drawScore(true);
   }
   function streakUp(){
@@ -1034,38 +1070,30 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     R.streak = 0; R.mult = 1; drawMult();
   }
 
-  /* ---------- Experience, levels, badges ---------- */
+  /* ---------- Level and stickers ---------- */
   var lvlEl = $('lvl');
   function drawLevel(up){
     $('lvl-n').textContent = lv();
-    $('lvl-bar').style.width = Math.round(part(d.xp) * 100) + '%';
+    var w = R && R.L && state === 'play' ? Math.min(1, R.pts / R.L.goal) : part();   // in a level: how close to the goal
+    $('lvl-bar').style.width = Math.round(w * 100) + '%';
     if (up){ lvlEl.classList.remove('up'); void lvlEl.offsetWidth; lvlEl.classList.add('up'); }
-  }
-  function addXp(n){
-    n = Math.round(n); if (n <= 0) return;
-    var before = lv();
-    d.xp += n; if (R) R.xp += n;
-    var after = lv();
-    drawLevel(after > before);
-    if (after > before){
-      var opened = LADDER.filter(function(u){ return u.lvl > before && u.lvl <= after; });
-      toast(medal('crown') + '<span>Level ' + after + '<small>' + (opened.length ? 'Unlocked: ' + opened.map(function(u){ return u.name; }).join(', ') : 'Keep going') + '</small></span>');
-      snd('chime', true);
-    }
   }
   function earn(id){
     if (d.badges[id]) return;
     var b = BADGES.filter(function(x){ return x.id === id; })[0];
     d.badges[id] = Date.now();
     if (R) R.badges.push(b);
-    toast(medal(b.icon) + '<span>' + b.name + '<small>+' + XP_BADGE + ' XP</small></span>');
-    addXp(XP_BADGE);
+    toast(medal(b.icon) + '<span>' + b.name + '<small>New sticker</small></span>');
   }
 
   /* ---------- Top bar ---------- */
   function drawScore(bump){
     scoreEl.textContent = R ? fmt(R.pts) : 0;
-    bestEl.textContent = fmt(Math.max(d.best, R && (mode === 'normal') ? R.pts : 0));
+    var goal = R && R.L && state === 'play';                 // in a level the Best box shows the goal
+    $('best-label').textContent = goal ? 'Goal' : 'Best';
+    bestEl.textContent = goal ? fmt(R.L.goal) : fmt(Math.max(d.best, R && (mode === 'normal') ? R.pts : 0));
+    $('stat-best').classList.toggle('met', !!goal && R.pts >= R.L.goal);
+    drawLevel();
     $('crownmark').hidden = !d.queens;
     if (bump){ statScore.classList.remove('bump'); void statScore.offsetWidth; statScore.classList.add('bump'); }
   }
@@ -1085,50 +1113,52 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     }
     bar.style.transform = 'scaleX(' + Math.max(0, timeLeft / roundLen).toFixed(4) + ')';
   }
-  function rank(n){
-    if (n <= 0) return 'The cockroaches win this round.';
-    for (var i = 0; i < RANKS.length; i++) if (n >= RANKS[i][0]) return 'Rank: ' + RANKS[i][1];
-    return '';
-  }
-  function starsFor(p){ var s = 0; STARS.forEach(function(t){ if (p >= t) s++; }); return s; }
+  function starsFor(p, goal){ var s = 0; STAR_X.forEach(function(x){ if (p >= Math.round(goal * x)) s++; }); return s; }
   function starText(n){ return '★★★'.slice(0, n) + '☆☆☆'.slice(0, 3 - n); }
 
   /* ---------- Rounds ---------- */
+  var qCamp = false;           // is the next Queen fight level 10 of the game (true) or a rematch (false)
   function newRound(m){
-    return { mode: m, pts: 0, hits: 0, taps: 0, misses: 0, streak: 0, bestStreak: 0, mult: 1, golds: 0, ladies: 0, xp: 0, badges: [],
-             startLvl: lv(), night: (m === 'normal' || m === 'parade') && d.night && d.queens > 0, twist: '', peppers: {}, dbl: false };
+    return { mode: m, pts: 0, hits: 0, taps: 0, misses: 0, streak: 0, bestStreak: 0, mult: 1, golds: 0, ladies: 0, badges: [],
+             night: (m === 'normal') && d.night && d.queens > 0, twist: '', peppers: {}, dbl: false, t0: clock,
+             L: m === 'normal' ? lvl() : null, camp: m === 'normal' || (m === 'queen' && qCamp), marched: 0, escaped: 0 };
   }
-  function paradeNext(){ return (d.normals + 1) % PARADE_EVERY === 0; }
   function every(a){ return rnd(a[0], a[1]); }
+  function goldEvery(){ return every(GOLD_EVERY) * (R.L && R.L.gold ? R.L.gold : 1); }
 
   function startRound(m){
     audio();                                   // sound is allowed from this click on
+    if (m === 'normal' && lvl().queen) return showQprep(true);
     mode = m;
     R = newRound(m);
     if (m === 'daily') R.twist = TWISTS[dayNum() % TWISTS.length].id;
+    if (R.L && R.L.twist) R.twist = R.L.twist;
     if (m === 'queen') PEPPERS.forEach(function(p){ R.peppers[p.id] = !!d.peppers[p.id]; });
-    roundLen = m === 'queen' ? QUEEN_ROUND : m === 'parade' ? PARADE_ROUND : ROUND;
+    roundLen = m === 'queen' ? QUEEN_ROUND : ROUND;
     timeLeft = roundLen; shownTime = -1; slow = 1;
     state = 'play';
     clearMarks(); clearBugs();
     CARDS.forEach(function(c){ $(c).hidden = true; });
     quitBtn.hidden = false;
-    field.setAttribute('data-scene', room().id);
+    field.setAttribute('data-scene', scene());
     field.classList.remove('dark', 'last10');
-    field.classList.toggle('night', R.night);
+    field.classList.toggle('night', R.night || !!(R.L && R.L.dusk));
     field.classList.toggle('lightsout', R.twist === 'dark' || !!R.peppers.dark);
     moveSpot(W / 2, H / 2);
     field.classList.remove('flick'); void field.offsetWidth; field.classList.add('flick');
-    R.nextGold = clock + every(GOLD_EVERY) * (goldRush() ? 0.5 : 1);
-    R.nextLady = clock + every(LADY_EVERY);
+    R.nextGold = clock + goldEvery();
+    R.nextLady = clock + (R.L && R.L.picnic ? 1 : every(LADY_EVERY));
     R.nextSeason = clock + rnd(8, 14);
     R.nextChef = clock + rnd(25, 40);
     R.nextDisco = clock + rnd(18, 30);
     R.shadowAt = clock + rnd(15, 40);
-    if (m === 'parade'){ R.parade = { made: 0, done: 0, smashed: 0, wave: 0, nextWave: clock + 1 }; banner('Roach parade', 'Bonus round: smash all 20'); }
-    else if (m === 'queen') queenStart();
+    R.flickAt = clock + rnd(3, 5);
+    R.nextMarch = clock + 0.8;
+    R.nextEgg = clock + 1.5;
+    if (m === 'queen') queenStart();
     else {
       if (m === 'daily'){ var tw = TWISTS[dayNum() % TWISTS.length]; banner(tw.name, tw.how); }
+      else banner('Level ' + lv(), R.L.name + ': get ' + fmt(R.L.goal) + ' points');
       refill();
     }
     drawScore(); drawMult(); drawClock(); drawLevel();
@@ -1136,13 +1166,14 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 
   function wanted(){
     if (mode === 'queen') return R.q.stage === 1 ? Math.min(5, 2 + R.q.lvl) : 0;
-    if (mode === 'parade') return 0;
+    if (R.L){ var k = 0; for (var i = 0; i < R.L.at.length; i++) if (R.hits >= R.L.at[i]) k = i; return R.L.bugs[k]; }
     return R.hits >= THIRD_AT ? 3 : R.hits >= SECOND_AT ? 2 : 1;
   }
   function coreBug(awayX, awayY){
     var kind = 'roach', o = { core: true, awayX: awayX, awayY: awayY };
     if (R.twist === 'gold'){ kind = 'gold'; o.pts = GOLD_PTS; }
     else if (R.twist === 'tiny'){ o.size = 0.6; o.speed = 1.15; }
+    else if (R.L && R.L.armor && Math.random() < R.L.armor){ kind = 'armor'; o.hp = 2; o.pts = 25; }
     else if (R.night){ var p = Math.random(); if (p < 0.15) kind = 'hopper'; else if (p < 0.3) kind = 'possum'; }
     return makeBug(kind, o);
   }
@@ -1156,9 +1187,9 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (mode !== 'normal' && mode !== 'daily') return;
     if (clock > R.nextGold){
       if (R.twist !== 'gold') makeBug('gold', { life: GOLD_LIFE, speed: 1.4, pts: GOLD_PTS });
-      R.nextGold = clock + every(GOLD_EVERY) * (goldRush() ? 0.5 : 1);
+      R.nextGold = clock + goldEvery();
     }
-    if (lv() >= LADY_FROM && clock > R.nextLady){
+    if (lv() >= LADY_FROM && !(R.L && R.L.picnic) && clock > R.nextLady){
       makeBug('lady', { life: 4.5, speed: 0.5, size: 0.8 });
       R.nextLady = clock + every(LADY_EVERY);
     }
@@ -1189,23 +1220,44 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     return Math.abs(px - s.x) < 150 * scale && Math.abs(py - s.y) < 90 * scale;
   }
 
-  /* Bonus parade: 5 waves of 4 roaches march across in a line and don't run */
-  function tickParade(){
-    if (mode !== 'parade') return;
-    var P = R.parade;
-    if (P.wave < 5 && clock > P.nextWave){
-      var dir = P.wave % 2 ? -1 : 1, y = rnd(H * 0.18, H * 0.82), gap = 75 * scale;
-      for (var i = 0; i < 4; i++){
-        makeBug('parade', { straight: true, x: dir > 0 ? -50 - i * gap : W + 50 + i * gap, y: y, a: dir > 0 ? 0 : Math.PI, speed: 1 + P.wave * 0.12 });
-        P.made++;
+  /* What makes each level different */
+  function tickLevel(){
+    var L = R.L; if (!L) return;
+    var i, r;
+    if (L.flicker && clock > R.flickAt){                 // the bulb goes out, then comes back
+      R.darkNow = !R.darkNow;
+      field.classList.toggle('lightsout', R.darkNow);
+      field.classList.remove('flick'); void field.offsetWidth; field.classList.add('flick');
+      if (R.darkNow) snd('buzz');
+      R.flickAt = clock + (R.darkNow ? rnd(2, 3.2) : rnd(3.5, 6));
+    }
+    if (L.picnic){                                        // keep a few ladybirds about
+      var n = bugs.filter(function(b){ return b.kind === 'lady'; }).length;
+      if (n < L.picnic && clock > R.nextLady){ makeBug('lady', { life: rnd(6, 10), speed: 0.6, size: 0.8 }); R.nextLady = clock + rnd(0.8, 1.6); }
+    }
+    if (L.march){                                         // lines of roaches cross the floor
+      if (clock > R.nextMarch){
+        var dir = Math.random() < 0.5 ? 1 : -1, y = rnd(H * 0.15, H * 0.85), gap = 70 * scale, k = R.hits >= 20 ? 4 : 3,
+            sp = 1 + Math.min(0.9, R.hits * 0.02);
+        for (i = 0; i < k; i++) makeBug('parade', { straight: true, x: dir > 0 ? -50 - i * gap : W + 50 + i * gap, y: y, a: dir > 0 ? 0 : Math.PI, speed: sp });
+        R.nextMarch = clock + rnd(2.4, 3.4);
       }
-      P.wave++; P.nextWave = clock + 4.2;
+      for (i = bugs.length - 1; i >= 0; i--){
+        r = bugs[i];
+        if (r.kind === 'parade' && ((Math.cos(r.a) > 0 && r.x > W + 70) || (Math.cos(r.a) < 0 && r.x < -70))){
+          removeBug(r); R.escaped++;
+          if (R.streak) popText(Math.cos(r.a) > 0 ? W - 60 : 60, r.y, 'Got away!', 'bad');
+          streakLost();
+        }
+      }
     }
-    for (var j = bugs.length - 1; j >= 0; j--){
-      var r = bugs[j];
-      if (r.kind === 'parade' && ((Math.cos(r.a) > 0 && r.x > W + 70) || (Math.cos(r.a) < 0 && r.x < -70))){ removeBug(r); P.done++; }
+    if (L.eggs){                                          // roaches lay eggs; eggs hatch into babies
+      if (clock > R.nextEgg){
+        var mums = bugs.filter(function(b){ return b.core; }), eggs = bugs.filter(function(b){ return b.kind === 'egg'; }).length;
+        if (mums.length && eggs < 4){ r = pickOne(mums); makeBug('egg', { x: r.x, y: r.y, size: 0.45, life: 4.5 }); snd('egg'); }
+        R.nextEgg = clock + rnd(1.6, 2.6);
+      }
     }
-    if (P.made >= 20 && P.done >= 20) finish();
   }
 
   /* ---------- The Queen ---------- */
@@ -1301,6 +1353,14 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       return;
     }
     if (r.kind === 'queen') return hitQueen(r, px, py);
+    if (r.kind === 'armor' && r.hp > tool().dmg){           // the shell cracks first
+      r.hp -= tool().dmg;
+      r.el.classList.add('cracked');
+      r.el.querySelector('.cracks').innerHTML = '<svg viewBox="0 0 100 100" style="width:100%;height:100%"><g stroke="#fff" stroke-width="3" fill="none">' + CRACK_SVG[3] + '</g></svg>';
+      snd('clang'); popText(r.x, r.y - 22 * scale, 'Crack!');
+      r.a = Math.atan2(r.y - py, r.x - px) + rnd(-0.4, 0.4); r.startleUntil = clock + 0.6; r.pauseUntil = 0;
+      return;
+    }
     if (r.kind === 'egg'){
       removeBug(r); R.hits++; streakUp();
       var pe = 20 * R.mult; addPts(pe); popText(r.x, r.y - 20, '+' + pe); snd('egg');
@@ -1323,7 +1383,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (R.hits >= 50 && mode !== 'queen') earn('fifty');
     if (d.total >= 1000) earn('k');
     if (R.twist === 'split' && r.core) babies(r.x, r.y, 2);
-    if (r.kind === 'parade'){ R.parade.smashed++; R.parade.done++; }
+    if (r.kind === 'parade' && ++R.marched >= 25) earn('parade');
     if (mode === 'queen' && r.core && R.q.stage === 1) guardDown();
     removeBug(r);
     refill(px, py);
@@ -1382,15 +1442,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function cell(label, val){ return '<div>' + label + '<b>' + val + '</b></div>'; }
   function acc(){ return R.taps ? Math.round(R.hits / R.taps * 100) + '%' : '-'; }
   function rewardsBox(){
-    var L = lv(), opened = LADDER.filter(function(u){ return u.lvl > R.startLvl && u.lvl <= L; });
-    var nextU = LADDER.filter(function(u){ return u.lvl > L; })[0];
-    var html = '<div class="xp"><span>+' + fmt(R.xp) + ' XP</span><span>Level ' + L + '</span></div>' +
-      '<div class="bar"><span style="width:0"></span></div>' +
-      '<div class="small">' + (nextU ? 'Only ' + fmt(need(L + 1) - d.xp) + ' XP to level ' + (L + 1) + ': ' + LADDER[L].name :
-        fmt(need(L + 1) - d.xp) + ' XP to level ' + (L + 1)) + '</div>';
+    var html = '<div class="xp"><span>Game score ' + fmt(d.runScore) + '</span><span>Level ' + lv() + ' of ' + LEVELS.length + '</span></div>' +
+      '<div class="bar"><span style="width:0"></span></div>';
     if (R.badges.length) html += '<div class="got">' + R.badges.map(function(b){
       return '<span class="chip">' + medal(b.icon) + b.name + '</span>'; }).join('') + '</div>';
-    if (opened.length) html += '<div class="unlock">Unlocked: ' + opened.map(function(u){ return u.name; }).join(', ') + '</div>';
+    if (R.unlocked) html += '<div class="unlock">Unlocked: ' + R.unlocked + '</div>';
     return html;
   }
   function showEnd(o){
@@ -1403,7 +1459,9 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     var box = $('end-rewards');
     box.innerHTML = o.rewards === false ? '' : rewardsBox();
     var b = box.querySelector('.bar span');
-    if (b) setTimeout(function(){ b.style.width = Math.round(part(d.xp) * 100) + '%'; }, 60);
+    if (b) setTimeout(function(){ b.style.width = Math.round(part() * 100) + '%'; }, 60);
+    $('restart-row').hidden = !o.restart;
+    $('btn-restart').textContent = o.restart === 'done' ? 'New game from level 1' : 'Start the game again from level 1';
     againBtn.textContent = o.again || 'Play again';
     againBtn.onclick = o.onAgain;
     CARDS.forEach(function(c){ $(c).hidden = c !== 'end'; });
@@ -1423,30 +1481,61 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     else show();
   }
 
+  /* Passing a level (or beating the Queen in the game): add up the game score and the no-fail bonus */
+  function passLevel(p){
+    d.passStreak++;
+    var bonus = d.passStreak >= 2 ? STREAK_BONUS * (d.passStreak - 1) : 0;
+    d.runScore += p + bonus;
+    return bonus;
+  }
+  function bonusLine(bonus, last){
+    if (!bonus && last) return '';
+    return bonus ? '<br>&#128293; ' + d.passStreak + ' levels in a row without failing: <b>+' + fmt(bonus) + ' bonus</b>' :
+      '<br><small>Pass the next level too for a no-fail bonus</small>';
+  }
+  function failLevel(){ d.passStreak = 0; }
+  function newGame(){
+    d.level = 1; d.runScore = 0; d.passStreak = 0; d.runDone = false; keep();
+    startRound('normal');
+  }
+
   function finish(){
     if (mode === 'queen') return queenFail();
     stopPlay();
     d.rounds++;
-    if (mode === 'normal' || mode === 'parade') d.normals++;
     var p = R.pts, record = false, o = { cells: [['Smashed', R.hits], ['Best streak', R.bestStreak], ['Accuracy', acc()]] };
     if (mode === 'normal'){
+      var L = R.L, n = d.level, st = starsFor(p, L.goal);
       record = p > d.best && p > 0;
       if (record) d.best = p;
       d.mostSmashed = Math.max(d.mostSmashed, R.hits);
-      var key = room().id + (R.night ? '-night' : ''), st = starsFor(p);
-      d.stars[key] = Math.max(d.stars[key] || 0, st);
-      o.title = record ? 'New high score' : "Time's up";
-      o.cells.push([room().name, starText(st)]);
-      o.rank = rank(p) + (title() ? '<br>' + title() : '');
-      o.more = 'Best ' + fmt(d.best) + ' points' + (R.ladies ? '. Ladybirds hit: ' + R.ladies : '') + (R.night ? '. Night: 1.5x XP' : '');
-      lastShare = 'I scored ' + fmt(p) + ' points (' + R.hits + ' cockroaches) in Cockroach Smash. Beat that!';
-    } else if (mode === 'parade'){
-      var perfect = R.parade.smashed >= 20;
-      if (perfect){ earn('parade'); addXp(R.pts * XP_PER_POINT); }
-      o.title = perfect ? 'Perfect parade!' : 'Parade over';
-      o.cells.push(['Parade', R.parade.smashed + '/20']);
-      o.rank = perfect ? 'Double XP for a perfect parade' : 'Smash all 20 next time for double XP';
-      lastShare = 'I smashed ' + R.parade.smashed + ' of 20 in the Cockroach Smash roach parade!';
+      o.cells.push(['Stars', starText(st)]);
+      if (p >= L.goal){
+        var bonus = passLevel(p);
+        d.lvlStars[n] = Math.max(d.lvlStars[n] || 0, st);
+        d.level = Math.min(LEVELS.length, n + 1);
+        var nx = LEVELS[n];
+        R.unlocked = nx.unlock;
+        o.title = 'Level ' + n + ' passed!';
+        o.rank = 'Goal ' + fmt(L.goal) + ' &#10003;' + bonusLine(bonus);
+        o.more = 'Next, level ' + (n + 1) + ': ' + nx.name + '. ' + nx.how;
+        o.again = nx.queen ? 'Face the Queen' : 'Play level ' + (n + 1);
+        o.onAgain = function(){ startRound('normal'); };
+        lastShare = 'I passed level ' + n + ' of Cockroach Smash with ' + fmt(p) + ' points. Game score ' + fmt(d.runScore) + '. Beat that!';
+        snd('chime', true);
+      } else {
+        failLevel();
+        o.title = 'Level ' + n + ' failed';
+        o.word = 'points, needed ' + fmt(L.goal);
+        o.rank = 'Just ' + fmt(L.goal - p) + ' more points to pass.';
+        o.more = 'Try level ' + n + ' again, or start the whole game from level 1. Game score so far: ' + fmt(d.runScore) + '.';
+        o.again = 'Retry level ' + n;
+        o.onAgain = function(){ startRound('normal'); };
+        o.restart = true;
+        lastShare = 'I scored ' + fmt(p) + ' points on level ' + n + ' of Cockroach Smash. Beat that!';
+        snd('sad');
+      }
+      if (R.night) o.more += ' Night Infestation is on.';
     } else if (mode === 'daily'){
       var t = today(), tw = TWISTS[dayNum() % TWISTS.length];
       if (d.daily.date !== t){ d.daily = { date: t, best: 0 }; d.dailyDays++; }
@@ -1456,27 +1545,31 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       o.title = 'Daily: ' + tw.name;
       o.cells.push(["Today's best", fmt(d.daily.best)]);
       o.rank = 'Daily challenges played: ' + d.dailyDays;
-      o.more = 'A new challenge comes tomorrow.';
+      o.more = 'A new challenge comes tomorrow. Daily scores do not change your game.';
+      o.rewards = false;
+      o.again = 'Try again';
+      o.onAgain = function(){ startRound('daily'); };
       lastShare = "I scored " + fmt(p) + " in today's Cockroach Smash daily challenge (" + tw.name + '). Beat that!';
+      snd('chime', record);
     }
     if (R.taps && R.hits >= 20 && R.hits / R.taps >= 0.9) earn('sharp');
     if (d.rounds >= 10) earn('reg');
     keep();
     o.big = p;
-    o.again = mode === 'daily' ? 'Try again' : paradeNext() ? 'Play bonus parade' : 'Play again';
-    o.onAgain = function(){ startRound(mode === 'daily' ? 'daily' : paradeNext() ? 'parade' : 'normal'); };
-    snd('chime', record);
     thenMovie(function(){ showEnd(o); });
   }
 
   function queenFail(){
     stopPlay();
-    d.rounds++; keep();
-    var q = R.q;
+    d.rounds++;
+    var q = R.q, camp = R.camp;
+    if (camp) failLevel();
+    keep();
     showEnd({
-      title: 'So close!', big: q.stage === 1 ? q.max : q.hp, word: q.stage === 1 ? 'hits left (her guards held)' : (q.hp === 1 ? 'hit left' : 'hits left'),
+      title: camp ? 'Level 10 failed' : 'So close!', big: q.stage === 1 ? q.max : q.hp, word: q.stage === 1 ? 'hits left (her guards held)' : (q.hp === 1 ? 'hit left' : 'hits left'),
       cells: [['Points', fmt(R.pts)], ['Best streak', R.bestStreak], ['Accuracy', acc()], ['Guards', Math.min(q.guards, q.need) + '/' + q.need]],
-      rank: queenName(q.lvl) + ' got away this time.', more: 'Bigger tools help: the frying pan counts as two hits.',
+      rank: queenName(q.lvl) + ' got away this time.', more: 'Bigger tools help: the frying pan counts as two hits.' + (camp ? ' Game score so far: ' + fmt(d.runScore) + '.' : ''),
+      rewards: camp ? undefined : false, restart: camp,
       again: 'Try again', onAgain: function(){ startRound('queen'); }
     });
     snd('chime', false);
@@ -1496,9 +1589,15 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     R.pts += 500; drawScore(true);
     d.qBest = Math.max(d.qBest, R.pts);
     earn('queen');
-    addXp(500 * XP_PER_POINT);
+    var bonus = 0;
+    if (R.camp){                                // level 10 passed: the game is complete
+      bonus = passLevel(R.pts);
+      d.lvlStars[10] = Math.max(d.lvlStars[10] || 0, crowns);
+      d.runDone = true;
+      d.bestRun = Math.max(d.bestRun, d.runScore);
+    }
     keep();
-    R.win = { used: used, crowns: crowns, pc: pc, lvl: q.lvl };
+    R.win = { used: used, crowns: crowns, pc: pc, lvl: q.lvl, bonus: bonus };
     var qx = Q.x, qy = Q.y;
     removeBug(Q); R.queen = null;
     $('qbar').hidden = true;
@@ -1542,12 +1641,15 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     var w = R.win, crowns = '';
     for (var i = 0; i < 3; i++) crowns += '<span class="' + (i < w.crowns ? '' : 'off') + '">♛</span>';
     lastShare = 'I beat ' + queenName(w.lvl) + ' in Cockroach Smash in ' + w.used + ' seconds!';
+    if (R.camp) lastShare = 'I finished all 10 levels of Cockroach Smash with a game score of ' + fmt(d.runScore) + '!';
     showEnd({
-      title: queenName(w.lvl) + ' defeated!', big: R.pts,
+      title: R.camp ? 'Game complete!' : queenName(w.lvl) + ' defeated!', big: R.camp ? d.runScore : R.pts, word: R.camp ? 'game score' : 'points',
       cells: [['Time', w.used + 's'], ['Best streak', R.bestStreak], ['Accuracy', acc()], ['Trophy', TROPHY[w.pc][0]]],
-      rank: '<span class="crowns">' + crowns + '</span><br>' + (w.crowns < 3 ? 'Beat her in ' + (w.crowns === 1 ? 65 : 45) + ' seconds for another crown.' : 'Three crowns. Royal Exterminator!'),
+      rank: '<span class="crowns">' + crowns + '</span><br>' + (w.crowns < 3 ? 'Beat her in ' + (w.crowns === 1 ? 65 : 45) + ' seconds for another crown.' : 'Three crowns. Royal Exterminator!') +
+        (R.camp ? bonusLine(w.bonus, true) + '<br>Best game score: ' + fmt(d.bestRun) : ''),
       more: 'She will be back, stronger: ' + queenName(w.lvl + 1) + '. New: ' + unlockedNow(w.lvl),
-      again: 'Fight ' + queenName(w.lvl + 1), onAgain: showQprep
+      rewards: false, restart: R.camp ? 'done' : false,
+      again: 'Fight ' + queenName(w.lvl + 1), onAgain: function(){ showQprep(false); }
     });
   }
   function unlockedNow(n){
@@ -1683,57 +1785,70 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     }).join('');
   }
   function showStart(){
-    var L = lv(), got = Object.keys(d.badges).length;
-    $('start-lvl').textContent = 'Level ' + L + (title() ? ', ' + title() : '') + ', ' + got + ' of ' + BADGES.length + ' stickers';
-    $('start-bar').style.width = Math.round(part(d.xp) * 100) + '%';
-    var nx = LADDER.filter(function(u){ return u.lvl > L; })[0], t = '';
-    if (paradeNext()) t = 'Next round: <b>Roach parade</b>, a bonus round';
-    else if (nx) t = 'Next: <b>' + nx.name + '</b> at level ' + nx.lvl + ' (' + fmt(need(nx.lvl) - d.xp) + ' XP to go)';
-    else if (d.queens) t = 'Queens defeated: <b>' + d.queens + '</b>';
-    else t = '<b>The Queen is waiting</b>';
+    var L = lv(), lev = lvl(), got = Object.keys(d.badges).length;
+    $('start-lvl').textContent = d.runDone ? 'Game complete! Game score ' + fmt(d.runScore) :
+      'Level ' + L + ' of ' + LEVELS.length + ': ' + lev.name;
+    $('start-bar').style.width = Math.round((d.runDone ? 1 : part()) * 100) + '%';
+    var t = d.runDone ? 'You beat all 10 levels. Start a new game to beat your game score, or fight the Queen again.' :
+      lev.how + (lev.goal ? '<br><span class="goal">Goal: <b>' + fmt(lev.goal) + ' points</b> in 60 seconds</span>' : '');
+    if (!d.runDone && d.passStreak >= 1) t += '<br><span class="fire">&#128293; ' + d.passStreak + (d.passStreak === 1 ? ' level' : ' levels') + ' passed without failing</span>';
     $('nextup').innerHTML = t;
-    playBtn.textContent = paradeNext() ? 'Play bonus parade' : 'Play';
+    playBtn.textContent = d.runDone ? 'New game' : fresh() ? 'Play' : lev.queen ? 'Continue: the Queen' : 'Continue: level ' + L;
+    var nb = $('btn-new');
+    nb.hidden = fresh() || d.runDone;
+    nb.textContent = 'New game (back to level 1)'; nb.removeAttribute('data-sure');
     var tw = TWISTS[dayNum() % TWISTS.length];
     $('daily-what').textContent = tw.name + (d.daily.date === today() ? ', best ' + fmt(d.daily.best) : ', new today');
     var qb = $('btn-queen');
-    qb.disabled = L < QUEEN_AT && !d.queens;
+    qb.disabled = !d.queens;
     $('queen-label').textContent = queenName(qLevel());
-    $('queen-what').textContent = qb.disabled ? 'Unlocks at level ' + QUEEN_AT : d.queens ? 'Beaten ' + d.queens + (d.queens === 1 ? ' time' : ' times') : 'The final battle';
-    var nightKey = d.night && d.queens ? '-night' : '';
-    $('pick-room').innerHTML = pickerHTML(ROOMS, room().id, function(u){ return '<span class="sw" style="background:' + u.sw + '"></span>'; },
-      function(u){ return '<span class="stars">' + starText(d.stars[u.id + nightKey] || 0) + '</span>'; });
+    $('queen-what').textContent = qb.disabled ? 'Rematches after level 10' : 'Rematch, beaten ' + d.queens + (d.queens === 1 ? ' time' : ' times');
     $('pick-tool').innerHTML = pickerHTML(TOOLS, tool().id, function(u){ return TOOL_SVG[u.id]; });
     $('night-row').hidden = !d.queens;
     $('night').checked = !!d.night;
-    $('start-best').textContent = d.best ? 'Best ' + fmt(d.best) + ' points' + (d.mostSmashed ? ', most smashed in a round ' + d.mostSmashed : '') :
-      (d.mostSmashed ? 'Most smashed in a round: ' + d.mostSmashed + '. Points are new: miss less to build a multiplier.' : 'Tap a cockroach to smash it. Leave ladybirds alone.');
-    field.setAttribute('data-scene', room().id);
+    var bits = [];
+    if (d.runScore && !d.runDone) bits.push('Game score so far ' + fmt(d.runScore));
+    if (d.bestRun) bits.push('best game ' + fmt(d.bestRun));
+    if (d.best) bits.push('best level ' + fmt(d.best) + ' points');
+    if (bits.length) bits[0] = bits[0].charAt(0).toUpperCase() + bits[0].slice(1);
+    $('start-best').textContent = bits.length ? bits.join(', ') + '. ' + got + ' of ' + BADGES.length + ' stickers.' :
+      'Tap a cockroach to smash it. Score the goal in 60 seconds to pass each level.';
+    field.setAttribute('data-scene', d.runDone ? 'kitchen' : lev.room);
     showOnly('start');
   }
-  $('pick-room').addEventListener('click', function(e){
-    var b = e.target.closest('button'); if (!b || b.disabled) return;
-    d.room = b.getAttribute('data-id'); keep(); showStart();
-  });
   $('pick-tool').addEventListener('click', function(e){
     var b = e.target.closest('button'); if (!b || b.disabled) return;
     d.tool = b.getAttribute('data-id'); keep(); showStart();
   });
   $('night').addEventListener('change', function(){ d.night = this.checked; keep(); showStart(); });
+  $('btn-new').addEventListener('click', function(){       // two taps, so a slip can't wipe a game
+    var b = this;
+    if (!b.getAttribute('data-sure')){
+      b.setAttribute('data-sure', '1');
+      b.textContent = 'Sure? Tap again to start from level 1';
+      setTimeout(function(){ if (b.getAttribute('data-sure')){ b.removeAttribute('data-sure'); b.textContent = 'New game (back to level 1)'; } }, 4000);
+      return;
+    }
+    newGame();
+  });
 
   function showPath(){
-    var L = lv();
-    $('path-sub').textContent = d.queens ? 'You have beaten the Queen ' + d.queens + (d.queens === 1 ? ' time' : ' times') + '. She keeps coming back stronger.' :
-      L >= QUEEN_AT ? 'The Queen is waiting for you.' : 'Level ' + L + '. ' + fmt(need(L + 1) - d.xp) + ' XP to level ' + (L + 1) + '.';
+    var L = d.runDone ? LEVELS.length + 1 : lv();
+    $('path-sub').textContent = (d.runDone ? 'You finished all 10 levels. ' : 'You are on level ' + lv() + '. ') +
+      'Reach each goal in 60 seconds to go up a level. Game score: ' + fmt(d.runScore) + '.';
     $('ladder').innerHTML = LADDER.map(function(u){
       var cls = u.top ? 'top' : u.lvl < L ? 'done' : u.lvl === L ? 'now' : '';
-      if (u.top && L >= QUEEN_AT) cls += ' now';
-      return '<li class="' + cls + '"><b>' + u.lvl + '</b><span>' + u.name + (u.lvl <= L && !u.top ? ' ✓' : '') + '<small>' + u.note + '</small></span></li>';
+      if (u.top && L === QUEEN_AT) cls += ' now';
+      var g = LEVELS[u.lvl - 1].goal, st = d.lvlStars[u.lvl];
+      return '<li class="' + cls + '"><b>' + u.lvl + '</b><span>' + u.name + (u.lvl < L ? ' ✓' : '') +
+        (st ? '<span class="stars">' + (u.top ? '♛♛♛'.slice(0, st) : starText(st)) + '</span>' : '') +
+        '<small>' + (g ? 'Goal ' + fmt(g) + '. ' : '') + u.note + (u.unlock ? ' Unlocks: ' + u.unlock + '.' : '') + '</small></span></li>';
     }).join('');
     showOnly('path');
   }
   function showBook(){
     var got = Object.keys(d.badges).length;
-    $('book-count').textContent = got + ' of ' + BADGES.length + ' collected. Each one is worth ' + XP_BADGE + ' XP.';
+    $('book-count').textContent = got + ' of ' + BADGES.length + ' collected.';
     $('book-grid').innerHTML = BADGES.map(function(b){
       var has = !!d.badges[b.id];
       return '<div class="b' + (has ? '' : ' locked') + '">' + medal(b.icon) + b.name + '<small>' + b.how + '</small></div>';
@@ -1741,10 +1856,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     showOnly('book');
   }
   var TRICKS = ['', '', 'She lays eggs that hatch into roaches. Smash them first.', 'She lays eggs and makes sudden dashes.'];
-  function showQprep(){
+  function showQprep(camp){
+    qCamp = camp === true;
     var q = qLevel();
     state = state === 'play' ? state : 'idle';
-    $('qprep-title').textContent = queenName(q);
+    $('qprep-title').textContent = (qCamp ? 'Level 10: ' : '') + queenName(q);
     $('qprep-text').textContent = q === 1 ? 'Smash her guards, then chase her down: 10 hits in 90 seconds. Misses near her make her bolt.' :
       'She is back, stronger: ' + (10 + 3 * (q - 1)) + ' hits and ' + (15 + 3 * (q - 1)) + ' guards. ' + (TRICKS[Math.min(q, 3)] || '');
     $('peppers').innerHTML = '<p class="small">Add challenges for a better trophy. Each one is a pepper.</p>' + PEPPERS.map(function(p){
@@ -1759,7 +1875,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   $('peppers').addEventListener('change', function(e){ var id = e.target.getAttribute('data-id'); if (id){ d.peppers[id] = e.target.checked; keep(); } });
   $('pick-finish').addEventListener('click', function(e){
     var b = e.target.closest('button'); if (!b || b.disabled) return;
-    d.finisher = b.getAttribute('data-id'); keep(); showQprep();
+    d.finisher = b.getAttribute('data-id'); keep(); showQprep(qCamp);
   });
 
   function share(){
@@ -1770,9 +1886,10 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     catch (e) { toast('<span>' + all + '</span>'); }
   }
 
-  playBtn.addEventListener('click', function(){ startRound(paradeNext() ? 'parade' : 'normal'); });
+  playBtn.addEventListener('click', function(){ if (d.runDone) newGame(); else startRound('normal'); });
   $('btn-daily').addEventListener('click', function(){ startRound('daily'); });
-  $('btn-queen').addEventListener('click', showQprep);
+  $('btn-queen').addEventListener('click', function(){ showQprep(false); });
+  $('btn-restart').addEventListener('click', newGame);
   $('btn-fight').addEventListener('click', function(){ startRound('queen'); });
   $('btn-qback').addEventListener('click', showStart);
   $('btn-path').addEventListener('click', showPath);
@@ -1782,7 +1899,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   $('btn-menu').addEventListener('click', menu);
   $('btn-share').addEventListener('click', share);
   lvlEl.addEventListener('click', function(){ if (state === 'idle' || state === 'over') showPath(); });
-  quitBtn.addEventListener('click', menu);
+  function quit(){                             // leaving a level part way counts as not passing it
+    if (state === 'play' && R && R.camp && clock - R.t0 > 3){ failLevel(); keep(); }
+    menu();
+  }
+  quitBtn.addEventListener('click', quit);
 
   /* ---------- Splash ---------- */
   function hideSplash(e){
@@ -1818,9 +1939,9 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
     if (splash){ if (e.key !== 'Tab') hideSplash(e); return; }   // first key just clears the splash
     var k = (e.key || '').toLowerCase();
-    if (k === 'escape' && state === 'play') menu();
+    if (k === 'escape' && state === 'play') quit();
     else if (k === 's'){
-      if (state === 'play') menu();
+      if (state === 'play') quit();
       else if (state === 'idle' && !$('start').hidden) playBtn.click();
       else if (state === 'over' && !againBtn.disabled) againBtn.click();
     }
@@ -1840,13 +1961,16 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       }
       if (timeLeft <= 0){ timeLeft = 0; finish(); return; }
       drawClock();
-      tickSpecials(); tickParade(); tickQueen(); tickShadow(dt);
+      tickSpecials(); tickLevel(); tickQueen(); tickShadow(dt);
     }
     var i, r;
     for (i = bugs.length - 1; i >= 0; i--){           // bugs that run out of time
       r = bugs[i];
       if (r && r.until && clock > r.until){
-        if (r.kind === 'egg'){ if (state === 'play') makeBug('baby', { x: r.x, y: r.y, size: 0.6, speed: 1.1 }); removeBug(r); }
+        if (r.kind === 'egg'){
+          if (state === 'play' && bugs.filter(function(b){ return b.kind === 'baby'; }).length < 8) makeBug('baby', { x: r.x, y: r.y, size: 0.6, speed: 1.1 });
+          removeBug(r);
+        }
         else removeBug(r, true), r.until = 0;
       }
     }

@@ -9,14 +9,25 @@ The game gets its own icon, opens full screen and works without internet.
 
 ## How it plays
 
-- **Rounds:** 60 seconds. 10 points a cockroach. Smash in a row without missing to build a multiplier (x2 at 5, x3 at 10, x4 at 20). A miss resets it. Points double in the last 10 seconds.
-- **Specials:** golden cockroaches (50), ladybirds to leave alone (-30, from level 4), holiday roaches in October and December.
-- **Levels 1 to 10:** each level unlocks a room or a smashing tool. Story cartoons play at levels 3, 6 and 9. Every 4th round is a bonus roach parade.
-- **The Queen (level 10):** a 90-second boss round: smash her guards, then hit her 10 times. Beating her plays the "Kitchen cleared" ending.
-- **After the Queen:** she returns stronger each time with a new story ending; optional challenges (peppers) earn better trophies; crowns for speed; finishing moves; gold slipper; Night Infestation; secret roaches.
-- **Every day:** a daily challenge with a different twist.
+- **10 levels, 60 seconds each.** Each level has a goal. Reach it in 60 seconds to pass and go up a level; miss it and you can retry the level or start the game again from level 1.
+- **Every level plays differently:**
+  1. First night (kitchen): the basics.
+  2. The swarm: lots of cockroaches at once. Unlocks the slipper.
+  3. Flickering light (bathroom): the bulb keeps going out.
+  4. Ladybird picnic: ladybirds everywhere, leave them alone. Unlocks the newspaper.
+  5. Lights out (basement): you only see near your finger.
+  6. Armored roaches: shelled ones need two hits (one with the frying pan, unlocked here).
+  7. Marching lines (diner): lines march across; any that escape break your multiplier.
+  8. The nest (pantry): smash the eggs before they hatch.
+  9. Midnight gold: golden roaches everywhere and every roach splits in two.
+  10. The Queen: a 90-second boss fight. Beating her completes the game.
+- **Points:** 10 a cockroach. Smash in a row without missing to build a multiplier (x2 at 5, x3 at 10, x4 at 20). A miss resets it. Points double in the last 10 seconds. 1 to 3 stars per level.
+- **Game score:** points from every level you pass add up. Passing levels in a row without failing earns a bonus: +100 for the 2nd, +200 for the 3rd, and so on. Failing (or quitting mid-level) resets it.
+- **Continue or start over:** the start screen continues your game where you left off, or starts a new one from level 1.
+- **After the Queen:** rematches against a stronger Queen each time, peppers for better trophies, crowns for speed, finishing moves, gold slipper, Night Infestation, secret roaches.
+- **Every day:** a daily challenge with a different twist (does not change your game).
 
 Progress is saved on the device (localStorage key `roachSave`). Settings for tuning are at the top of the script in `index.html`.
-Add `#debug` to the address to get `window.roachDebug` for testing cartoons, or `#level10` to start a fresh player at level 10 (the Queen).
+Add `#debug` to the address to get `window.roachDebug` for testing cartoons, `#level10` to jump to level 10 (the Queen), or `#lvl6` to jump to any level.
 
 Fonts: Saira and Saira Stencil One, SIL Open Font License (see `font-license.txt`).
