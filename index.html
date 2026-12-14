@@ -785,31 +785,42 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   // A track: tempo, chords (one per bar, 4 beats) and a tune written as note:beats ('r' is a rest).
   // style 'bells' adds sleigh bells and a bell sound on the tune.
   var TRACKS = [
-    { id: 'sunny', name: 'Sunny kitchen', bpm: 136,
+    { id: 'sunny', name: 'Sunny kitchen', tag: 'Cheerful', bpm: 136,
       chords: 'C Am F G C Am Dm G F G Em Am Dm G C C',
       tune: 'E5:1 G5:1 C6:1.5 G5:.5 A5:1 G5:1 E5:2 F5:1 A5:1 C6:1 A5:1 G5:3 r:1 ' +
             'E5:1 G5:1 C6:1.5 D6:.5 E6:1 D6:1 C6:2 D5:1 F5:1 A5:1 F5:1 G5:2 B4:1 D5:1 ' +
             'C6:1 A5:1 F5:1 A5:1 B5:1 G5:1 D5:2 G5:1 E5:1 B4:1 E5:1 A5:2 C6:2 ' +
             'D6:1 C6:1 A5:1 F5:1 G5:1 A5:1 B5:1 D6:1 C6:2 G5:1 E5:1 C5:3 r:1' },
-    { id: 'march', name: 'Brave slipper march', bpm: 152,
+    { id: 'march', name: 'Brave slipper march', tag: 'March', bpm: 152,
       chords: 'G G D D G C D G',
       tune: 'D4:.5 G4:.5 B4:1 D5:1 G5:1 F#5:.5 E5:.5 D5:1 B4:2 A4:.5 D5:.5 F#5:1 A5:1 F#5:1 E5:.5 F#5:.5 E5:1 D5:2 ' +
             'D4:.5 G4:.5 B4:1 D5:1 G5:1 E5:1 G5:1 C6:1 E5:1 D5:1 F#5:.5 A5:.5 C6:1 F#5:1 G5:3 r:1' },
-    { id: 'jingle', name: 'Jingle Bells', bpm: 160, style: 'bells', xmas: true,
+    { id: 'jingle', name: 'Jingle Bells', tag: 'Christmas', bpm: 160, style: 'bells', xmas: true,
       chords: 'C C C F Dm G G C C C C F Dm G G C ' +
               'C C C C F C D G C C C C F C G C',
       tune: 'G4:1 E5:1 D5:1 C5:1 G4:3 G4:.5 G4:.5 G4:1 E5:1 D5:1 C5:1 A4:4 A4:1 F5:1 E5:1 D5:1 B4:4 G5:1 G5:1 F5:1 D5:1 E5:4 ' +
             'G4:1 E5:1 D5:1 C5:1 G4:4 G4:1 E5:1 D5:1 C5:1 A4:3 A4:1 A4:1 F5:1 E5:1 D5:1 G5:1 G5:1 G5:1 G5:1 A5:1 G5:1 F5:1 D5:1 C5:4 ' +
             'E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:.5 E5:.5 E5:1 D5:1 D5:1 E5:1 D5:2 G5:2 ' +
             'E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:.5 E5:.5 G5:1 G5:1 F5:1 D5:1 C5:4' },
-    { id: 'deck', name: 'Deck the Halls', bpm: 140, style: 'bells', xmas: true,
+    { id: 'deck', name: 'Deck the Halls', tag: 'Christmas', bpm: 140, style: 'bells', xmas: true,
       chords: 'C C G C C C G C G C D G C C F C',
       tune: 'G5:1.5 F5:.5 E5:1 D5:1 C5:1 D5:1 E5:1 C5:1 D5:.5 E5:.5 F5:.5 D5:.5 E5:1.5 D5:.5 C5:1 B4:1 C5:2 ' +
             'G5:1.5 F5:.5 E5:1 D5:1 C5:1 D5:1 E5:1 C5:1 D5:.5 E5:.5 F5:.5 D5:.5 E5:1.5 D5:.5 C5:1 B4:1 C5:2 ' +
             'D5:1.5 E5:.5 F5:1 D5:1 E5:1.5 F5:.5 G5:1 D5:1 E5:.5 F#5:.5 G5:1 A5:.5 B5:.5 C6:1 B5:1 A5:1 G5:2 ' +
-            'G5:1.5 F5:.5 E5:1 D5:1 C5:1 D5:1 E5:1 C5:1 A5:.5 A5:.5 A5:.5 A5:.5 G5:1.5 F5:.5 E5:1 D5:1 C5:2' }
+            'G5:1.5 F5:.5 E5:1 D5:1 C5:1 D5:1 E5:1 C5:1 A5:.5 A5:.5 A5:.5 A5:.5 G5:1.5 F5:.5 E5:1 D5:1 C5:2' },
+    { id: 'rock', name: 'Roach rock', tag: 'Rock', bpm: 150, style: 'rock',
+      chords: 'Em C G D Em C D Em',
+      tune: 'E5:.5 G5:.5 A5:.5 B5:1 A5:.5 G5:.5 E5:.5 G5:1 E5:.5 D5:.5 E5:2 B4:.5 D5:.5 G5:.5 A5:.5 B5:1 A5:.5 G5:.5 A5:1.5 F#5:.5 D5:2 ' +
+            'E5:.5 G5:.5 A5:.5 B5:1 D6:.5 B5:.5 A5:.5 G5:1 A5:1 G5:.5 E5:1.5 F#5:.5 G5:.5 A5:1 D6:1 A5:1 E5:3 r:1' },
+    { id: 'jig', name: 'Kitchen jig', tag: 'Celtic', bpm: 330, bar: 6, style: 'celtic',      // Celtic: counted in quick eighths, 6 to a bar
+      chords: 'D G D A D G A D',
+      tune: 'A4:1 D5:1 F#5:1 A5:2 F#5:1 G5:1 B5:1 G5:1 D5:2 B4:1 A4:1 D5:1 F#5:1 A5:1 F#5:1 D5:1 E5:2 C#5:1 A4:3 ' +
+            'F#5:1 A5:1 D6:1 A5:2 F#5:1 G5:1 B5:1 D6:1 B5:1 A5:1 G5:1 F#5:1 E5:1 D5:1 E5:1 C#5:1 A4:1 D5:5 r:1' },
+    { id: 'cozy', name: 'Cozy evening', tag: 'Calm instrumental', bpm: 92, style: 'chill',
+      chords: 'C Am F G Em Am Dm G',
+      tune: 'E5:2 G5:1 E5:1 A4:1 C5:1 E5:2 F5:2 E5:1 C5:1 D5:4 E5:1 G5:1 B5:2 A5:2 G5:1 E5:1 F5:1 E5:1 D5:1 C5:1 D5:2 G4:2' }
   ];
-  var CHORD = { C: [0, 4, 7], Am: [9, 12, 16], F: [5, 9, 12], G: [7, 11, 14], Dm: [2, 5, 9], Em: [4, 7, 11], D: [2, 6, 9] };
+  var CHORD = { C: [0, 4, 7], Am: [9, 12, 16], F: [5, 9, 12], G: [7, 11, 14], Dm: [2, 5, 9], Em: [4, 7, 11], D: [2, 6, 9], A: [9, 13, 16] };
   var NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
   function midi(n){ var m = /^([A-G])(#?)(\d)$/.exec(n); return 12 * (+m[3] + 1) + NOTE[m[1]] + (m[2] ? 1 : 0); }
   function hz(m){ return 440 * Math.pow(2, (m - 69) / 12); }
@@ -820,15 +831,32 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       if (p[0] !== 'r') ev.push({ t: at, len: len, m: midi(p[0]), part: 'lead' });
       at += len;
     });
+    var BAR = t.bar || 4;
     t.chords.split(/\s+/).forEach(function(c, bar){
-      var root = CHORD[c][0], b = bar * 4;
-      var fifth = (root + 7) % 12;
-      ev.push({ t: b, len: 0.9, m: 48 + root - (root > 7 ? 12 : 0), part: 'bass' });            // oom: the chord's root
-      ev.push({ t: b + 2, len: 0.9, m: 48 + fifth - (fifth > 7 ? 12 : 0), part: 'bass' });       // and its fifth
-      [1, 3].forEach(function(k){ ev.push({ t: b + k, len: 0.45, chord: CHORD[c], part: 'pah' }); });   // pah
-      if (t.style === 'bells') for (var k = 0; k < 8; k++) ev.push({ t: b + k / 2, part: 'jingle', loud: k % 2 === 0 });
+      var root = CHORD[c][0], b = bar * BAR, k;
+      var fifth = (root + 7) % 12, low = function(n){ return 48 + n - (n > 7 ? 12 : 0); };
+      if (t.style === 'rock'){                  // chugging guitar and a drum kit
+        for (k = 0; k < 8; k++) ev.push({ t: b + k / 2, len: 0.45, m: 40 + (root + 8) % 12, part: 'power' });
+        [0, 2, 2.5].forEach(function(x){ ev.push({ t: b + x, part: 'kick' }); });
+        [1, 3].forEach(function(x){ ev.push({ t: b + x, part: 'snare' }); });
+        for (k = 0; k < 8; k++) ev.push({ t: b + k / 2, part: 'hat' });
+      } else if (t.style === 'celtic'){         // a drone like bagpipes and a hand drum
+        ev.push({ t: b, len: BAR, m: low(root), part: 'drone' });
+        ev.push({ t: b, len: BAR, m: low(root) + 7, part: 'drone' });
+        [0, 3].forEach(function(x){ ev.push({ t: b + x, part: 'drum', loud: x === 0 }); });
+        ev.push({ t: b + 5, part: 'drum' });
+      } else if (t.style === 'chill'){          // gentle rolling chords
+        ev.push({ t: b, len: 4, m: low(root), part: 'pad' });
+        var arp = [0, 1, 2, 1, 2, 1, 0, 1];
+        for (k = 0; k < 8; k++) ev.push({ t: b + k / 2, len: 1, m: 60 + CHORD[c][arp[k]], part: 'arp' });
+      } else {
+        ev.push({ t: b, len: 0.9, m: low(root), part: 'bass' });            // oom: the chord's root
+        ev.push({ t: b + 2, len: 0.9, m: low(fifth), part: 'bass' });       // and its fifth
+        [1, 3].forEach(function(x){ ev.push({ t: b + x, len: 0.45, chord: CHORD[c], part: 'pah' }); });   // pah
+        if (t.style === 'bells') for (k = 0; k < 8; k++) ev.push({ t: b + k / 2, part: 'jingle', loud: k % 2 === 0 });
+      }
     });
-    t.beats = Math.max(at, t.chords.split(/\s+/).length * 4);
+    t.beats = Math.max(at, t.chords.split(/\s+/).length * BAR);
     ev.sort(function(a, b){ return a.t - b.t; });
     t.ev = ev;
   });
@@ -837,9 +865,69 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   if (!TRACKS.some(function(t){ return t.id === trackId; })) trackId = new Date().getMonth() === 11 ? 'jingle' : 'sunny';   // December: Jingle Bells
   function trackOf(id){ return TRACKS.filter(function(t){ return t.id === id; })[0] || TRACKS[0]; }
   var jingleBuf = null;
-  function mNote(ac, out, e, t, spb, bells){
-    var o, g, dur = e.len * spb;
-    if (e.part === 'lead'){
+  var noiseBuf = null;
+  function hit(ac, out, t, vol, type, freq, dur){   // a short burst of noise for drums
+    if (!noiseBuf){
+      var n = Math.floor(ac.sampleRate * 0.3); noiseBuf = ac.createBuffer(1, n, ac.sampleRate);
+      var nd = noiseBuf.getChannelData(0); for (var i = 0; i < n; i++) nd[i] = Math.random() * 2 - 1;
+    }
+    var src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = noiseBuf; f.type = type; f.frequency.value = freq;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(f); f.connect(g); g.connect(out); src.start(t); src.stop(t + dur + 0.02);
+  }
+  function kickAt(ac, out, t, f0, f1, vol, dur){
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function mNote(ac, out, e, t, spb, style){
+    var o, g, dur = e.len * spb, bells = style === 'bells';
+    if (e.part === 'lead' && style === 'rock'){
+      [['square', 1, 0.05], ['sawtooth', 1.005, 0.035]].forEach(function(h){
+        o = ac.createOscillator(); g = ac.createGain(); var lp = ac.createBiquadFilter();
+        o.type = h[0]; o.frequency.value = hz(e.m) * h[1]; lp.type = 'lowpass'; lp.frequency.value = 2600;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(h[2], t + 0.01);
+        g.gain.setTargetAtTime(0.0001, t + Math.max(0.05, dur * 0.85), 0.04);
+        o.connect(lp); lp.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.3);
+      });
+    } else if (e.part === 'lead' && style === 'celtic'){   // a tin whistle with a little wobble
+      o = ac.createOscillator(); g = ac.createGain();
+      o.type = 'sine'; o.frequency.value = hz(e.m);
+      if (dur > 0.3){ var lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 5.5; lg.gain.value = hz(e.m) * 0.008; lfo.connect(lg); lg.connect(o.frequency); lfo.start(t + 0.12); lfo.stop(t + dur + 0.2); }
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.17, t + 0.025);
+      g.gain.setTargetAtTime(0.0001, t + Math.max(0.04, dur * 0.8), 0.04);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.3);
+      var o2 = ac.createOscillator(), g2 = ac.createGain(); o2.type = 'triangle'; o2.frequency.value = hz(e.m) * 2;
+      g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(0.025, t + 0.025); g2.gain.setTargetAtTime(0.0001, t + Math.max(0.04, dur * 0.8), 0.04);
+      o2.connect(g2); g2.connect(out); o2.start(t); o2.stop(t + dur + 0.3);
+    } else if (e.part === 'power'){             // rock guitar: root, fifth and octave, a bit fuzzy
+      [1, 1.4983, 2].forEach(function(r){
+        o = ac.createOscillator(); g = ac.createGain(); var lp = ac.createBiquadFilter();
+        o.type = 'sawtooth'; o.frequency.value = hz(e.m) * r; lp.type = 'lowpass'; lp.frequency.value = 1400;
+        g.gain.setValueAtTime(0.05, t); g.gain.setTargetAtTime(0.0001, t + dur * 0.8, 0.03);
+        o.connect(lp); lp.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.2);
+      });
+    } else if (e.part === 'kick') kickAt(ac, out, t, 130, 45, 0.5, 0.16);
+    else if (e.part === 'snare'){ hit(ac, out, t, 0.22, 'highpass', 1500, 0.14); kickAt(ac, out, t, 220, 160, 0.12, 0.08); }
+    else if (e.part === 'hat') hit(ac, out, t, 0.05, 'highpass', 8000, 0.04);
+    else if (e.part === 'drum'){ kickAt(ac, out, t, 110, 60, e.loud ? 0.32 : 0.2, 0.22); hit(ac, out, t, 0.05, 'lowpass', 900, 0.08); }
+    else if (e.part === 'drone' || e.part === 'pad'){
+      o = ac.createOscillator(); g = ac.createGain(); var v = e.part === 'drone' ? 0.045 : 0.09;
+      o.type = e.part === 'drone' ? 'triangle' : 'sine'; o.frequency.value = hz(e.m);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.08);
+      g.gain.setTargetAtTime(0.0001, t + dur - 0.1, 0.05);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.3);
+    } else if (e.part === 'arp'){               // soft piano
+      [[1, 'triangle', 0.06], [2, 'sine', 0.02]].forEach(function(h){
+        o = ac.createOscillator(); g = ac.createGain();
+        o.type = h[1]; o.frequency.value = hz(e.m) * h[0];
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(h[2], t + 0.008);
+        g.gain.setTargetAtTime(0.0001, t + 0.02, 0.25);
+        o.connect(g); g.connect(out); o.start(t); o.stop(t + 1.6);
+      });
+    } else if (e.part === 'lead'){
       [[1, bells ? 'sine' : 'triangle', 0.16], [2, 'sine', bells ? 0.07 : 0.035], [bells ? 3.01 : 0.5, 'sine', bells ? 0.03 : 0.05]].forEach(function(h){
         o = ac.createOscillator(); g = ac.createGain();
         o.type = h[1]; o.frequency.value = hz(e.m) * h[0];
@@ -884,7 +972,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       var e = t.ev[mus.i], when = mus.at + e.t * spb;
       if (when < ac.currentTime - 1){ mus.at += ac.currentTime + 0.1 - when; when = ac.currentTime + 0.1; }   // woke up after a long sleep: carry on from here
       if (when > ac.currentTime + 0.4) break;
-      if (when >= ac.currentTime - 0.05) try { mNote(ac, mus.out, e, when, spb, t.style === 'bells'); } catch (err) {}
+      if (when >= ac.currentTime - 0.05) try { mNote(ac, mus.out, e, when, spb, t.style); } catch (err) {}
       mus.i++;
       if (mus.i >= t.ev.length){ mus.i = 0; mus.at += t.beats * spb; }
     }
@@ -930,7 +1018,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   TRACKS.forEach(function(t){
     var b = document.createElement('button');
     b.type = 'button'; b.dataset.id = t.id;
-    b.innerHTML = '<b>' + t.name + '</b>' + (t.xmas ? '<small>Christmas</small>' : '');
+    b.innerHTML = '<b>' + t.name + '</b><small>' + t.tag + '</small>';
     b.addEventListener('click', function(){ trackId = t.id; save('roachTrack', t.id); setSound(!muted, true); });
     $('opt-tracks').appendChild(b);
   });
@@ -2480,7 +2568,13 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     for (i = 0; i < bugs.length; i++) place(bugs[i]);
   }
 
-  if (/debug/.test(location.hash)) window.roachDebug = { movie: playMovie, d: d, start: startRound, menu: menu, music: function(){ return mus && { id: mus.t.id, i: mus.i, state: mus.ac.state }; }, tracks: TRACKS };
+  if (/debug/.test(location.hash)) window.roachDebug = { movie: playMovie, d: d, start: startRound, menu: menu, music: function(){ return mus && { id: mus.t.id, i: mus.i, state: mus.ac.state }; }, tracks: TRACKS,
+    render: function(id, secs){                  // test: play a tune into a silent buffer, report errors and loudness
+      var t = trackOf(id), spb = 60 / t.bpm, ac = new OfflineAudioContext(1, 44100 * secs, 44100), out = ac.createGain(), errs = [];
+      out.gain.value = MUSIC_MAX; out.connect(ac.destination); noiseBuf = null; jingleBuf = null;
+      t.ev.forEach(function(e){ if (e.t * spb < secs) try { mNote(ac, out, e, e.t * spb, spb, t.style); } catch (err) { errs.push(err.message); } });
+      return ac.startRendering().then(function(b){ var d = b.getChannelData(0), pk = 0, sum = 0; for (var i = 0; i < d.length; i++){ pk = Math.max(pk, Math.abs(d[i])); sum += d[i] * d[i]; } noiseBuf = null; jingleBuf = null; return { peak: +pk.toFixed(3), rms: +Math.sqrt(sum / d.length).toFixed(3), errs: errs.slice(0, 3) }; });
+    } };
   function boot(){
     showSound();
     measure();
