@@ -76,7 +76,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   <button id="btn-quit" type="button" hidden>Quit</button>
 </header>
 <div class="clock" id="clock"><i id="clockbar"></i></div>
-<label class="volbar"><span aria-hidden="true">♫ Music</span><input type="range" id="vol-music2" min="0" max="100" step="5" aria-label="Music volume"></label>
+<div class="volbar"><button type="button" id="btn-tune" aria-label="Next tune">♫ <span id="tune-name"></span> ›</button><input type="range" id="vol-music2" min="0" max="100" step="5" aria-label="Music volume"><button type="button" id="btn-gear" aria-label="Options (pauses the game)">⚙</button></div>
 
 <style>
 .field{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;cursor:crosshair;
@@ -204,6 +204,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 
   <section class="card" id="options" hidden>
     <h2>Options</h2>
+    <p class="paused">Game paused</p>
     <div class="opts">
       <label><input type="checkbox" id="opt-sfx"> Sound effects</label>
       <label><input type="checkbox" id="opt-music"> Music</label>
@@ -524,8 +525,12 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .diarynav{display:flex;justify-content:space-between;margin:-4px 0 10px!important}
 .opts{display:flex;justify-content:center;gap:18px;margin:0 0 14px;font-weight:700;font-size:17px}
 .opts input{width:20px;height:20px;vertical-align:-4px;accent-color:var(--ink)}
-.volbar{flex:none;display:flex;align-items:center;justify-content:flex-end;gap:8px;height:26px;padding:0 12px;background:var(--ink);color:var(--paper);font-size:15px}
-.volbar input{width:150px;max-width:45%;height:18px;accent-color:var(--hazard)}
+.volbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;height:30px;padding:0 10px;background:var(--ink);color:var(--paper);font-size:14px}
+.volbar input{flex:1;min-width:60px;max-width:170px;height:18px;accent-color:var(--hazard)}
+.volbar button{background:none;border:0;color:var(--paper);font-weight:700;font-size:14px;padding:4px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48%}
+.volbar #btn-gear{font-size:20px;line-height:1;padding:2px 4px}
+.card .paused{display:none;font-weight:700;margin:-6px auto 10px}
+.card.ingame .paused{display:block}
 .vols{display:flex;flex-direction:column;gap:6px;margin:0 0 12px;font-weight:700;font-size:15px}
 .vols label{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .vols input{flex:1;max-width:190px;accent-color:var(--ink)}
@@ -665,6 +670,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   var state = 'idle';        // idle | play | over | victory | movie
   var mode = 'normal';       // normal | parade | queen | daily
   var bugs = [], R = null, timeLeft = ROUND, roundLen = ROUND;
+  var paused = false;
   var W = 0, H = 0, scale = 1, clock = 0, shownTime = -1, muted = false, slow = 1;
   var MONTH = new Date().getMonth() + 1;
   field.setAttribute('data-month', MONTH);
@@ -911,6 +917,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     var bs = $('opt-tracks').querySelectorAll('button');
     for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', bs[i].dataset.id === trackId ? 'true' : 'false');
     $('opt-tracks').classList.toggle('off', !musicOn);
+    if (typeof showTune === 'function') showTune();
   }
   function setSound(sfx, music){
     muted = !sfx; musicOn = music;
@@ -1484,6 +1491,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function goldEvery(){ return every(GOLD_EVERY) * (R.L && R.L.gold ? R.L.gold : 1); }
 
   function startRound(m){
+    paused = false;
     audio();                                   // sound is allowed from this click on
     if (m === 'normal' && lvl().queen) return showQprep(true);
     mode = m;
@@ -1810,7 +1818,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   }
 
   function press(e, cx, cy, type, how){         // how: 'light' = this finger only lights (a miss doesn't count), 'keep' = don't move the light
-    if (state !== 'play') return;
+    if (state !== 'play' || paused) return;
     e.preventDefault();
     var box = field.getBoundingClientRect(), px = cx - box.left, py = cy - box.top;
     if (how !== 'keep') moveSpot(px, py);
@@ -2217,6 +2225,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   /* ---------- Menus ---------- */
   function showOnly(id){ CARDS.forEach(function(c){ $(c).hidden = c !== id; }); var el = $(id); if (el) el.scrollTop = 0; }
   function menu(){
+    paused = false;
     vT.forEach(clearTimeout); vT = [];
     $('victory').hidden = true;
     state = 'idle'; R = null; timeLeft = ROUND; roundLen = ROUND; shownTime = -1; slow = 1;
@@ -2348,8 +2357,26 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   $('btn-path').addEventListener('click', showPath);
   $('btn-path-close').addEventListener('click', showStart);
   $('btn-book').addEventListener('click', showBook);
-  $('btn-options').addEventListener('click', function(){ showSound(); showOnly('options'); });
-  $('btn-options-close').addEventListener('click', showStart);
+  $('btn-options').addEventListener('click', function(){ openOptions(); });
+  function openOptions(){
+    showSound();
+    var inGame = state === 'play';
+    if (inGame){ paused = true; $('btn-options-close').textContent = 'Resume'; }
+    else $('btn-options-close').textContent = 'Back';
+    $('options').classList.toggle('ingame', inGame);
+    showOnly('options');
+  }
+  $('btn-gear').addEventListener('click', function(){ if ($('options').hidden) openOptions(); });
+  $('btn-options-close').addEventListener('click', function(){
+    if (paused){ paused = false; $('options').hidden = true; }
+    else showStart();
+  });
+  function showTune(){ $('tune-name').textContent = trackOf(trackId).name; }
+  $('btn-tune').addEventListener('click', function(){   // next tune, right away
+    var i = TRACKS.indexOf(trackOf(trackId));
+    trackId = TRACKS[(i + 1) % TRACKS.length].id; save('roachTrack', trackId);
+    setSound(!muted, true);
+  });
   $('btn-book-close').addEventListener('click', showStart);
   $('btn-menu').addEventListener('click', menu);
   $('btn-share').addEventListener('click', share);
@@ -2419,6 +2446,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   var last = 0, owed = 0;
   function frame(ts){
     requestAnimationFrame(frame);
+    if (paused){ last = ts; return; }            // Options opened during a level: everything stops
     var dt = Math.min(0.1, (ts - last) / 1000 || 0);   // a hidden tab pauses the game
     last = ts;
     clock += dt;
