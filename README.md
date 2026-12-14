@@ -40,4 +40,4 @@ Add `#debug` to the address to get `window.roachDebug` for testing cartoons, `#l
 
 Fonts: Saira and Saira Stencil One, SIL Open Font License (see `font-license.txt`).
 
-- **Difficulty:** Easy, Medium, Hard or Impossible, picked on the start screen. It changes roach speed, level goals, power-up time, spray puffs and the Queen's strength. Impossible roaches dodge, misses cost 20 points and you get one power-up a level. Each difficulty keeps its own best scores, and beating the Queen on Easy, Hard or Impossible earns its own sticker. Beating her on Impossible unlocks God mode, harder still.
+- **Difficulty:** Easy, Medium, Hard or Impossible, picked on the start screen. It changes roach speed, level goals, power-up time, spray puffs and the Queen's strength. On Hard a miss costs 10 points. Impossible roaches dodge, misses cost 20 points and you get one power-up a level. Each difficulty keeps its own best scores, and beating the Queen on Easy, Hard or Impossible earns its own sticker. Beating her on Impossible unlocks God mode, harder still.

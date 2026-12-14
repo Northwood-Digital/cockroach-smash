@@ -745,7 +745,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       how: 'The basement has no light. Hold one finger down as a torch, drag it about, and tap with another finger to smash.' },
     { name: 'Armored roaches',  room: 'garage', goal: 550, bugs: [2, 3], at: [0, 12], spd: 1, armor: 0.45, unlock: 'Frying pan',
       how: 'In the garage some cockroaches wear a hard shell: hit them twice (the frying pan does it in one). Worth 25.' },
-    { name: 'Marching lines',   room: 'diner',    goal: 550, bugs: [1], at: [0], spd: 1, march: true, unlock: 'Diner',
+    { name: 'Marching lines',   room: 'diner',    goal: 400, bugs: [1], at: [0], spd: 1, march: true, unlock: 'Diner',
       how: 'Fast lines of cockroaches march across the diner. Each one that gets away costs 5 points and breaks your multiplier.' },
     { name: 'The nest',         room: 'pantry',   goal: 750, bugs: [2, 3], at: [0, 14], spd: 1, eggs: true, unlock: 'Cheese bait',
       how: 'Cockroaches lay eggs. Smash the eggs (20) before they hatch into babies.' },
@@ -1355,10 +1355,10 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   var DIFFS = [              // spd: roach speed, goal: level goals, pu: power-up seconds, puffs: spray, qh/qg: extra Queen hits/guards, tele: Queen teleport gaps
     { id: 'easy',   name: 'Easy',       spd: 0.75, goal: 0.6, pu: 15, puffs: 8, qh: -3, qg: -4, tele: 1.5, how: 'Slower roaches, lower goals, longer power-ups', badge: 'qeasy' },
     { id: 'medium', name: 'Medium',     spd: 1,    goal: 1,   pu: 10, puffs: 6, qh: 0,  qg: 0,  tele: 1,   how: 'The game as it was made to be played' },
-    { id: 'hard',   name: 'Hard',       spd: 1.25, goal: 1.5, pu: 6,  puffs: 5, qh: 2,  qg: 2,  tele: 0.75, how: 'Faster roaches, higher goals, short power-ups', badge: 'qhard' },
+    { id: 'hard',   name: 'Hard',       spd: 1.25, goal: 1.5, pu: 6,  puffs: 5, qh: 2,  qg: 2,  tele: 0.75, missPts: 10, how: 'Faster roaches, higher goals, short power-ups, misses cost points', badge: 'qhard' },
     { id: 'imp',    name: 'Impossible', spd: 1.5,  goal: 2,   pu: 5,  puffs: 4, qh: 2,  qg: 0,  tele: 0.7, one: true, dodge: 0.25, missPts: 20,
       how: 'Roaches dodge, misses cost points, one power-up a level', badge: 'qimp' },
-    { id: 'god',    name: 'God',        spd: 2,    goal: 3,   pu: 4,  puffs: 3, qh: 6,  qg: 4,  tele: 0.45, one: true, dodge: 0.45, missPts: 40, qcap: 1.3,
+    { id: 'god',    name: 'God',        spd: 2,    goal: 3,   pu: 4,  puffs: 3, qh: 6,  qg: 4,  tele: 0.45, one: true, dodge: 0.45, missPts: 40, dodgeFree: true, qcap: 1.3,
       how: 'Twice as hard as Impossible. Unlocked by beating the Queen on Impossible', badge: 'qgod', locked: true }
   ];
   function DIFF(){ if (!DIFFS) return { qh: 0, qg: 0, spd: 1, goal: 1, pu: 10, puffs: 6, tele: 1 };   // asked before the list is set up
@@ -2342,12 +2342,12 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     snd('coin');
     earn('double');
   }
-  function miss(px, py){
+  function miss(px, py, dodged){
     ripple(px, py);
     snd('thud');
     R.misses++;
     streakLost();
-    if (DIFF().missPts && R.pts > 0){ R.pts = Math.max(0, R.pts - DIFF().missPts); drawScore(); popText(px, py - 30, '-' + DIFF().missPts, 'bad'); }
+    if (DIFF().missPts && R.pts > 0 && !(dodged && DIFF().dodgeFree)){ R.pts = Math.max(0, R.pts - DIFF().missPts); drawScore(); popText(px, py - 30, '-' + DIFF().missPts, 'bad'); }
     if (mode === 'queen' && R.peppers.nomiss){ timeLeft -= 3; popText(px, py - 30, '-3s', 'bad'); }
     for (var i = 0; i < bugs.length; i++){   // a near miss makes it bolt
       var r = bugs[i];
@@ -2383,7 +2383,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (hit && DIFF().dodge && !hit.still && (hit.kind === 'roach' || hit.kind === 'baby' || hit.kind === 'hopper') && Math.random() < DIFF().dodge * (mode === 'queen' ? 0.5 : 1)){   // Impossible: it saw you coming
       hit.a = Math.atan2(hit.y - py, hit.x - px) + rnd(-0.5, 0.5); hit.startleUntil = clock + 0.6;
       hit.x = clampX(hit.x + Math.cos(hit.a) * 40 * scale); hit.y = clampY(hit.y + Math.sin(hit.a) * 40 * scale); place(hit);
-      R.taps++; popText(px, py - 30, 'Dodged!'); miss(px, py); return;
+      R.taps++; popText(px, py - 30, 'Dodged!'); miss(px, py, true); return;
     }
     R.taps++;
     whack(px, py);
