@@ -155,7 +155,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <h3 class="pick-h">Smash with</h3>
     <div class="picker" id="pick-tool" aria-label="Choose a tool"></div>
     <div class="night" id="night-row" hidden><label><input type="checkbox" id="night"> Night Infestation <small>faster roaches and new kinds</small></label></div>
-    <p class="links"><button class="linkbtn" id="btn-path" type="button">Path to the Queen</button> · <button class="linkbtn" id="btn-book" type="button">Sticker book</button><span id="diary-link" hidden> · <button class="linkbtn" id="btn-diary" type="button">Queen's diary</button></span></p>
+    <p class="links"><button class="linkbtn" id="btn-path" type="button">Path to the Queen</button> · <button class="linkbtn" id="btn-book" type="button">Sticker book</button> · <button class="linkbtn" id="btn-options" type="button">Options</button><span id="diary-link" hidden> · <button class="linkbtn" id="btn-diary" type="button">Queen's diary</button></span></p>
     <p class="note" id="start-best"></p>
     <p class="keys">Keyboard: S starts and quits.</p>
   </section>
@@ -196,6 +196,18 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <div class="page" id="diary-page"></div>
     <p class="diarynav"><button class="linkbtn" id="diary-prev" type="button">‹ Earlier page</button> <button class="linkbtn" id="diary-next" type="button">Next page ›</button></p>
     <button class="play" id="btn-diary-close" type="button">Back</button>
+  </section>
+
+  <section class="card" id="options" hidden>
+    <h2>Options</h2>
+    <div class="opts">
+      <label><input type="checkbox" id="opt-sfx"> Sound effects</label>
+      <label><input type="checkbox" id="opt-music"> Music</label>
+    </div>
+    <h3 class="pick-h">Pick a tune</h3>
+    <div class="tracks" id="opt-tracks" aria-label="Choose the music"></div>
+    <p class="small">Tap a tune to hear it. The speaker button at the top turns everything off or on.</p>
+    <button class="play" id="btn-options-close" type="button">Back</button>
   </section>
 
   <section class="card" id="book" hidden>
@@ -389,7 +401,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .shadowq{position:absolute;z-index:1;width:300px;height:180px;border-radius:50%;pointer-events:none;
   background:radial-gradient(ellipse,rgba(20,10,5,.55),rgba(20,10,5,0) 70%);filter:blur(4px)}
 .spot{position:absolute;top:0;right:0;bottom:0;left:0;z-index:3;pointer-events:none;display:none;
-  background:radial-gradient(circle at var(--sx,50%) var(--sy,50%),transparent 0 90px,rgba(8,6,4,.94) 170px)}
+  background:radial-gradient(circle at var(--sx,50%) var(--sy,50%),transparent 0 105px,rgba(8,6,4,.94) 185px)}
 .field.lightsout .spot{display:block}
 .field.night{background-color:#9fb0c4;filter:saturate(.8)}
 .field.night::after{background:radial-gradient(ellipse at 50% 40%,rgba(40,60,120,.05) 30%,rgba(10,15,40,.55))}
@@ -502,6 +514,13 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .card .page .sig{display:block;text-align:right;font-weight:700}
 .card .page.new::after{content:"NEW PAGE";position:absolute;right:-10px;top:-12px;padding:2px 8px;border-radius:5px;background:var(--tomato);color:var(--paper);font:400 14px/1.3 var(--display);font-style:normal;transform:rotate(6deg)}
 .diarynav{display:flex;justify-content:space-between;margin:-4px 0 10px!important}
+.opts{display:flex;justify-content:center;gap:18px;margin:0 0 14px;font-weight:700;font-size:17px}
+.opts input{width:20px;height:20px;vertical-align:-4px;accent-color:var(--ink)}
+.tracks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.tracks button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:6px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);line-height:1.15}
+.tracks button b{font-size:15px}.tracks button small{font-size:11px;font-weight:500}
+.tracks button[aria-pressed="true"]{background:var(--ink);color:var(--hazard)}
+.tracks.off button[aria-pressed="true"]{background:var(--paper);color:var(--ink);border-style:dashed}
 .diarynav .linkbtn:disabled{opacity:.3;text-decoration:none;cursor:default}
 .card .crowns{font-size:26px;letter-spacing:4px;color:var(--ink);margin:0 0 6px}
 .card .crowns .off{opacity:.25}
@@ -602,11 +621,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     { name: 'The swarm',        room: 'living',  goal: 400, bugs: [4, 5, 6], at: [0, 15, 30], spd: 0.75, slowUp: true, unlock: 'Slipper',
       how: 'The living room is crawling: lots of cockroaches at once, all the time. Keep tapping!' },
     { name: 'Flickering light', room: 'bath',     goal: 400, bugs: [2, 3], at: [0, 14], spd: 0.95, flicker: true, unlock: 'Bathroom',
-      how: 'The bathroom bulb keeps going out. Keep smashing in the dark.' },
+      how: 'The bathroom bulb keeps going out. In the dark, hold one finger down as a torch and tap with another to smash.' },
     { name: 'Ladybird picnic',  room: 'patio',  goal: 500, bugs: [2, 3], at: [0, 14], spd: 1, picnic: 3, unlock: 'Newspaper',
       how: 'A picnic on the patio, and ladybirds everywhere. Smash the cockroaches, leave the ladybirds alone (-30).' },
     { name: 'Lights out',       room: 'basement', goal: 300, bugs: [2, 3], at: [0, 12], spd: 0.9, twist: 'dark', unlock: 'Basement',
-      how: 'The basement has no light. You only see near your finger.' },
+      how: 'The basement has no light. Hold one finger down as a torch, drag it about, and tap with another finger to smash.' },
     { name: 'Armored roaches',  room: 'garage', goal: 550, bugs: [2, 3], at: [0, 12], spd: 1, armor: 0.45, unlock: 'Frying pan',
       how: 'In the garage some cockroaches wear a hard shell: hit them twice (the frying pan does it in one). Worth 25.' },
     { name: 'Marching lines',   room: 'diner',    goal: 550, bugs: [1], at: [0], spd: 1, march: true, unlock: 'Diner',
@@ -625,7 +644,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       bar = $('clockbar'), clockEl = $('clock'), statTime = $('stat-time'), statScore = $('stat-score'),
       startCard = $('start'), endCard = $('end'), playBtn = $('btn-play'), againBtn = $('btn-again'),
       quitBtn = $('btn-quit'), soundBtn = $('btn-sound'), tpl = $('roach-tpl'), spotEl = $('spot');
-  var CARDS = ['start', 'end', 'qprep', 'path', 'book', 'diary'];
+  var CARDS = ['start', 'end', 'qprep', 'path', 'book', 'diary', 'options'];
 
   var splash = $('splash');
   if (splash) $('sp-run').appendChild(tpl.content.cloneNode(true));
@@ -677,8 +696,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 
   /* ---------- Sound (made in the browser, no files) ---------- */
   var actx = null;
-  function audio(){
-    if (muted) return null;
+  function audio(){ return muted ? null : ctx(); }   // sound effects
+  function ctx(){
     try {
       if (!actx){
         var AC = window.AudioContext || window.webkitAudioContext;
@@ -741,13 +760,162 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       }
     } catch (e) {}
   }
-  function showSound(){ soundBtn.setAttribute('aria-pressed', muted ? 'false' : 'true'); }
-  soundBtn.addEventListener('click', function(){
-    muted = !muted;
-    save('roachMuted', muted ? '1' : '0');
-    showSound();
-    if (!muted) snd('thud');
+  /* ---------- Music (made in the browser, no files) ---------- */
+  // A track: tempo, chords (one per bar, 4 beats) and a tune written as note:beats ('r' is a rest).
+  // style 'bells' adds sleigh bells and a bell sound on the tune.
+  var TRACKS = [
+    { id: 'sunny', name: 'Sunny kitchen', bpm: 112,
+      chords: 'C Am F G C Am Dm G F G Em Am Dm G C C',
+      tune: 'E5:1 G5:1 C6:1.5 G5:.5 A5:1 G5:1 E5:2 F5:1 A5:1 C6:1 A5:1 G5:3 r:1 ' +
+            'E5:1 G5:1 C6:1.5 D6:.5 E6:1 D6:1 C6:2 D5:1 F5:1 A5:1 F5:1 G5:2 B4:1 D5:1 ' +
+            'C6:1 A5:1 F5:1 A5:1 B5:1 G5:1 D5:2 G5:1 E5:1 B4:1 E5:1 A5:2 C6:2 ' +
+            'D6:1 C6:1 A5:1 F5:1 G5:1 A5:1 B5:1 D6:1 C6:2 G5:1 E5:1 C5:3 r:1' },
+    { id: 'march', name: 'Brave slipper march', bpm: 126,
+      chords: 'G G D D G C D G',
+      tune: 'D4:.5 G4:.5 B4:1 D5:1 G5:1 F#5:.5 E5:.5 D5:1 B4:2 A4:.5 D5:.5 F#5:1 A5:1 F#5:1 E5:.5 F#5:.5 E5:1 D5:2 ' +
+            'D4:.5 G4:.5 B4:1 D5:1 G5:1 E5:1 G5:1 C6:1 E5:1 D5:1 F#5:.5 A5:.5 C6:1 F#5:1 G5:3 r:1' },
+    { id: 'jingle', name: 'Jingle Bells', bpm: 132, style: 'bells', xmas: true,
+      chords: 'C C C F Dm G G C C C C F Dm G G C ' +
+              'C C C C F C D G C C C C F C G C',
+      tune: 'G4:1 E5:1 D5:1 C5:1 G4:3 G4:.5 G4:.5 G4:1 E5:1 D5:1 C5:1 A4:4 A4:1 F5:1 E5:1 D5:1 B4:4 G5:1 G5:1 F5:1 D5:1 E5:4 ' +
+            'G4:1 E5:1 D5:1 C5:1 G4:4 G4:1 E5:1 D5:1 C5:1 A4:3 A4:1 A4:1 F5:1 E5:1 D5:1 G5:1 G5:1 G5:1 G5:1 A5:1 G5:1 F5:1 D5:1 C5:4 ' +
+            'E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:.5 E5:.5 E5:1 D5:1 D5:1 E5:1 D5:2 G5:2 ' +
+            'E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:.5 E5:.5 G5:1 G5:1 F5:1 D5:1 C5:4' },
+    { id: 'deck', name: 'Deck the Halls', bpm: 116, style: 'bells', xmas: true,
+      chords: 'C C G C C C G C G C D G C C F C',
+      tune: 'G5:1.5 F5:.5 E5:1 D5:1 C5:1 D5:1 E5:1 C5:1 D5:.5 E5:.5 F5:.5 D5:.5 E5:1.5 D5:.5 C5:1 B4:1 C5:2 ' +
+            'G5:1.5 F5:.5 E5:1 D5:1 C5:1 D5:1 E5:1 C5:1 D5:.5 E5:.5 F5:.5 D5:.5 E5:1.5 D5:.5 C5:1 B4:1 C5:2 ' +
+            'D5:1.5 E5:.5 F5:1 D5:1 E5:1.5 F5:.5 G5:1 D5:1 E5:.5 F#5:.5 G5:1 A5:.5 B5:.5 C6:1 B5:1 A5:1 G5:2 ' +
+            'G5:1.5 F5:.5 E5:1 D5:1 C5:1 D5:1 E5:1 C5:1 A5:.5 A5:.5 A5:.5 A5:.5 G5:1.5 F5:.5 E5:1 D5:1 C5:2' }
+  ];
+  var CHORD = { C: [0, 4, 7], Am: [9, 12, 16], F: [5, 9, 12], G: [7, 11, 14], Dm: [2, 5, 9], Em: [4, 7, 11], D: [2, 6, 9] };
+  var NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  function midi(n){ var m = /^([A-G])(#?)(\d)$/.exec(n); return 12 * (+m[3] + 1) + NOTE[m[1]] + (m[2] ? 1 : 0); }
+  function hz(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+  TRACKS.forEach(function(t){                   // turn the text into a list of notes, in beats
+    var ev = [], at = 0;
+    t.tune.split(/\s+/).forEach(function(w){
+      var p = w.split(':'), len = +p[1];
+      if (p[0] !== 'r') ev.push({ t: at, len: len, m: midi(p[0]), part: 'lead' });
+      at += len;
+    });
+    t.chords.split(/\s+/).forEach(function(c, bar){
+      var root = CHORD[c][0], b = bar * 4;
+      var fifth = (root + 7) % 12;
+      ev.push({ t: b, len: 0.9, m: 48 + root - (root > 7 ? 12 : 0), part: 'bass' });            // oom: the chord's root
+      ev.push({ t: b + 2, len: 0.9, m: 48 + fifth - (fifth > 7 ? 12 : 0), part: 'bass' });       // and its fifth
+      [1, 3].forEach(function(k){ ev.push({ t: b + k, len: 0.45, chord: CHORD[c], part: 'pah' }); });   // pah
+      if (t.style === 'bells') for (var k = 0; k < 8; k++) ev.push({ t: b + k / 2, part: 'jingle', loud: k % 2 === 0 });
+    });
+    t.beats = Math.max(at, t.chords.split(/\s+/).length * 4);
+    ev.sort(function(a, b){ return a.t - b.t; });
+    t.ev = ev;
   });
+  var musicOn = load('roachMusic') !== '0', trackId = load('roachTrack'),
+      mus = null;                               // what's playing: { t: track, i: next note, at: when the loop began, gain }
+  if (!TRACKS.some(function(t){ return t.id === trackId; })) trackId = new Date().getMonth() === 11 ? 'jingle' : 'sunny';   // December: Jingle Bells
+  function trackOf(id){ return TRACKS.filter(function(t){ return t.id === id; })[0] || TRACKS[0]; }
+  var jingleBuf = null;
+  function mNote(ac, out, e, t, spb, bells){
+    var o, g, dur = e.len * spb;
+    if (e.part === 'lead'){
+      [[1, bells ? 'sine' : 'triangle', 0.16], [2, 'sine', bells ? 0.07 : 0.035], [bells ? 3.01 : 0.5, 'sine', bells ? 0.03 : 0.05]].forEach(function(h){
+        o = ac.createOscillator(); g = ac.createGain();
+        o.type = h[1]; o.frequency.value = hz(e.m) * h[0];
+        var hold = bells ? 0.05 : Math.max(0.05, dur * 0.7), tail = bells ? Math.max(0.5, dur) : 0.18;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(h[2], t + 0.015);
+        g.gain.setTargetAtTime(h[2] * 0.55, t + 0.02, 0.12);
+        g.gain.setTargetAtTime(0.0001, t + hold, tail / 4);
+        o.connect(g); g.connect(out); o.start(t); o.stop(t + hold + tail + 0.1);
+      });
+    } else if (e.part === 'bass'){
+      o = ac.createOscillator(); g = ac.createGain();
+      o.type = 'triangle'; o.frequency.value = hz(e.m);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.01);
+      g.gain.setTargetAtTime(0.0001, t + 0.05, dur / 3);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.3);
+    } else if (e.part === 'pah'){
+      e.chord.forEach(function(n){
+        o = ac.createOscillator(); g = ac.createGain();
+        o.type = 'sine'; o.frequency.value = hz(60 + n);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.045, t + 0.01);
+        g.gain.setTargetAtTime(0.0001, t + 0.04, 0.07);
+        o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.5);
+      });
+    } else if (e.part === 'jingle'){
+      if (!jingleBuf){
+        var len = Math.floor(ac.sampleRate * 0.12); jingleBuf = ac.createBuffer(1, len, ac.sampleRate);
+        var dd = jingleBuf.getChannelData(0);
+        for (var i = 0; i < len; i++) dd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+      }
+      var src = ac.createBufferSource(), hp = ac.createBiquadFilter(); g = ac.createGain();
+      src.buffer = jingleBuf; hp.type = 'highpass'; hp.frequency.value = 6500;
+      g.gain.value = e.loud ? 0.12 : 0.06;
+      src.connect(hp); hp.connect(g); g.connect(out); src.start(t);
+    }
+  }
+  function musicTick(){
+    if (!mus) return;
+    var ac = mus.ac, t = mus.t, spb = 60 / t.bpm;
+    if (ac.state !== 'running') return;
+    while (true){
+      var e = t.ev[mus.i], when = mus.at + e.t * spb;
+      if (when < ac.currentTime - 1){ mus.at += ac.currentTime + 0.1 - when; when = ac.currentTime + 0.1; }   // woke up after a long sleep: carry on from here
+      if (when > ac.currentTime + 0.4) break;
+      if (when >= ac.currentTime - 0.05) try { mNote(ac, mus.out, e, when, spb, t.style === 'bells'); } catch (err) {}
+      mus.i++;
+      if (mus.i >= t.ev.length){ mus.i = 0; mus.at += t.beats * spb; }
+    }
+  }
+  setInterval(musicTick, 120);
+  function stopMusic(){
+    if (!mus) return;
+    var m = mus; mus = null;
+    try { m.out.gain.setTargetAtTime(0.0001, m.ac.currentTime, 0.15); setTimeout(function(){ m.out.disconnect(); }, 900); } catch (e) {}
+  }
+  function startMusic(){                       // needs a tap or key first (phones only allow sound after one)
+    if (!musicOn){ stopMusic(); return; }
+    var ac = ctx(); if (!ac) return;
+    if (mus && mus.t.id === trackId) return;
+    stopMusic();
+    var out = ac.createGain(); out.gain.value = 0.55; out.connect(ac.destination);
+    mus = { ac: ac, t: trackOf(trackId), i: 0, at: ac.currentTime + 0.15, out: out };
+    musicTick();
+  }
+  document.addEventListener('pointerdown', function(){ if (musicOn && !splash){ if (!mus) startMusic(); else ctx(); } }, true);
+  document.addEventListener('keydown', function(){ if (musicOn && !splash && !mus) startMusic(); }, true);
+  document.addEventListener('visibilitychange', function(){   // quiet while the game is in the background
+    if (!actx) return;
+    try { if (document.hidden) actx.suspend(); else if (mus || !muted) actx.resume(); } catch (e) {}
+  });
+  function showSound(){
+    soundBtn.setAttribute('aria-pressed', muted && !musicOn ? 'false' : 'true');
+    $('opt-sfx').checked = !muted; $('opt-music').checked = musicOn;
+    var bs = $('opt-tracks').querySelectorAll('button');
+    for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', bs[i].dataset.id === trackId ? 'true' : 'false');
+    $('opt-tracks').classList.toggle('off', !musicOn);
+  }
+  function setSound(sfx, music){
+    muted = !sfx; musicOn = music;
+    save('roachMuted', muted ? '1' : '0'); save('roachMusic', musicOn ? '1' : '0');
+    showSound();
+    if (musicOn) startMusic(); else stopMusic();
+  }
+  soundBtn.addEventListener('click', function(){   // the speaker turns everything off, or everything back on
+    if (!muted || musicOn) setSound(false, false);
+    else { setSound(true, true); snd('thud'); }
+  });
+  TRACKS.forEach(function(t){
+    var b = document.createElement('button');
+    b.type = 'button'; b.dataset.id = t.id;
+    b.innerHTML = '<b>' + t.name + '</b>' + (t.xmas ? '<small>Christmas</small>' : '');
+    b.addEventListener('click', function(){ trackId = t.id; save('roachTrack', t.id); setSound(!muted, true); });
+    $('opt-tracks').appendChild(b);
+  });
+  $('opt-sfx').addEventListener('change', function(){ setSound(this.checked, musicOn); if (this.checked) snd('thud'); });
+  $('opt-music').addEventListener('change', function(){ setSound(!muted, this.checked); });
+
 
   /* ---------- What there is to unlock ---------- */
   var TOOL_SVG = {
@@ -1617,13 +1785,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     }
   }
 
-  function press(e, cx, cy, type){
+  function press(e, cx, cy, type, how){         // how: 'light' = this finger only lights (a miss doesn't count), 'keep' = don't move the light
     if (state !== 'play') return;
     e.preventDefault();
     var box = field.getBoundingClientRect(), px = cx - box.left, py = cy - box.top;
-    moveSpot(px, py);
-    R.taps++;
-    whack(px, py);
+    if (how !== 'keep') moveSpot(px, py);
     var base = (type === 'mouse' ? 32 : 42) * scale * tool().reach, hit = null, best = Infinity;
     for (var i = 0; i < bugs.length; i++){
       if (hidden(bugs[i]) || bugs[i].gone) continue;   // under furniture or teleporting: out of reach
@@ -1632,6 +1798,9 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
           dist = Math.hypot(bx - px, by - py);
       if (dist <= reach && dist / reach < best){ best = dist / reach; hit = r; }
     }
+    if (how === 'light' && !hit) return;        // first finger in the dark: just holds the torch
+    R.taps++;
+    whack(px, py);
     if (hit) hitBug(hit, px, py);
     else if (flushOut(px, py)){}
     else if (onShadow(px, py)){ snd('squeak'); popText(px, py - 30, '?!'); }
@@ -2155,6 +2324,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   $('btn-path').addEventListener('click', showPath);
   $('btn-path-close').addEventListener('click', showStart);
   $('btn-book').addEventListener('click', showBook);
+  $('btn-options').addEventListener('click', function(){ showSound(); showOnly('options'); });
+  $('btn-options-close').addEventListener('click', showStart);
   $('btn-book-close').addEventListener('click', showStart);
   $('btn-menu').addEventListener('click', menu);
   $('btn-share').addEventListener('click', share);
@@ -2171,6 +2342,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (e && e.preventDefault) e.preventDefault();
     snd('squish');                             // the first tap also turns sound on
     splash.classList.add('out');
+    startMusic();
     setTimeout(function(){
       if (splash){ splash.remove(); splash = null; }
       try { playBtn.focus({ preventScroll: true }); } catch (err) {}
@@ -2183,11 +2355,23 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 
   /* ---------- Input ---------- */
   if (window.PointerEvent){
-    field.addEventListener('pointerdown', function(e){ press(e, e.clientX, e.clientY, e.pointerType); });
-    field.addEventListener('pointermove', function(e){
+    // In the dark on a phone: the first finger down is the torch. Keep it on the screen and drag it about,
+    // and tap with another finger to smash. If that first touch lands on a cockroach it still squashes it.
+    var torchId = null;
+    field.addEventListener('pointerdown', function(e){
+      var dark = field.classList.contains('lightsout') && e.pointerType !== 'mouse';
+      if (!dark){ press(e, e.clientX, e.clientY, e.pointerType); return; }
+      if (torchId === null){ torchId = e.pointerId; press(e, e.clientX, e.clientY, e.pointerType, 'light'); }
+      else press(e, e.clientX, e.clientY, e.pointerType, 'keep');
+    });
+    window.addEventListener('pointermove', function(e){   // on the window: a squashed roach can take the finger's events with it
       if (state !== 'play') return;
+      if (e.pointerType !== 'mouse' && torchId !== null && e.pointerId !== torchId) return;   // only the torch finger moves the light
       var box = field.getBoundingClientRect(); moveSpot(e.clientX - box.left, e.clientY - box.top);
     });
+    var torchOff = function(e){ if (e.pointerId === torchId) torchId = null; };
+    window.addEventListener('pointerup', torchOff);
+    window.addEventListener('pointercancel', torchOff);
   } else {                                       // older phones and browsers
     field.addEventListener('touchstart', function(e){
       for (var i = 0; i < e.changedTouches.length; i++) press(e, e.changedTouches[i].clientX, e.changedTouches[i].clientY, 'touch');
@@ -2244,7 +2428,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     for (i = 0; i < bugs.length; i++) place(bugs[i]);
   }
 
-  if (/debug/.test(location.hash)) window.roachDebug = { movie: playMovie, d: d, start: startRound, menu: menu };
+  if (/debug/.test(location.hash)) window.roachDebug = { movie: playMovie, d: d, start: startRound, menu: menu, music: function(){ return mus && { id: mus.t.id, i: mus.i, state: mus.ac.state }; }, tracks: TRACKS };
   function boot(){
     showSound();
     measure();

@@ -13,9 +13,9 @@ The game gets its own icon, opens full screen and works without internet.
 - **Every level plays differently**, in its own room with its own floor and furniture around the edges. Cockroaches hide under the furniture; tap it to scare them out:
   1. First night (kitchen): the basics.
   2. The swarm (living room): lots of cockroaches at once. Unlocks the slipper.
-  3. Flickering light (bathroom): the bulb keeps going out.
+  3. Flickering light (bathroom): the bulb keeps going out (in the dark, the torch works as in level 5).
   4. Ladybird picnic (patio): ladybirds everywhere, leave them alone. Unlocks the newspaper.
-  5. Lights out (basement): you only see near your finger.
+  5. Lights out (basement): you only see near the torch. On a phone, hold one finger down as the torch and drag it about, and tap with another finger to smash. With a mouse the light follows the pointer.
   6. Armored roaches (garage): shelled ones need two hits (one with the frying pan, unlocked here).
   7. Marching lines (diner): fast lines march across; each one that escapes costs 5 points and breaks your multiplier.
   8. The nest (pantry): smash the eggs before they hatch.
@@ -26,6 +26,7 @@ The game gets its own icon, opens full screen and works without internet.
 - **Continue or start over:** the start screen continues your game where you left off, or starts a new one from level 1.
 - **The Queen's diary:** each time you beat her she drops a new page of her diary (8 funny pages). Reread them from the start screen.
 - **After the Queen:** rematches against a stronger Queen each time, peppers for better trophies, crowns for speed, finishing moves, gold slipper, Night Infestation, secret roaches.
+- **Music and sound:** four tunes made in the game, with no sound files: Sunny kitchen, Brave slipper march, Jingle Bells and Deck the Halls (Jingle Bells is the default in December). The Options screen (on the start screen) has switches for sound effects and music and the tune picker; the speaker button turns everything off or on.
 - **Every day:** a daily challenge with a different twist (does not change your game).
 
 Progress is saved on the device (localStorage key `roachSave`). Settings for tuning are at the top of the script in `index.html`.
