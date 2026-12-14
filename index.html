@@ -207,6 +207,10 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       <label><input type="checkbox" id="opt-sfx"> Sound effects</label>
       <label><input type="checkbox" id="opt-music"> Music</label>
     </div>
+    <div class="vols">
+      <label>Sound volume <input type="range" id="vol-sfx" min="0" max="100" step="5"></label>
+      <label>Music volume <input type="range" id="vol-music" min="0" max="100" step="5"></label>
+    </div>
     <h3 class="pick-h">Pick a tune</h3>
     <div class="tracks" id="opt-tracks" aria-label="Choose the music"></div>
     <p class="small">Tap a tune to hear it. The speaker and music note buttons at the top work too.</p>
@@ -519,6 +523,9 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .diarynav{display:flex;justify-content:space-between;margin:-4px 0 10px!important}
 .opts{display:flex;justify-content:center;gap:18px;margin:0 0 14px;font-weight:700;font-size:17px}
 .opts input{width:20px;height:20px;vertical-align:-4px;accent-color:var(--ink)}
+.vols{display:flex;flex-direction:column;gap:6px;margin:0 0 12px;font-weight:700;font-size:15px}
+.vols label{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.vols input{flex:1;max-width:190px;accent-color:var(--ink)}
 .tracks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
 .tracks button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:6px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);line-height:1.15}
 .tracks button b{font-size:15px}.tracks button small{font-size:11px;font-weight:500}
@@ -698,7 +705,9 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   muted = load('roachMuted') === '1';
 
   /* ---------- Sound (made in the browser, no files) ---------- */
-  var actx = null;
+  var actx = null, MUSIC_MAX = 0.55;
+  function vol01(k){ var v = parseFloat(load(k)); return isNaN(v) ? 1 : Math.max(0, Math.min(1, v)); }
+  var sfxVol = vol01('roachSfxVol'), musicVol = vol01('roachMusicVol');   // volume sliders in Options, 0 to 1
   function audio(){ return muted ? null : ctx(); }   // sound effects
   function ctx(){
     try {
@@ -716,7 +725,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     o.type = type;
     o.frequency.setValueAtTime(f0, t);
     o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-    g.gain.setValueAtTime(vol, t);
+    vol = Math.max(0.002, vol * sfxVol); g.gain.setValueAtTime(vol, t);
     g.gain.exponentialRampToValueAtTime(0.001, t + dur);
     o.connect(g); g.connect(ac.destination);
     o.start(t); o.stop(t + dur + 0.02);
@@ -728,7 +737,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     var src = ac.createBufferSource(), lp = ac.createBiquadFilter(), g = ac.createGain();
     src.buffer = buf; lp.type = 'lowpass';
     lp.frequency.setValueAtTime(f0, t); lp.frequency.exponentialRampToValueAtTime(f1, t + dur);
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.01, t + dur);
+    vol = Math.max(0.011, vol * sfxVol); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.01, t + dur);
     src.connect(lp); lp.connect(g); g.connect(ac.destination); src.start(t);
   }
   function snd(name, arg){
@@ -882,7 +891,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     var ac = ctx(); if (!ac) return;
     if (mus && mus.t.id === trackId) return;
     stopMusic();
-    var out = ac.createGain(); out.gain.value = 0.55; out.connect(ac.destination);
+    var out = ac.createGain(); out.gain.value = MUSIC_MAX * musicVol; out.connect(ac.destination);
     mus = { ac: ac, t: trackOf(trackId), i: 0, at: ac.currentTime + 0.15, out: out };
     musicTick();
   }
@@ -914,6 +923,13 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     b.innerHTML = '<b>' + t.name + '</b>' + (t.xmas ? '<small>Christmas</small>' : '');
     b.addEventListener('click', function(){ trackId = t.id; save('roachTrack', t.id); setSound(!muted, true); });
     $('opt-tracks').appendChild(b);
+  });
+  $('vol-sfx').value = Math.round(sfxVol * 100); $('vol-music').value = Math.round(musicVol * 100);
+  $('vol-sfx').addEventListener('input', function(){ sfxVol = this.value / 100; save('roachSfxVol', String(sfxVol)); });
+  $('vol-sfx').addEventListener('change', function(){ if (!muted) snd('chime', 1); });   // hear the new level
+  $('vol-music').addEventListener('input', function(){
+    musicVol = this.value / 100; save('roachMusicVol', String(musicVol));
+    if (mus) try { mus.out.gain.setTargetAtTime(MUSIC_MAX * musicVol, mus.ac.currentTime, 0.05); } catch (e) {}
   });
   $('opt-sfx').addEventListener('change', function(){ setSound(this.checked, musicOn); if (this.checked) snd('thud'); });
   $('opt-music').addEventListener('change', function(){ setSound(!muted, this.checked); });
