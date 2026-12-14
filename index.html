@@ -151,6 +151,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <p class="nextup" id="nextup"></p>
     <button class="play" id="btn-play" type="button">Play</button>
     <p class="newgame"><button class="linkbtn" id="btn-new" type="button" hidden>New game (back to level 1)</button></p>
+    <label class="startvol"><span aria-hidden="true">♫</span> Music volume <input type="range" id="vol-music2" min="0" max="100" step="5" aria-label="Music volume"></label>
     <div class="modes">
       <button class="mode" id="btn-daily" type="button"><b>Daily challenge</b><small id="daily-what"></small></button>
       <button class="mode queen" id="btn-queen" type="button"><b id="queen-label">The Queen</b><small id="queen-what"></small></button>
@@ -523,6 +524,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .diarynav{display:flex;justify-content:space-between;margin:-4px 0 10px!important}
 .opts{display:flex;justify-content:center;gap:18px;margin:0 0 14px;font-weight:700;font-size:17px}
 .opts input{width:20px;height:20px;vertical-align:-4px;accent-color:var(--ink)}
+.startvol{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 6px;font-weight:700;font-size:14px}
+.startvol input{width:140px;accent-color:var(--ink)}
 .vols{display:flex;flex-direction:column;gap:6px;margin:0 0 12px;font-weight:700;font-size:15px}
 .vols label{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .vols input{flex:1;max-width:190px;accent-color:var(--ink)}
@@ -927,8 +930,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   $('vol-sfx').value = Math.round(sfxVol * 100); $('vol-music').value = Math.round(musicVol * 100);
   $('vol-sfx').addEventListener('input', function(){ sfxVol = this.value / 100; save('roachSfxVol', String(sfxVol)); });
   $('vol-sfx').addEventListener('change', function(){ if (!muted) snd('chime', 1); });   // hear the new level
+  $('vol-music2').value = $('vol-music').value;
+  $('vol-music2').addEventListener('input', function(){ $('vol-music').value = this.value; $('vol-music').dispatchEvent(new Event('input')); });
   $('vol-music').addEventListener('input', function(){
-    musicVol = this.value / 100; save('roachMusicVol', String(musicVol));
+    musicVol = this.value / 100; save('roachMusicVol', String(musicVol)); $('vol-music2').value = this.value;
+    if (!musicOn && musicVol > 0) setSound(!muted, true);   // moving the slider up turns the music on
     if (mus) try { mus.out.gain.setTargetAtTime(MUSIC_MAX * musicVol, mus.ac.currentTime, 0.05); } catch (e) {}
   });
   $('opt-sfx').addEventListener('change', function(){ setSound(this.checked, musicOn); if (this.checked) snd('thud'); });

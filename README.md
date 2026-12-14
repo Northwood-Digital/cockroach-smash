@@ -26,7 +26,7 @@ The game gets its own icon, opens full screen and works without internet.
 - **Continue or start over:** the start screen continues your game where you left off, or starts a new one from level 1.
 - **The Queen's diary:** each time you beat her she drops a new page of her diary (8 funny pages). Reread them from the start screen.
 - **After the Queen:** rematches against a stronger Queen each time, peppers for better trophies, crowns for speed, finishing moves, gold slipper, Night Infestation, secret roaches.
-- **Music and sound:** four tunes made in the game, with no sound files: Sunny kitchen, Brave slipper march, Jingle Bells and Deck the Halls (Jingle Bells is the default in December). The Options screen (on the start screen) has switches and volume sliders for sound effects and music, and the tune picker; the speaker button at the top turns sound effects on or off, and the music note button next to it turns the music on or off.
+- **Music and sound:** four tunes made in the game, with no sound files: Sunny kitchen, Brave slipper march, Jingle Bells and Deck the Halls (Jingle Bells is the default in December). The Options screen (on the start screen) has switches and volume sliders for sound effects and music, and the tune picker (the music volume slider is also on the start screen, under Play); the speaker button at the top turns sound effects on or off, and the music note button next to it turns the music on or off.
 - **Every day:** a daily challenge with a different twist (does not change your game).
 
 Progress is saved on the device (localStorage key `roachSave`). Settings for tuning are at the top of the script in `index.html`.
