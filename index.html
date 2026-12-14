@@ -152,6 +152,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <p class="startlvl" id="start-lvl"></p>
     <div class="minibar"><span id="start-bar"></span></div>
     <p class="nextup" id="nextup"></p>
+    <div class="diff" id="diff" role="radiogroup" aria-label="Difficulty"></div>
+    <p class="diffhow" id="diff-how"></p>
     <button class="play" id="btn-play" type="button">Play</button>
     <p class="newgame"><button class="linkbtn" id="btn-new" type="button" hidden>New game (back to level 1)</button></p>
     <div class="modes">
@@ -162,7 +164,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     </div>
     <h3 class="pick-h">Your power-ups</h3>
     <div class="picker info" id="pick-tool" aria-label="Power-ups"></div>
-    <p class="small">In a level, tap a power-up in the bar at the bottom: 10 seconds of power, once every level.</p>
+    <p class="small" id="pu-how">In a level, tap a power-up in the bar at the bottom: 10 seconds of power, once every level.</p>
     <div class="night" id="night-row" hidden><label><input type="checkbox" id="night"> Night Infestation <small>faster roaches and new kinds</small></label></div>
     <div class="night" id="helper-row" hidden><label><input type="checkbox" id="helper"> Ladybird helper <small>she eats a roach every few seconds</small></label></div>
     <p class="links"><button class="linkbtn" id="btn-path" type="button">Path to the Queen</button> · <button class="linkbtn" id="btn-book" type="button">Sticker book</button> · <button class="linkbtn" id="btn-looks" type="button">Looks</button> · <button class="linkbtn" id="btn-options" type="button">Options</button><span id="diary-link" hidden> · <button class="linkbtn" id="btn-diary" type="button">Queen's diary</button></span></p>
@@ -485,6 +487,12 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .nextup b{background:var(--ink);color:var(--hazard);padding:1px 8px;border-radius:5px}
 .modes{display:flex;gap:8px;justify-content:center;margin:14px 0 10px}
 .modes{flex-wrap:wrap}
+.diff{display:flex;justify-content:center;margin:10px auto 2px;max-width:380px;border:2px solid var(--ink);border-radius:8px;overflow:hidden}
+.diff button{flex:1;padding:7px 2px;border:0;border-left:2px solid var(--ink);background:var(--paper);font:inherit;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer}
+.diff button:first-child{border-left:0}
+.diff button[aria-checked="true"]{background:var(--ink);color:var(--hazard)}
+.diff button.imp[aria-checked="true"]{background:#7a1010;color:#fff}
+.diffhow{margin:2px 0 8px;font-size:12px;min-height:1em}
 .mode{flex:1 1 40%;max-width:180px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);line-height:1.15}
 .mode b{font-size:15px}.mode small{font-size:12px;font-weight:500}
 .mode.queen{background:#5b2a4a;color:var(--hazard)}
@@ -577,6 +585,16 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 @keyframes hourglow{to{box-shadow:inset 0 0 90px 26px rgba(255,220,60,.9)}}
 .cheese{position:absolute;z-index:1;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));animation:popin .4s ease-out}
 .cheese svg{width:100%;height:100%}
+.mist{position:absolute;z-index:4;pointer-events:none;transform:translate(-50%,-50%)}
+.mist i{position:absolute;left:50%;top:50%;width:100%;height:100%;margin:-50% 0 0 -50%;border-radius:50%;
+  background:radial-gradient(circle,rgba(200,255,150,.9),rgba(140,225,90,.55) 45%,rgba(120,210,80,0) 70%);
+  animation:mist 1.4s ease-out forwards}
+@keyframes mist{0%{transform:translate(0,0) scale(.3);opacity:1}40%{transform:translate(calc(var(--dx) * 30%),calc(var(--dy) * 30%)) scale(1);opacity:.85}100%{transform:translate(calc(var(--dx) * 60%),calc(var(--dy) * 60%)) scale(1.3);opacity:0}}
+.roach.sprayed{filter:hue-rotate(70deg) saturate(1.6) brightness(1.1)}
+.roach.sprayed .lg{animation-duration:.06s!important}
+.roach.flip{transition:transform .35s;filter:hue-rotate(70deg) saturate(.6) brightness(.8)}
+.roach.flip svg{transform:scale(.8) rotate(30deg);transition:transform .3s}
+.roach.flip .lg{animation-duration:.05s!important;animation-play-state:running!important}
 .shock{position:absolute;z-index:4;width:20px;height:20px;margin:-10px 0 0 -10px;border:4px solid #fff;border-radius:50%;pointer-events:none;animation:shock .45s ease-out forwards}
 @keyframes shock{to{transform:scale(calc(14 * var(--s,1)));opacity:0;border-width:1px}}
 .roach.glow svg{filter:hue-rotate(60deg) saturate(2.2) brightness(1.4) drop-shadow(0 0 8px #7dff5a)}
@@ -877,6 +895,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
         for (var w = 0; w < wah.length; w++) tone(ac, 'square', wah[w], w === 3 ? wah[w] * 0.85 : wah[w] * 0.97, w === 3 ? 0.6 : 0.2, 0.06, 0.2 + w * 0.22);
       }
       else if (name === 'egg') tone(ac, 'sine', 700, 1400, 0.08, 0.15);
+      else if (name === 'hiss') noise(ac, 0.45, 6000, 3000, 0.22);
       else if (name === 'pu'){                   // each power-up starts with its own sound
         if (arg === 'spray'){ noise(ac, 0.6, 5000, 2500, 0.25); }
         else if (arg === 'pan'){ tone(ac, 'square', 1400, 1100, 0.15, 0.07); tone(ac, 'sine', 2100, 1900, 0.4, 0.07); }
@@ -1163,8 +1182,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   };
   var TOOLS = [
     { id: 'finger',  name: 'Finger',     lvl: 1, reach: 1,    size: 0,   dmg: 1 },
-    { id: 'slipper', name: 'Slipper',    short: 'Slipper', lvl: 2, reach: 1.35, size: 110, dmg: 1, does: 'Wider hits' },
-    { id: 'spray',   name: 'Bug spray',  short: 'Spray',   lvl: 4, reach: 1,    size: 0,   dmg: 1, does: 'Every roach slows to half speed' },
+    { id: 'slipper', name: 'Slipper',    short: 'Slipper', lvl: 2, reach: 1.18, size: 78, dmg: 1, does: 'Wider hits' },
+    { id: 'spray',   name: 'Bug spray',  short: 'Spray',   lvl: 4, reach: 1,    size: 0,   dmg: 1, does: 'A can of puffs: each tap sprays a cloud, roaches in it choke and drop. Tap the can again to put it down and smash with your finger' },
     { id: 'pan',     name: 'Frying pan', short: 'Pan',     lvl: 6, reach: 1.9,  size: 140, dmg: 2, does: 'Widest hits, cracks shells, stuns roaches nearby' },
     { id: 'cheese',  name: 'Cheese bait', short: 'Cheese', lvl: 8, reach: 1,    size: 0,   dmg: 1, does: 'Roaches crowd round the cheese: easy double smashes' },
     { id: 'hour',    name: 'Golden hour', short: 'x2',     lvl: 10, reach: 1,   size: 0,   dmg: 1, does: 'Every smash scores double' }
@@ -1220,7 +1239,10 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     { id: 'k',      icon: 'crown', name: 'Thousand',      how: '1,000 smashed in total' },
     { id: 'queen',  icon: 'queen', name: 'Queen slayer',  how: 'Beat the Queen Cockroach' },
     { id: 'double', icon: 'two',   name: 'Double smash',  how: 'Smash two cockroaches with one hit' },
-    { id: 'king',   icon: 'crown', name: 'King slayer',   how: "Beat the Roach King in the Queen's palace" }
+    { id: 'king',   icon: 'crown', name: 'King slayer',   how: "Beat the Roach King in the Queen's palace" },
+    { id: 'qeasy',  icon: 'queen', name: 'Easy does it',  how: 'Beat the Queen on Easy' },
+    { id: 'qhard',  icon: 'skull', name: 'Hard as nails', how: 'Beat the Queen on Hard' },
+    { id: 'qimp',   icon: 'crown', name: 'Impossible crown', how: 'Beat the Queen on Impossible' }
   ];
   var LADY_SVG = '<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(50 50) rotate(90)">' +
     '<ellipse cx="2" cy="5" rx="15" ry="17" fill="#000" opacity=".25"/>' +
@@ -1252,6 +1274,18 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function fresh(){ return d.level === 1 && !d.runScore; }        // nothing to continue
   function isOpen(u){ return u.queens ? d.queens >= u.queens : lv() >= u.lvl; }
   var PU_SECS = 10;          // a power-up lasts this long, once per level
+  var SPRAY_PUFFS = 6;       // puffs in a can of bug spray (the difficulty changes it)
+  var DIFFS = [              // spd: roach speed, goal: level goals, pu: power-up seconds, puffs: spray, qh/qg: extra Queen hits/guards, tele: Queen teleport gaps
+    { id: 'easy',   name: 'Easy',       spd: 0.75, goal: 0.6, pu: 15, puffs: 8, qh: -3, qg: -4, tele: 1.5, how: 'Slower roaches, lower goals, longer power-ups', badge: 'qeasy' },
+    { id: 'medium', name: 'Medium',     spd: 1,    goal: 1,   pu: 10, puffs: 6, qh: 0,  qg: 0,  tele: 1,   how: 'The game as it was made to be played' },
+    { id: 'hard',   name: 'Hard',       spd: 1.25, goal: 1.5, pu: 6,  puffs: 5, qh: 2,  qg: 2,  tele: 0.75, how: 'Faster roaches, higher goals, short power-ups', badge: 'qhard' },
+    { id: 'imp',    name: 'Impossible', spd: 1.5,  goal: 2,   pu: 5,  puffs: 4, qh: 2,  qg: 0,  tele: 0.7, one: true, dodge: 0.3, missPts: 20,
+      how: 'Roaches dodge, misses cost points, one power-up a level', badge: 'qimp' }
+  ];
+  function DIFF(){ for (var i = 0; i < DIFFS.length; i++) if (DIFFS[i].id === (d && d.diff)) return DIFFS[i]; return DIFFS[1]; }
+  function goalOf(L){ return L && L.goal ? Math.max(50, Math.round(L.goal * DIFF().goal / 50) * 50) : 0; }
+  function scaleL(L){ if (!L) return L; var c = {}; for (var k in L) c[k] = L[k]; c.goal = goalOf(L); return c; }
+  function puSecs(){ return DIFF().pu; }
   function tool(){             // the finger, unless a power-up is running
     if (R && R.pu && R.pu.on && clock < R.pu.until) return TOOLS.filter(function(x){ return x.id === R.pu.on; })[0];
     return TOOLS[0];
@@ -1263,20 +1297,34 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (!list.length){ bar.innerHTML = '<span class="hint">Pass level 1 to earn your first power-up: the Slipper</span>'; return; }
     var seen = d.puSeen || {};
     bar.classList.toggle('many', list.length > 3);
-    bar.innerHTML = '<span class="pbh">' + (playing ? 'Tap for ' + PU_SECS + ' s' : 'Power-ups') + '</span>' + list.map(function(u){
+    bar.innerHTML = '<span class="pbh">' + (playing ? 'Tap for ' + puSecs() + ' s' : 'Power-ups') + '</span>' + list.map(function(u){
       var st = playing ? (R.pu.on === u.id ? 'on' : R.pu.used[u.id] ? 'used' : 'ready') : 'idle';
       return '<button type="button" class="pu ' + st + (seen[u.id] ? '' : ' isnew') + '" data-id="' + u.id + '"' + (st === 'used' || st === 'idle' ? ' disabled' : '') +
-        ' aria-label="' + u.name + ': ' + u.does + ', ' + PU_SECS + ' seconds"><i class="fill"></i>' + TOOL_SVG[u.id] +
-        '<span>' + (st === 'used' ? 'Used' : st === 'on' ? '<b class="secs">' + PU_SECS + '</b> s' : u.short) + '</span></button>';
+        ' aria-label="' + u.name + ': ' + u.does + ', ' + puSecs() + ' seconds"><i class="fill"></i>' + TOOL_SVG[u.id] +
+        '<span>' + (st === 'used' ? 'Used' : (st === 'on' || (st === 'ready' && u.id === 'spray' && R.pu.puffs > 0)) ? (u.id === 'spray' ? '<b class="secs">' + R.pu.puffs + '</b> left' : '<b class="secs">' + puSecs() + '</b> s') : u.short) + '</span></button>';
     }).join('');
   }
   function usePower(id){
     if (state !== 'play' || paused || !R || !R.pu || R.pu.used[id]) return;
-    if (R.pu.on) R.pu.used[R.pu.on] = true;      // switching ends the one running
-    R.pu.on = id; R.pu.until = clock + PU_SECS; R.pu.used[id] = true;
-    d.puSeen = d.puSeen || {}; d.puSeen[id] = 1; keep();
+    if (id === 'spray' && R.pu.on === 'spray'){   // tap the can again: put it down, keep the puffs left
+      R.pu.on = null; puLook(null); snd('thud');
+      banner('Spray put down', R.pu.puffs + ' puffs left: tap the can to pick it up');
+      drawPower(); return;
+    }
+    if (R.pu.on && R.pu.on !== 'spray') R.pu.used[R.pu.on] = true;   // switching ends the one running (the can just gets put down)
+    R.pu.on = id;
+    if (id === 'spray'){
+      R.pu.until = Infinity;                     // the can runs on puffs, not seconds
+      var again = R.pu.puffs > 0;
+      if (!again) R.pu.puffs = DIFF().puffs;
+      if (again){ banner('Spray picked up', R.pu.puffs + ' puffs left'); snd('pu', id); puLook(id); drawPower(); return; }
+    } else { R.pu.until = clock + puSecs(); R.pu.used[id] = true; }
+    if (DIFF().one) powers().forEach(function(u){ if (u.id !== id) R.pu.used[u.id] = true; });   // Impossible: one power-up a level
+    d.puSeen = d.puSeen || {};
+    if (id === 'spray' && !d.puSeen.spray){ var r1 = R; setTimeout(function(){ if (R === r1 && puOn('spray')) banner('Want your finger back?', 'Tap the spray can again to put it down. Your puffs are saved'); }, 3500); }
+    d.puSeen[id] = 1; keep();
     var u = TOOLS.filter(function(x){ return x.id === id; })[0];
-    banner(u.name + '!', u.does + ' for ' + PU_SECS + ' seconds');
+    banner(u.name + '!', id === 'spray' ? DIFF().puffs + ' puffs. Tap the can again to stop' : u.does + ' for ' + puSecs() + ' seconds');
     snd('pu', id);
     puLook(id);
     if (id === 'cheese') dropCheese();
@@ -1304,6 +1352,41 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       if (Math.hypot(r.x - px, r.y - py) < 140 * scale){ r.pauseUntil = Math.max(r.pauseUntil, clock + 1.2); r.seek = null; }
     });
   }
+  function puff(px, py){           // one puff of bug spray: a cloud, and everything in it chokes
+    var rad = 85 * scale, el = document.createElement('div'), k;
+    el.className = 'mist'; el.style.left = px + 'px'; el.style.top = py + 'px';
+    el.style.width = el.style.height = (rad * 2) + 'px';
+    for (k = 0; k < 6; k++){ var b = document.createElement('i'); b.style.setProperty('--dx', rnd(-0.5, 0.5).toFixed(2)); b.style.setProperty('--dy', rnd(-0.5, 0.5).toFixed(2)); b.style.animationDelay = (k * 0.03) + 's'; el.appendChild(b); }
+    field.appendChild(el); setTimeout(function(){ el.remove(); }, 1450);
+    snd('hiss');
+    var n = 0;
+    bugs.forEach(function(r){
+      if (r.kind === 'lady' || r.kind === 'egg' || r.gone || r.sprayAt) return;   // spray gets under furniture too
+      if (Math.hypot(r.x - px, r.y - py) > rad + 18 * scale * r.size) return;
+      if (r.kind === 'queen'){
+        if (R.q && R.q.stage === 1) return;      // her shield keeps the spray off
+        r.sprayAt = clock; r.el.classList.add('sprayed'); popText(r.x, r.y - 40 * scale, 'Cough!'); return;
+      }
+      r.sprayAt = clock; r.until = 0; r.seek = null; r.pauseUntil = 0; r.startleUntil = 0; r.el.classList.add('sprayed'); n++;
+    });
+    if (n) popText(px, py - 30 * scale, n > 1 ? n + ' choking!' : 'Choking!');
+    R.pu.puffs--;
+    if (R.pu.puffs <= 0){ R.pu.on = null; R.pu.used.spray = true; R.pu.puffs = 0; puLook(null); banner('Can empty!', 'The cloud still works on the roaches in it'); }
+    drawPower();
+  }
+  function sprayed(r){             // a sprayed roach staggers, flips over and dies; the Queen just coughs it off
+    var t = clock - r.sprayAt;
+    if (r.kind === 'queen'){ if (t > 3){ r.sprayAt = 0; r.el.classList.remove('sprayed'); } return false; }
+    if (t > 1.9){
+      if (bugs.indexOf(r) < 0) return true;
+      r.hp = 1;                                  // even a shelled roach gives up
+      hitBug(r, r.x, r.y);
+      return true;
+    }
+    if (t > 1.3){ if (!r.flipped){ r.flipped = true; r.el.classList.add('flip'); } return true; }
+    r.a += Math.sin(clock * 18 + r.x) * 0.25;   // staggering
+    return false;
+  }
   function tickGlow(){             // a glowing green roach turns up once a level: smash it to recharge a power-up
     if (!R || !R.pu || !powers().length || mode === 'endless') return;
     if (!R.glowAt) R.glowAt = clock + rnd(12, 35);
@@ -1312,6 +1395,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function recharge(x, y){
     var back = powers().filter(function(u){ return R.pu.used[u.id] && R.pu.on !== u.id; }).pop(), msg;
     if (back){ delete R.pu.used[back.id]; msg = back.name + ' recharged!'; }
+    else if (R.pu.on === 'spray'){ R.pu.puffs += 2; msg = 'Spray +2 puffs!'; }
     else if (R.pu.on){ R.pu.until += 5; msg = 'Power-up +5 seconds!'; }
     else { addPts(100); msg = '+100 points'; }
     popText(x, y - 40 * scale, msg, 'gold');
@@ -1364,7 +1448,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (!R || !R.pu || !R.pu.on) return;
     var b = $('powerbar').querySelector('.pu.on'), left = R.pu.until - clock;
     if (left <= 0){ R.pu.on = null; snd('thud'); puLook(null); drawPower(); return; }
-    if (b){ b.querySelector('.secs').textContent = Math.ceil(left); b.querySelector('.fill').style.height = Math.min(100, left / PU_SECS * 100) + '%'; }
+    if (b){ b.querySelector('.secs').textContent = R.pu.on === 'spray' ? R.pu.puffs : Math.ceil(left); b.querySelector('.fill').style.height = (R.pu.on === 'spray' ? R.pu.puffs / DIFF().puffs * 100 : Math.min(100, left / puSecs() * 100)) + '%'; }
   }
   $('powerbar').addEventListener('pointerdown', function(e){
     var b = e.target.closest('.pu'); if (!b || b.disabled) return;
@@ -1578,16 +1662,16 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function baseSpeed(){
     if (state !== 'play' && state !== 'victory') return BASE * 0.7 * scale;
     var L = R && R.L, up = L && L.slowUp ? STEP_UP / 2 : STEP_UP;
-    return Math.min(TOP, BASE + (R ? R.hits : 0) * up) * scale * (L ? L.spd : 1);
+    return Math.min(TOP, BASE + (R ? R.hits : 0) * up) * scale * (L ? L.spd : 1) * (mode === 'queen' ? Math.sqrt(DIFF().spd) : DIFF().spd);   // the Queen's guards speed up less: she is hard enough
   }
   function speedOf(r){
     if (r.flee) return 900 * scale;
-    if (puOn('spray') && r.kind !== 'lady') return speedRaw(r) * 0.5;
+    if (r.sprayAt) return speedRaw(r) * (r.kind === 'queen' ? 0.4 : 0.25);   // choking in the spray
     return speedRaw(r);
   }
   function speedRaw(r){
-    if (r.kind === 'parade') return BASE * 0.85 * scale * r.speed;
-    if (r.kind === 'queen') return BASE * scale * r.speed;
+    if (r.kind === 'parade') return BASE * 0.85 * scale * r.speed * Math.sqrt(DIFF().spd);
+    if (r.kind === 'queen') return BASE * scale * r.speed * Math.sqrt(DIFF().spd);
     var v = baseSpeed() * r.speed;
     if (R && R.night) v *= 1.2;
     return v;
@@ -1596,6 +1680,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   /* One 60th of a second of bug behaviour */
   function stepBug(r){
     if (r.kind === 'egg') return;
+    if (r.sprayAt && sprayed(r)) return;
     if (r.flee){
       r.x += Math.cos(r.a) * speedOf(r) / 60 * slow; r.y += Math.sin(r.a) * speedOf(r) / 60 * slow;
       if (r.x < -80 || r.x > W + 80 || r.y < -80 || r.y > H + 80) removeBug(r);
@@ -1724,7 +1809,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     setTimeout(function(){ el.remove(); }, huge ? 1000 : 340);
   }
   function clearMarks(){
-    var marks = field.querySelectorAll('.stain,.miss,.pts,.whack,.shadowq,.tport,.cheese,.shock');
+    var marks = field.querySelectorAll('.stain,.miss,.pts,.whack,.shadowq,.tport,.cheese,.shock,.mist');
     for (var i = 0; i < marks.length; i++) marks[i].remove();
   }
   var bannerT = 0;
@@ -1832,7 +1917,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function newRound(m){
     return { pu: { on: null, until: 0, used: {} }, mode: m, pts: 0, hits: 0, taps: 0, misses: 0, streak: 0, bestStreak: 0, mult: 1, golds: 0, ladies: 0, badges: [],
              night: (m === 'normal') && d.night && d.queens > 0, twist: '', peppers: {}, dbl: false, t0: clock,
-             L: m === 'normal' ? lvl() : m === 'palace' ? PALACE[palIdx] : null, camp: m === 'normal' || (m === 'queen' && qCamp && !kingFight),
+             L: scaleL(m === 'normal' ? lvl() : m === 'palace' ? PALACE[palIdx] : null), camp: m === 'normal' || (m === 'queen' && qCamp && !kingFight),
              king: m === 'queen' && kingFight, marched: 0, escaped: 0 };
   }
   function every(a){ return rnd(a[0], a[1]); }
@@ -1875,7 +1960,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       if (m === 'daily'){ var tw = TWISTS[dayNum() % TWISTS.length]; banner(tw.name, tw.how); }
       else if (m === 'endless') banner('Endless', 'Smash each roach before it gets away. 3 lives');
       else if (m === 'palace') banner('Palace ' + (palIdx + 1) + ' of 5', R.L.name + ': get ' + fmt(R.L.goal) + ' points');
-      else banner('Level ' + lv(), R.L.name + ': get ' + fmt(R.L.goal) + ' points');
+      else banner('Level ' + lv() + (DIFF().id === 'medium' ? '' : ' (' + DIFF().name + ')'), R.L.name + ': get ' + fmt(R.L.goal) + ' points');
       refill();
     }
     drawScore(); drawMult(); drawClock(); drawLevel(); drawPower(); drawLives();
@@ -1987,12 +2072,12 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   }
 
   /* ---------- The Queen ---------- */
-  function qHits(q){ return 10 + 3 * (q - 1); }     // hits to beat Queen number q
-  function qGuards(q){ return 12 + 3 * (q - 1); }   // guards to smash before her shield drops
+  function qHits(q){ return Math.max(5, 10 + 3 * (q - 1) + DIFF().qh); }     // hits to beat Queen number q
+  function qGuards(q){ return Math.max(6, 12 + 3 * (q - 1) + DIFF().qg); }   // guards to smash before her shield drops
   function bossName(q){ return R && R.king ? 'The Roach King' : queenName(q); }
   function queenStart(){
     var q = R.king ? 3 : qLevel();
-    R.q = { lvl: q, stage: 1, guards: 0, need: R.king ? 14 : qGuards(q), max: R.king ? 15 : qHits(q), nextEgg: 0, nextDash: 0, nextTele: 0, tele: null, reshield: false };
+    R.q = { lvl: q, stage: 1, guards: 0, need: R.king ? Math.max(8, 14 + DIFF().qg) : qGuards(q), max: R.king ? Math.max(8, 15 + DIFF().qh) : qHits(q), nextEgg: 0, nextDash: 0, nextTele: 0, tele: null, reshield: false };
     R.q.hp = R.q.max;
     var sp = 0.8 * (1 + 0.1 * (q - 1)) * (R.peppers.fast ? 1.4 : 1);
     R.queen = makeBug('queen', { x: W / 2, y: H * 0.3, a: Math.PI / 2, size: 2.6, speed: sp });
@@ -2040,7 +2125,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
         Q.gone = false; Q.el.classList.remove('gone');
         q.tele.el.remove(); q.tele = null;
         Q.pauseUntil = 0; Q.a = rnd(0, Math.PI * 2); Q.startleUntil = clock + 0.5;
-        q.nextTele = clock + (q.stage === 3 ? rnd(1.8, 2.6) : rnd(2.8, 4));
+        q.nextTele = clock + (q.stage === 3 ? rnd(1.8, 2.6) : rnd(2.8, 4)) * DIFF().tele;
         snd('egg');
       }
       return;
@@ -2162,7 +2247,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     var bonus = 50 * (n - 1) * R.mult; addPts(bonus);
     var msg = '+' + bonus + ' points';
     if (R.pu){
-      if (R.pu.on && clock < R.pu.until){ R.pu.until += PU_SECS; msg = 'Power-up +' + PU_SECS + ' seconds!'; }
+      if (R.pu.on === 'spray'){ R.pu.puffs += 3; msg = 'Spray +3 puffs!'; }
+      else if (R.pu.on && clock < R.pu.until){ R.pu.until += puSecs(); msg = 'Power-up +' + puSecs() + ' seconds!'; }
       else {
         var back = powers().filter(function(u){ return R.pu.used[u.id]; }).pop();   // the best one used comes back
         if (back){ delete R.pu.used[back.id]; msg = back.name + ' is back!'; }
@@ -2180,6 +2266,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     snd('thud');
     R.misses++;
     streakLost();
+    if (DIFF().missPts && R.pts > 0){ R.pts = Math.max(0, R.pts - DIFF().missPts); drawScore(); popText(px, py - 30, '-' + DIFF().missPts, 'bad'); }
     if (mode === 'queen' && R.peppers.nomiss){ timeLeft -= 3; popText(px, py - 30, '-3s', 'bad'); }
     for (var i = 0; i < bugs.length; i++){   // a near miss makes it bolt
       var r = bugs[i];
@@ -2211,6 +2298,12 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       }
     }
     if (how === 'light' && !hit) return;        // first finger in the dark: just holds the torch
+    if (puOn('spray')){ puff(px, py); return; }   // the can: every tap is a puff of spray
+    if (hit && DIFF().dodge && !hit.still && (hit.kind === 'roach' || hit.kind === 'baby' || hit.kind === 'hopper') && Math.random() < DIFF().dodge){   // Impossible: it saw you coming
+      hit.a = Math.atan2(hit.y - py, hit.x - px) + rnd(-0.5, 0.5); hit.startleUntil = clock + 0.6;
+      hit.x = clampX(hit.x + Math.cos(hit.a) * 40 * scale); hit.y = clampY(hit.y + Math.sin(hit.a) * 40 * scale); place(hit);
+      R.taps++; popText(px, py - 30, 'Dodged!'); miss(px, py); return;
+    }
     R.taps++;
     whack(px, py);
     if (hit){
@@ -2269,7 +2362,9 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function showEnd(o){
     var pu = R && R.unlocked && TOOLS.filter(function(u){ return u.name === R.unlocked; })[0], nu = $('end-unlock');
     nu.hidden = !pu;
-    if (pu) nu.innerHTML = TOOL_SVG[pu.id] + '<div><b>New power-up: ' + pu.name + '!</b>' + pu.does + '. In a level, tap it in the bar at the bottom of the screen for ' + PU_SECS + ' seconds of power. It comes back every level.</div>';
+    if (pu) nu.innerHTML = TOOL_SVG[pu.id] + '<div><b>New power-up: ' + pu.name + '!</b>' + (pu.id === 'spray' ?
+      'In a level, tap the can in the bar at the bottom: it holds ' + DIFF().puffs + ' puffs. Every tap on the floor sprays a cloud, and roaches in it choke and drop. Tap the can again to put it down and smash with your finger; your puffs are saved. A full can every level.' :
+      pu.does + '. In a level, tap it in the bar at the bottom of the screen for ' + puSecs() + ' seconds of power. It comes back every level.') + '</div>';
     drawPower();
     $('end-title').textContent = o.title;
     $('end-count').textContent = fmt(o.big);
@@ -2444,15 +2539,15 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     PEPPERS.forEach(function(p){ if (R.peppers[p.id]) pc++; });
     var crowns = used <= 45 ? 3 : used <= 65 ? 2 : 1;
     if (R.king){ d.king = (d.king || 0) + 1; d.palaceAt = PALACE.length; earn('king'); }
-    else if (!d.queens && d.equip.tool === 'slipper') d.equip.tool = 'golden';   // first win: put on the gold slipper
     else {
+      if (!d.queens && d.equip.tool === 'slipper') d.equip.tool = 'golden';   // first win: put on the gold slipper
       d.queens++;
       d.crowns[q.lvl] = Math.max(d.crowns[q.lvl] || 0, crowns);
       d.trophy = Math.max(d.trophy, pc);
     }
     R.pts += 500; drawScore(true);
     d.qBest = Math.max(d.qBest, R.pts);
-    if (!R.king) earn('queen');
+    if (!R.king){ earn('queen'); if (DIFF().badge) earn(DIFF().badge); }
     var bonus = 0;
     if (R.camp){                                // level 10 passed: the game is complete
       bonus = passLevel(R.pts);
@@ -2707,13 +2802,26 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
         face(u) + u.name + (ok ? (extra ? extra(u) : '') : '<small>' + (u.queens ? (u.queens === 1 ? 'Beat the Queen' : 'Beat ' + u.queens + ' Queens') : 'Level ' + u.lvl) + '</small>') + '</button>';
     }).join('');
   }
+  function setDiff(id){            // each difficulty keeps its own records
+    var old = DIFF().id; if (old === id) return;
+    d.bestBy = d.bestBy || {};
+    d.bestBy[old] = { best: d.best, endlessBest: d.endlessBest || 0, bestRun: d.bestRun || 0, qBest: d.qBest || 0 };
+    var b = d.bestBy[id] || { best: 0, endlessBest: 0, bestRun: 0, qBest: 0 };
+    d.best = b.best; d.endlessBest = b.endlessBest; d.bestRun = b.bestRun; d.qBest = b.qBest;
+    d.diff = id; keep(); showStart();
+  }
+  $('diff').addEventListener('click', function(e){ var b = e.target.closest('button'); if (b){ snd('egg'); setDiff(b.getAttribute('data-id')); } });
   function showStart(){
+    var df = DIFF();
+    $('diff').innerHTML = DIFFS.map(function(x){ return '<button type="button" role="radio" class="' + x.id + '" data-id="' + x.id + '" aria-checked="' + (x === df) + '">' + x.name + '</button>'; }).join('');
+    $('diff-how').textContent = df.how + '.';
+    $('pu-how').textContent = 'In a level, tap a power-up in the bar at the bottom: ' + df.pu + ' seconds of power (the spray has ' + df.puffs + ' puffs), ' + (df.one ? 'one power-up a level.' : 'once every level.');
     var L = lv(), lev = lvl(), got = Object.keys(d.badges).length;
     $('start-lvl').textContent = d.runDone ? 'Game complete! Game score ' + fmt(d.runScore) + ', ' + fmt(d.runHits) + ' hits' :
       'Level ' + L + ' of ' + LEVELS.length + ': ' + lev.name;
     $('start-bar').style.width = Math.round((d.runDone ? 1 : part()) * 100) + '%';
     var t = d.runDone ? 'You beat all 10 levels. Start a new game to beat your game score, or fight the Queen again.' :
-      lev.how + (lev.goal ? '<br><span class="goal">Goal: <b>' + fmt(lev.goal) + ' points</b> in 60 seconds</span>' : '');
+      lev.how + (lev.goal ? '<br><span class="goal">Goal: <b>' + fmt(goalOf(lev)) + ' points</b> in 60 seconds</span>' : '');
     if (!d.runDone && d.passStreak >= 1) t += '<br><span class="fire">&#128293; ' + d.passStreak + (d.passStreak === 1 ? ' level' : ' levels') + ' passed without failing</span>';
     $('nextup').innerHTML = t;
     playBtn.textContent = d.runDone ? 'New game' : fresh() ? 'Play' : lev.queen ? 'Continue: the Queen' : 'Continue: level ' + L;
@@ -2768,7 +2876,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     $('ladder').innerHTML = LADDER.map(function(u){
       var cls = u.top ? 'top' : u.lvl < L ? 'done' : u.lvl === L ? 'now' : '';
       if (u.top && L === QUEEN_AT) cls += ' now';
-      var g = LEVELS[u.lvl - 1].goal, st = d.lvlStars[u.lvl];
+      var g = goalOf(LEVELS[u.lvl - 1]), st = d.lvlStars[u.lvl];
       return '<li class="' + cls + '"><b>' + u.lvl + '</b><span>' + u.name + (u.lvl < L ? ' ✓' : '') +
         (st ? '<span class="stars">' + (u.top ? '♛♛♛'.slice(0, st) : starText(st)) + '</span>' : '') +
         '<small>' + (g ? 'Goal ' + fmt(g) + '. ' : '') + (d.lvlHits[u.lvl] ? 'Most hits: ' + d.lvlHits[u.lvl] + '. ' : '') + u.note + (u.unlock ? ' Unlocks: ' + u.unlock + '.' : '') + '</small></span></li>';
@@ -2825,7 +2933,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     $('palace-list').innerHTML = PALACE.map(function(L, i){
       var done = i < (d.palaceAt || 0), open = i <= at;
       return '<li class="' + (done ? 'done' : i === at ? 'now' : 'locked') + '"><button type="button" class="linkbtn" data-i="' + i + '"' + (open ? '' : ' disabled') + '>' +
-        '<b>' + (i + 1) + '. ' + L.name + '</b></button><small>' + (L.king ? 'Boss fight' : 'Goal ' + fmt(L.goal)) + (stars[i] ? ' ' + starText(stars[i]) : '') + (open ? '' : ' (locked)') + '</small></li>';
+        '<b>' + (i + 1) + '. ' + L.name + '</b></button><small>' + (L.king ? 'Boss fight' : 'Goal ' + fmt(goalOf(L))) + (stars[i] ? ' ' + starText(stars[i]) : '') + (open ? '' : ' (locked)') + '</small></li>';
     }).join('');
     palIdx = at;
     $('btn-palace-go').textContent = PALACE[palIdx].king ? 'Fight the Roach King' : 'Play: ' + PALACE[palIdx].name;
