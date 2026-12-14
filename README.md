@@ -10,7 +10,7 @@ The game gets its own icon, opens full screen and works without internet.
 ## How it plays
 
 - **10 levels, 60 seconds each.** Each level has a goal. Reach it in 60 seconds to pass and go up a level; miss it and you can retry the level or start the game again from level 1.
-- **Every level plays differently**, in its own room with its own floor and furniture drawn around the edges:
+- **Every level plays differently**, in its own room with its own floor and furniture around the edges. Cockroaches hide under the furniture; tap it to scare them out:
   1. First night (kitchen): the basics.
   2. The swarm (living room): lots of cockroaches at once. Unlocks the slipper.
   3. Flickering light (bathroom): the bulb keeps going out.

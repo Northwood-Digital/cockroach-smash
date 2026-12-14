@@ -362,7 +362,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .roach.lady{z-index:2}
 .roach.egg{z-index:1}
 .roach.fade{transition:opacity .35s;opacity:0}
-.roach.queen{z-index:3}
+.roach.queen{z-index:4}
 .roach.queen svg{filter:hue-rotate(-30deg) saturate(1.3) brightness(.75) drop-shadow(0 0 10px rgba(120,0,120,.6))}
 .roach.queen.shield svg{filter:hue-rotate(-30deg) brightness(.6) drop-shadow(0 0 14px rgba(120,180,255,.95))}
 .roach.queen.fury svg{filter:hue-rotate(-40deg) saturate(3) brightness(1) drop-shadow(0 0 16px rgba(255,40,0,.95))}
@@ -385,7 +385,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .field[data-scene="basement"]{background-color:#9a958c;background-image:radial-gradient(circle at 20% 30%,rgba(0,0,0,.08) 0 2px,transparent 3px),radial-gradient(circle at 70% 60%,rgba(255,255,255,.08) 0 2px,transparent 3px),linear-gradient(to right,rgba(60,55,48,.35) 3px,transparent 3px);background-size:23px 23px,31px 31px,240px 100%}
 .field[data-scene="diner"]{background-color:#f4efe4;background-image:conic-gradient(#232323 25%,transparent 0 50%,#232323 0 75%,transparent 0);background-size:110px 110px}
 .field[data-scene="pantry"]{background-color:#d9b98a;background-image:linear-gradient(to bottom,rgba(90,55,20,.35) 2px,transparent 2px),linear-gradient(to right,rgba(90,55,20,.18) 1px,transparent 1px);background-size:100% 46px,230px 46px}
-.decor{position:absolute;top:0;right:0;bottom:0;left:0;z-index:1;pointer-events:none;overflow:hidden}
+.decor{position:absolute;top:0;right:0;bottom:0;left:0;z-index:3;pointer-events:none;overflow:hidden}
+.decor.flat{z-index:0}
 .decor div{position:absolute;filter:drop-shadow(0 5px 4px rgba(20,12,6,.35))}
 .decor svg{display:block;width:100%;height:100%;overflow:hidden}
 .field[data-scene="living"]{background-color:#c48a55;background-image:linear-gradient(to right,rgba(80,45,20,.45) 2px,transparent 2px),linear-gradient(to right,rgba(80,45,20,.45) 2px,transparent 2px),linear-gradient(to bottom,rgba(80,45,20,.5) 2px,transparent 2px),linear-gradient(to bottom,rgba(255,235,200,.12) 50%,transparent 50%);background-size:240px 76px,240px 76px,100% 38px,100% 76px;background-position:0 0,120px 38px,0 0,0 0}
@@ -394,7 +395,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .field[data-scene="dining"]{background-color:#8a5a34;background-image:repeating-linear-gradient(45deg,rgba(60,32,14,.5) 0 2px,transparent 2px 34px),repeating-linear-gradient(-45deg,rgba(255,220,170,.08) 0 17px,transparent 17px 34px)}
 .field[data-scene="throne"]{background-color:#5b2a4a;background-image:conic-gradient(#7a3a62 25%,transparent 0 50%,#7a3a62 0 75%,transparent 0);background-size:120px 120px}
 .field[data-month="10"]:not([data-scene]),.field[data-month="10"][data-scene="kitchen"]{background-color:#f6dcc0}
-.whack{position:absolute;z-index:2;pointer-events:none;animation:whack .32s ease-out forwards}
+.whack{position:absolute;z-index:5;pointer-events:none;animation:whack .32s ease-out forwards}
 .whack svg{display:block;width:100%;height:100%}
 .whack.huge{z-index:8;animation:whackbig 1s ease-out forwards}
 @keyframes whack{0%{transform:var(--r) scale(1.35);opacity:0}25%{transform:var(--r) scale(1);opacity:.95}100%{transform:var(--r) scale(1);opacity:0}}
@@ -586,13 +587,13 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       how: 'A picnic on the patio, and ladybirds everywhere. Smash the cockroaches, leave the ladybirds alone (-30).' },
     { name: 'Lights out',       room: 'basement', goal: 300, bugs: [2, 3], at: [0, 12], spd: 0.9, twist: 'dark', unlock: 'Basement',
       how: 'The basement has no light. You only see near your finger.' },
-    { name: 'Armored roaches',  room: 'garage', goal: 600, bugs: [2, 3], at: [0, 12], spd: 1, armor: 0.45, unlock: 'Frying pan',
+    { name: 'Armored roaches',  room: 'garage', goal: 550, bugs: [2, 3], at: [0, 12], spd: 1, armor: 0.45, unlock: 'Frying pan',
       how: 'In the garage some cockroaches wear a hard shell: hit them twice (the frying pan does it in one). Worth 25.' },
     { name: 'Marching lines',   room: 'diner',    goal: 450, bugs: [1], at: [0], spd: 1, march: true, unlock: 'Diner',
       how: 'Lines of cockroaches march across the diner. Any that get away break your multiplier.' },
     { name: 'The nest',         room: 'pantry',   goal: 750, bugs: [2, 3], at: [0, 14], spd: 1, eggs: true, unlock: 'Pantry',
       how: 'Cockroaches lay eggs. Smash the eggs (20) before they hatch into babies.' },
-    { name: 'Midnight gold',    room: 'dining',  goal: 750, bugs: [2, 3, 4], at: [0, 10, 25], spd: 1.05, twist: 'split', gold: 0.35, dusk: true,
+    { name: 'Midnight gold',    room: 'dining',  goal: 700, bugs: [2, 3, 4], at: [0, 10, 25], spd: 1.05, twist: 'split', gold: 0.35, dusk: true,
       how: 'Midnight in the dining room: golden cockroaches everywhere, and every cockroach splits in two.' },
     { name: 'The Queen',        room: 'throne',   queen: true,
       how: 'The final battle: smash her guards, then hit her 10 times in 90 seconds.' }
@@ -892,9 +893,32 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     dining:   [['rug', 'c', 0, 0], ['longtable', 'l', 0, 0], ['sideboard', 't', 30, 0], ['clock', 'tr', 14, 14], ['plant', 'br', 8, 8]],
     throne:   [['runner', 'c', 0, 0], ['throne', 't', 0, 96], ['pillar', 'tl', 14, 14], ['pillar', 'tr', 14, 14], ['pillar', 'bl', 14, 14], ['pillar', 'br', 14, 14]]
   };
+  var FLAT = { mat: 1, rug: 1, bathmat: 1, runner: 1, grass: 1, pipes: 1 };   // flat on the floor: nothing hides under these
+  var hides = [];
+  var HIDERS = { roach: 1, armor: 1, baby: 1, hopper: 1, possum: 1 };
+  function coverAt(x, y){                         // the furniture over this spot, if any
+    for (var i = 0; i < hides.length; i++){ var c = hides[i]; if (x > c.x + 6 && x < c.x + c.w - 6 && y > c.y + 6 && y < c.y + c.h - 6) return c; }
+    return null;
+  }
+  function hidden(r){ return !!HIDERS[r.kind] && !!coverAt(r.x, r.y); }
+  function nearestCover(r, within){
+    var best = null, bd = within;
+    hides.forEach(function(c){ var cx = c.x + c.w / 2, cy = c.y + c.h / 2, dd = Math.hypot(cx - r.x, cy - r.y); if (dd < bd){ bd = dd; best = c; } });
+    return best;
+  }
+  function runToCover(r, within){
+    if (!HIDERS[r.kind] || state !== 'play') return false;
+    var c = nearestCover(r, within); if (!c) return false;
+    r.seek = { x: clampX(c.x + c.w * rnd(0.35, 0.65)), y: clampY(c.y + c.h * rnd(0.35, 0.65)) };
+    r.pauseUntil = 0;
+    return true;
+  }
   var decorEl = document.createElement('div');
   decorEl.className = 'decor';
   field.insertBefore(decorEl, field.firstChild);
+  var floorEl = document.createElement('div');
+  floorEl.className = 'decor flat';
+  field.insertBefore(floorEl, field.firstChild);
   var decorFor = '';
   function setScene(id){
     field.setAttribute('data-scene', id);
@@ -902,16 +926,22 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   }
   function drawDecor(){
     var list = DECOR[decorFor] || [], k = Math.max(0.75, Math.min(1.45, scale * 1.1)), html = '';
+    hides = []; var flat = '';
     list.forEach(function(p){
       var f = FURN[p[0]], w = f[0] * k, h = f[1] * k, a = p[1], dx = p[2] * k, dy = p[3] * k, x, y;
       if (p[0] === 'grass' || p[0] === 'runner'){ h = H + 40; w = f[0] * k; }
       x = a === 'tl' || a === 'bl' || a === 'l' ? dx : a === 'tr' || a === 'br' || a === 'r' ? W - w - dx : (W - w) / 2 + dx;
       y = a === 't' || a === 'tl' || a === 'tr' ? dy : a === 'b' || a === 'bl' || a === 'br' ? H - h - dy : (H - h) / 2 + dy;
       if (p[0] === 'grass' || p[0] === 'runner') y = -20;
-      html += '<div style="left:' + x.toFixed(0) + 'px;top:' + y.toFixed(0) + 'px;width:' + w.toFixed(0) + 'px;height:' + h.toFixed(0) + 'px' +
+      if (!FLAT[p[0]]){                          // roaches can hide under this (the part on screen)
+        var hx = Math.max(0, x), hy = Math.max(0, y), hw = Math.min(W, x + w) - hx, hh = Math.min(H, y + h) - hy;
+        if (hw > 30 && hh > 30) hides.push({ x: hx, y: hy, w: hw, h: hh });
+      }
+      var one = '<div style="left:' + x.toFixed(0) + 'px;top:' + y.toFixed(0) + 'px;width:' + w.toFixed(0) + 'px;height:' + h.toFixed(0) + 'px' +
         (p[4] ? ';transform:rotate(' + p[4] + 'deg)' : '') + '"><svg viewBox="0 0 ' + f[0] + ' ' + f[1] + '" preserveAspectRatio="none">' + f[2] + '</svg></div>';
+      if (FLAT[p[0]]) flat += one; else html += one;   // rugs and mats lie under the roaches, furniture over them
     });
-    decorEl.innerHTML = html;
+    decorEl.innerHTML = html; floorEl.innerHTML = flat;
   }
 
   /* ---------- Bugs on the floor ---------- */
@@ -973,6 +1003,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function clearBugs(){ while (bugs.length) removeBug(bugs[0]); }
 
   function place(r){
+    if (HIDERS[r.kind]){ var u = hidden(r); if (u !== !!r.under){ r.under = u; r.el.classList.toggle('under', u); } }
     var h = 50 * scale * r.size;
     r.el.style.transform = 'translate(' + (r.x - h).toFixed(1) + 'px,' + (r.y - h).toFixed(1) +
                            'px) rotate(' + (r.a * 180 / Math.PI).toFixed(1) + 'deg)';
@@ -984,10 +1015,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     for (var i = 0; i < 14; i++){
       x = rnd(m, Math.max(m, W - m));
       y = rnd(m, Math.max(m, H - m));
+      if (coverAt(x, y)) continue;
       if (awayX == null || Math.hypot(x - awayX, y - awayY) >= far) break;
     }
     r.x = x; r.y = y; r.a = rnd(0, Math.PI * 2);
-    r.pauseUntil = 0; r.startleUntil = 0; r.born = clock;
+    r.pauseUntil = 0; r.startleUntil = 0; r.born = clock; r.seek = null;
     r.el.classList.remove('pop'); void r.el.offsetWidth; r.el.classList.add('pop');
     place(r);
   }
@@ -1025,6 +1057,22 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       r.x += Math.cos(r.a) * v / 60; r.y += Math.sin(r.a) * v / 60;
     } else {
       var startled = clock < r.startleUntil;
+      if (r.seek){                                                       // running for cover
+        var ta = Math.atan2(r.seek.y - r.y, r.seek.x - r.x);
+        r.a += Math.atan2(Math.sin(ta - r.a), Math.cos(ta - r.a)) * 0.35;
+        if (Math.hypot(r.seek.x - r.x, r.seek.y - r.y) < 10 * scale){
+          r.seek = null; r.pauseUntil = clock + rnd(1.2, 2.4);           // sit under it for a moment
+          r.a = Math.atan2(H / 2 - r.y, W / 2 - r.x) + rnd(-0.8, 0.8);   // then come out towards the room
+          r.startleUntil = r.pauseUntil + 0.4;
+          return;
+        }
+        v *= 1.6;
+        r.x = clampX(r.x + Math.cos(r.a) * v / 60); r.y = clampY(r.y + Math.sin(r.a) * v / 60);
+        var st0 = Math.max(0.07, Math.min(0.2, 0.18 * BASE * scale / Math.max(v, 1))).toFixed(2) + 's';
+        if (st0 !== r.step){ r.step = st0; r.el.style.setProperty('--step', st0); }
+        return;
+      }
+      if (!startled && r.n % 90 === 0 && Math.random() < 0.12 && runToCover(r, 260 * scale)) return;   // now and then, go and hide
       if (!startled && r.kind !== 'queen' && r.n % 40 === 0 && Math.random() < 0.25){   // stop now and then
         r.pauseUntil = clock + rnd(0.3, 1);
         return;
@@ -1500,6 +1548,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
         if (r.kind === 'possum' && clock > r.deadUntil){ r.deadUntil = clock + 1.3; r.startleUntil = clock + 1.85; continue; }
         r.startleUntil = clock + 0.55;
         r.pauseUntil = 0;
+        if (Math.random() < 0.4) runToCover(r, 300 * scale);
       }
     }
   }
@@ -1513,14 +1562,27 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     whack(px, py);
     var base = (type === 'mouse' ? 32 : 42) * scale * tool().reach, hit = null, best = Infinity;
     for (var i = 0; i < bugs.length; i++){
+      if (hidden(bugs[i])) continue;              // under furniture: out of reach
       var r = bugs[i], reach = base * (r.size > 1 ? r.size * 0.8 : 0.5 + 0.5 * r.size),
           bx = r.x - Math.cos(r.a) * 5 * scale * r.size, by = r.y - Math.sin(r.a) * 5 * scale * r.size,   // middle of the body
           dist = Math.hypot(bx - px, by - py);
       if (dist <= reach && dist / reach < best){ best = dist / reach; hit = r; }
     }
     if (hit) hitBug(hit, px, py);
+    else if (flushOut(px, py)){}
     else if (onShadow(px, py)){ snd('squeak'); popText(px, py - 30, '?!'); }
     else miss(px, py);
+  }
+  function flushOut(px, py){                    // tap a piece of furniture: anything hiding under it runs out
+    var c = coverAt(px, py); if (!c) return false;
+    var out = bugs.filter(function(r){ return hidden(r) && coverAt(r.x, r.y) === c; });
+    if (!out.length) return false;
+    out.forEach(function(r){
+      r.seek = null; r.pauseUntil = 0; r.startleUntil = clock + 0.7;
+      r.a = Math.atan2(H / 2 - r.y, W / 2 - r.x) + rnd(-0.5, 0.5);
+    });
+    snd('thud'); popText(px, py - 30, 'Boo!');
+    return true;
   }
   function moveSpot(px, py){ spotEl.style.setProperty('--sx', px + 'px'); spotEl.style.setProperty('--sy', py + 'px'); }
 
@@ -1912,7 +1974,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (d.best) bits.push('best level ' + fmt(d.best) + ' points');
     if (bits.length) bits[0] = bits[0].charAt(0).toUpperCase() + bits[0].slice(1);
     $('start-best').textContent = bits.length ? bits.join(', ') + '. ' + got + ' of ' + BADGES.length + ' stickers.' :
-      'Tap a cockroach to smash it. Score the goal in 60 seconds to pass each level.';
+      'Tap a cockroach to smash it. Score the goal in 60 seconds to pass each level. Cockroaches hide under furniture: tap it to scare them out.';
     setScene(d.runDone ? 'kitchen' : lev.room);
     showOnly('start');
   }
