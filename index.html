@@ -142,6 +142,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 <main class="field dark" id="field">
   <div class="spot" id="spot"></div>
   <div class="putint" id="putint"></div>
+  <div class="theme room" id="theme"></div>
   <div class="qbar" id="qbar" hidden><b id="qname">The Queen</b><i><span id="qhp"></span></i><small id="qinfo"></small></div>
   <div class="banner" id="banner" aria-live="polite"></div>
   <div class="toast" id="toast" aria-live="polite"></div>
@@ -157,12 +158,14 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       <button class="mode" id="btn-daily" type="button"><b>Daily challenge</b><small id="daily-what"></small></button>
       <button class="mode queen" id="btn-queen" type="button"><b id="queen-label">The Queen</b><small id="queen-what"></small></button>
       <button class="mode palace" id="btn-palace" type="button" hidden><b>Queen's palace</b><small id="palace-what"></small></button>
+      <button class="mode endless" id="btn-endless" type="button" hidden><b>Endless</b><small id="endless-what"></small></button>
     </div>
     <h3 class="pick-h">Your power-ups</h3>
     <div class="picker info" id="pick-tool" aria-label="Power-ups"></div>
     <p class="small">In a level, tap a power-up in the bar at the bottom: 10 seconds of power, once every level.</p>
     <div class="night" id="night-row" hidden><label><input type="checkbox" id="night"> Night Infestation <small>faster roaches and new kinds</small></label></div>
-    <p class="links"><button class="linkbtn" id="btn-path" type="button">Path to the Queen</button> · <button class="linkbtn" id="btn-book" type="button">Sticker book</button> · <button class="linkbtn" id="btn-options" type="button">Options</button><span id="diary-link" hidden> · <button class="linkbtn" id="btn-diary" type="button">Queen's diary</button></span></p>
+    <div class="night" id="helper-row" hidden><label><input type="checkbox" id="helper"> Ladybird helper <small>she eats a roach every few seconds</small></label></div>
+    <p class="links"><button class="linkbtn" id="btn-path" type="button">Path to the Queen</button> · <button class="linkbtn" id="btn-book" type="button">Sticker book</button> · <button class="linkbtn" id="btn-looks" type="button">Looks</button> · <button class="linkbtn" id="btn-options" type="button">Options</button><span id="diary-link" hidden> · <button class="linkbtn" id="btn-diary" type="button">Queen's diary</button></span></p>
     <p class="note" id="start-best"></p>
     <p class="keys">Keyboard: S starts and quits.</p>
   </section>
@@ -229,6 +232,15 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <ol class="plist" id="palace-list"></ol>
     <button class="play" id="btn-palace-go" type="button">Play</button>
     <p class="links"><button class="linkbtn" id="btn-palace-back" type="button">Back</button></p>
+  </section>
+
+  <section class="card" id="looks" hidden>
+    <h2>Looks</h2>
+    <p class="small">Collect looks by earning stars and beating the Queen and the King. Tap one to wear it.</p>
+    <h3>Slipper</h3><div class="picker" id="looks-tool"></div>
+    <h3>Splat</h3><div class="picker" id="looks-splat"></div>
+    <h3>Floor</h3><div class="picker" id="looks-floor"></div>
+    <button class="play" id="btn-looks-close" type="button">Back</button>
   </section>
 
   <section class="card" id="book" hidden>
@@ -472,7 +484,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .nextup{font-size:15px;margin-bottom:12px!important}
 .nextup b{background:var(--ink);color:var(--hazard);padding:1px 8px;border-radius:5px}
 .modes{display:flex;gap:8px;justify-content:center;margin:14px 0 10px}
-.mode{flex:1;max-width:180px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);line-height:1.15}
+.modes{flex-wrap:wrap}
+.mode{flex:1 1 40%;max-width:180px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);line-height:1.15}
 .mode b{font-size:15px}.mode small{font-size:12px;font-weight:500}
 .mode.queen{background:#5b2a4a;color:var(--hazard)}
 .mode:disabled{opacity:.55;cursor:default;border-style:dashed}
@@ -549,6 +562,15 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .diarynav{display:flex;justify-content:space-between;margin:-4px 0 10px!important}
 .opts{display:flex;justify-content:center;gap:18px;margin:0 0 14px;font-weight:700;font-size:17px}
 .opts input{width:20px;height:20px;vertical-align:-4px;accent-color:var(--ink)}
+.theme{position:absolute;top:0;right:0;bottom:0;left:0;z-index:0;pointer-events:none}
+.theme.snow{background-image:radial-gradient(circle at 20% 30%,rgba(255,255,255,.95) 0 3px,transparent 4px),radial-gradient(circle at 70% 60%,rgba(255,255,255,.9) 0 2px,transparent 3px),radial-gradient(circle at 45% 85%,rgba(255,255,255,.85) 0 2.5px,transparent 3.5px),linear-gradient(rgba(220,236,250,.45),rgba(220,236,250,.45));background-size:70px 70px,50px 50px,90px 90px,100% 100%}
+.theme.disco{background:conic-gradient(from 0deg at 50% 50%,rgba(255,79,216,.28),rgba(79,216,255,.28),rgba(255,232,79,.28),rgba(255,79,216,.28));animation:disco 4s linear infinite}
+@keyframes disco{to{filter:hue-rotate(360deg)}}
+.stain.glitter svg{filter:drop-shadow(0 0 4px rgba(255,230,120,.9))}
+.picker button .sw{display:block}
+.helper{position:absolute;left:0;top:0;z-index:4;width:44px;height:44px;pointer-events:none;transform-origin:22px 22px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.helper svg{width:100%;height:100%}
+.helper .bow{position:absolute;left:14px;top:-6px;width:16px;height:10px;background:radial-gradient(circle at 25% 50%,#ff6fae 0 4px,transparent 5px),radial-gradient(circle at 75% 50%,#ff6fae 0 4px,transparent 5px),radial-gradient(circle,#d6337a 0 2px,transparent 3px)}
 .putint{position:absolute;top:0;right:0;bottom:0;left:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .4s}
 .putint.spray{opacity:1;background:radial-gradient(ellipse at 50% 50%,rgba(120,220,90,.08) 40%,rgba(70,170,60,.38))}
 .putint.hour{opacity:1;box-shadow:inset 0 0 60px 18px rgba(255,200,30,.75);animation:hourglow 1s ease-in-out infinite alternate}
@@ -725,6 +747,19 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       how: "The Queen's husband guards the royal kitchen. He is bigger and tougher than any Queen so far." }
   ];
   var palIdx = 0, kingFight = false;
+  /* Looks to collect: they change how things look, never how hard the game is */
+  var LOOKS = [
+    { id: 'slipper',  kind: 'tool',  name: 'Blue slipper' },
+    { id: 'paper',    kind: 'tool',  name: 'Newspaper',         stars: 10 },
+    { id: 'golden',   kind: 'tool',  name: 'Gold slipper',      queens: 1 },
+    { id: 'xmas',     kind: 'tool',  name: 'Christmas slipper', stars: 20 },
+    { id: 'classic',  kind: 'splat', name: 'Classic splat' },
+    { id: 'confetti', kind: 'splat', name: 'Confetti',          queens: 2 },
+    { id: 'glitter',  kind: 'splat', name: 'Glitter',           stars: 30 },
+    { id: 'room',     kind: 'floor', name: 'Room floor' },
+    { id: 'snow',     kind: 'floor', name: 'Snowy',             queens: 3 },
+    { id: 'disco',    kind: 'floor', name: 'Disco',             king: 1 }
+  ];
   /* ================================= */
 
   function $(id){ return document.getElementById(id); }
@@ -732,7 +767,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       bar = $('clockbar'), clockEl = $('clock'), statTime = $('stat-time'), statScore = $('stat-score'),
       startCard = $('start'), endCard = $('end'), playBtn = $('btn-play'), againBtn = $('btn-again'),
       quitBtn = $('btn-quit'), soundBtn = $('btn-sound'), tpl = $('roach-tpl'), spotEl = $('spot');
-  var CARDS = ['start', 'end', 'qprep', 'path', 'book', 'diary', 'options', 'palace'];
+  var CARDS = ['start', 'end', 'qprep', 'path', 'book', 'diary', 'options', 'palace', 'looks'];
 
   var splash = $('splash');
   if (splash) $('sp-run').appendChild(tpl.content.cloneNode(true));
@@ -777,6 +812,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       } catch (e) {}
     });
   })();
+  if (!d.equip) d.equip = { tool: d.queens ? 'golden' : 'slipper', splat: 'classic', floor: 'room' };
   function keep(){ save(KEY, JSON.stringify(d)); }
   if (/level10/.test(location.hash) && d.level < 10){ d.level = 10; d.runDone = false; d.seen = { scout: 1, army: 1, crown: 1 }; keep(); }   // test shortcut: start at level 10
   var lvlHash = /[#&]lvl(\d+)/.exec(location.hash);   // test shortcut: #lvl6 jumps to level 6
@@ -1281,6 +1317,48 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     popText(x, y - 40 * scale, msg, 'gold');
     drawPower();
   }
+  /* ---------- The ladybird helper (after beating the Queen twice) ---------- */
+  function startHelper(){
+    if (!d.helper || d.queens < 2) return;
+    var el = document.createElement('div'); el.className = 'helper'; el.innerHTML = LADY_SVG + '<i class="bow"></i>';
+    field.appendChild(el);
+    R.helper = { el: el, x: W * 0.15, y: H * 0.85, a: 0, nextEat: clock + 4, prey: null };
+  }
+  function tickHelper(dt){
+    var h = R && R.helper; if (!h) return;
+    if (clock > h.nextEat && !h.prey){
+      var best = null, bd = Infinity;
+      bugs.forEach(function(r){
+        if (!r.core || hidden(r) || r.gone || r.kind === 'queen' || r.kind === 'armor') return;
+        var dd = Math.hypot(r.x - h.x, r.y - h.y); if (dd < bd){ bd = dd; best = r; }
+      });
+      h.prey = best;
+    }
+    var tx, ty, sp = 230 * scale;
+    if (h.prey && bugs.indexOf(h.prey) < 0) h.prey = null;
+    if (h.prey){ tx = h.prey.x; ty = h.prey.y; }
+    else { tx = h.x + Math.cos(h.a) * 40; ty = h.y + Math.sin(h.a) * 40; h.a += rnd(-0.3, 0.3); sp = 60 * scale; }
+    var ang = Math.atan2(ty - h.y, tx - h.x), dist = Math.hypot(tx - h.x, ty - h.y);
+    if (!h.prey) ang = h.a;
+    h.x = clampX(h.x + Math.cos(ang) * Math.min(dist, sp * dt)); h.y = clampY(h.y + Math.sin(ang) * Math.min(dist, sp * dt));
+    if (!h.prey && (h.x < 40 * scale || h.x > W - 40 * scale || h.y < 40 * scale || h.y > H - 40 * scale)) h.a = Math.atan2(H / 2 - h.y, W / 2 - h.x);
+    if (h.prey && dist < 18 * scale){            // yum
+      var r = h.prey; h.prey = null; h.nextEat = clock + rnd(3.5, 5);
+      removeBug(r); addPts(10); popText(r.x, r.y - 20 * scale, 'Yum! +10', 'gold'); snd('egg');
+      if (mode === 'queen' && r.core && R.q && R.q.stage === 1) guardDown();
+      refill();
+    }
+    h.el.style.transform = 'translate(' + (h.x - 22 * scale).toFixed(1) + 'px,' + (h.y - 22 * scale).toFixed(1) + 'px) rotate(' + ((ang * 180 / Math.PI) + 90).toFixed(0) + 'deg) scale(' + scale + ')';
+  }
+  /* ---------- Endless mode (after beating the Queen three times) ---------- */
+  function escapeTime(){ return Math.max(3.2, 8 - R.hits * 0.04); }
+  function loseLife(r){
+    R.lives--;
+    popText(r.x, r.y - 20 * scale, 'Got away!', 'bad'); snd('lost'); streakLost();
+    drawLives();
+    if (R.lives <= 0) finish();
+  }
+  function drawLives(){ if (mode === 'endless'){ timeEl.textContent = ['', '\u2665', '\u2665\u2665', '\u2665\u2665\u2665'][Math.max(0, R.lives)]; } }
   function tickPower(){           // count down the one running
     tickGlow();
     if (!R || !R.pu || !R.pu.on) return;
@@ -1582,7 +1660,9 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 
   /* ---------- Marks on the floor ---------- */
   function stain(cx, cy, big, rainbow){
-    var col = rainbow ? ['#e5432b', '#f6c21c', '#4f9d2e', '#3c8fd0', '#9b4fd0'] : null;
+    var look = d.equip && d.equip.splat;
+    if (look === 'confetti') rainbow = true;
+    var col = rainbow ? ['#e5432b', '#f6c21c', '#4f9d2e', '#3c8fd0', '#9b4fd0'] : look === 'glitter' ? ['#f6c21c', '#fff3b0', '#e0e0e8', '#ffd84a', '#c0c0cc'] : null;
     function c(dflt){ return col ? pickOne(col) : dflt; }
     var s = '<svg viewBox="-45 -45 90 90"><ellipse cx="0" cy="0" rx="16" ry="11" fill="' + c('#5a3a12') + '" opacity=".85"/>', i, g, dd;
     for (i = 0; i < 9; i++){
@@ -1603,7 +1683,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     }
     s += '</g><ellipse cx="-3" cy="-2" rx="6" ry="3" fill="#3b1f0e" opacity=".8"/></svg>';
     var el = document.createElement('div'), sz = 90 * scale * (big || 1), rot = 'rotate(' + rnd(0, 360).toFixed(0) + 'deg)';
-    el.className = 'stain';
+    el.className = 'stain' + (look === 'glitter' ? ' glitter' : '');
     el.style.width = el.style.height = sz + 'px';
     el.style.left = (cx - sz / 2) + 'px';
     el.style.top = (cy - sz / 2) + 'px';
@@ -1734,6 +1814,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     multEl.className = 'mult' + (m >= 4 ? ' x4' : m === 3 ? ' x3' : '');
   }
   function drawClock(){
+    if (mode === 'endless' && R && state === 'play'){ bar.style.transform = 'scaleX(1)'; return; }
     var s = Math.ceil(timeLeft), low = state === 'play' && s <= 10;
     if (s !== shownTime){
       shownTime = s;
@@ -1767,7 +1848,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (m === 'daily') R.twist = TWISTS[dayNum() % TWISTS.length].id;
     if (R.L && R.L.twist) R.twist = R.L.twist;
     if (m === 'queen') PEPPERS.forEach(function(p){ R.peppers[p.id] = !!d.peppers[p.id]; });
-    roundLen = m === 'queen' ? QUEEN_ROUND : ROUND;
+    roundLen = m === 'queen' ? QUEEN_ROUND : m === 'endless' ? 99999 : ROUND;
+    if (m === 'endless') R.lives = 3;
     timeLeft = roundLen; shownTime = -1; slow = 1;
     state = 'play';
     clearMarks(); clearBugs();
@@ -1791,17 +1873,20 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (m === 'queen') queenStart();
     else {
       if (m === 'daily'){ var tw = TWISTS[dayNum() % TWISTS.length]; banner(tw.name, tw.how); }
+      else if (m === 'endless') banner('Endless', 'Smash each roach before it gets away. 3 lives');
       else if (m === 'palace') banner('Palace ' + (palIdx + 1) + ' of 5', R.L.name + ': get ' + fmt(R.L.goal) + ' points');
       else banner('Level ' + lv(), R.L.name + ': get ' + fmt(R.L.goal) + ' points');
       refill();
     }
-    drawScore(); drawMult(); drawClock(); drawLevel(); drawPower();
+    drawScore(); drawMult(); drawClock(); drawLevel(); drawPower(); drawLives();
+    startHelper();
     var fresh1 = powers().filter(function(u){ return !(d.puSeen || {})[u.id]; })[0];
     if (fresh1){ var r0 = R; setTimeout(function(){ if (R === r0 && state === 'play' && !R.pu.on) banner('New power-up!', 'Tap the ' + fresh1.name + ' in the bar at the bottom'); }, 2000); }
   }
 
   function wanted(){
     if (mode === 'queen') return R.q.stage === 1 ? Math.min(5, 2 + R.q.lvl) : 0;
+    if (mode === 'endless') return Math.min(5, 1 + Math.floor(R.hits / 12));
     if (R.L){ var k = 0; for (var i = 0; i < R.L.at.length; i++) if (R.hits >= R.L.at[i]) k = i; return R.L.bugs[k]; }
     return R.hits >= THIRD_AT ? 3 : R.hits >= SECOND_AT ? 2 : 1;
   }
@@ -1811,6 +1896,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     else if (R.twist === 'tiny'){ o.size = 0.6; o.speed = 1.15; }
     else if (R.L && R.L.armor && Math.random() < R.L.armor){ kind = 'armor'; o.hp = 2; o.pts = 25; }
     else if (R.night){ var p = Math.random(); if (p < 0.15) kind = 'hopper'; else if (p < 0.3) kind = 'possum'; }
+    if (mode === 'endless') o.life = escapeTime();
     return makeBug(kind, o);
   }
   function refill(px, py){
@@ -1820,7 +1906,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 
   /* Golden roaches, ladybirds, holiday roaches, secrets and the Queen's shadow */
   function tickSpecials(){
-    if (mode !== 'normal' && mode !== 'daily') return;
+    if (mode !== 'normal' && mode !== 'daily' && mode !== 'endless') return;
     if (clock > R.nextGold){
       if (R.twist !== 'gold') makeBug('gold', { life: GOLD_LIFE, speed: 1.4, pts: GOLD_PTS });
       R.nextGold = clock + goldEvery();
@@ -2131,7 +2217,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       var before = R.hits;
       hitBug(hit, px, py);
       if (hit.kind !== 'lady' && hit.kind !== 'queen') near.forEach(function(o){   // anything else under the same hit gets squashed too
-        if (o !== hit && o.kind !== 'lady' && o.kind !== 'queen' && bugs.indexOf(o) >= 0) hitBug(o, px, py);
+        if (o !== hit && o.kind !== 'lady' && o.kind !== 'queen' && o.kind !== 'parade' && bugs.indexOf(o) >= 0) hitBug(o, px, py);   // marching lines are one at a time
       });
       if (R.hits - before >= 2) doubleSmash(px, py, R.hits - before);
       if (puOn('pan')) shockwave(px, py);
@@ -2158,6 +2244,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function stopPlay(){
     state = 'over';
     if (R && R.pu) R.pu.on = null;
+    if (R && R.helper){ R.helper.el.remove(); R.helper = null; }
     puLook(null);
     drawPower();
     clearBugs();
@@ -2272,6 +2359,18 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
         snd('sad');
       }
       if (R.night) o.more += ' Night Infestation is on.';
+    } else if (mode === 'endless'){
+      record = p > (d.endlessBest || 0);
+      d.endlessBest = Math.max(d.endlessBest || 0, p);
+      o.title = 'Endless: game over';
+      o.cells.push(['Best', fmt(d.endlessBest)]);
+      o.rank = record ? 'New best!' : 'Your best: ' + fmt(d.endlessBest);
+      o.more = 'Three roaches got away. They get faster the more you smash.';
+      o.rewards = false;
+      o.again = 'Play again';
+      o.onAgain = function(){ startRound('endless'); };
+      lastShare = 'I scored ' + fmt(p) + ' in Cockroach Smash Endless mode. Beat that!';
+      snd('chime', record);
     } else if (mode === 'palace'){
       var PL = R.L, ix = palIdx, pst = starsFor(p, PL.goal);
       o.cells.push(['Stars', starText(pst)]);
@@ -2345,6 +2444,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     PEPPERS.forEach(function(p){ if (R.peppers[p.id]) pc++; });
     var crowns = used <= 45 ? 3 : used <= 65 ? 2 : 1;
     if (R.king){ d.king = (d.king || 0) + 1; d.palaceAt = PALACE.length; earn('king'); }
+    else if (!d.queens && d.equip.tool === 'slipper') d.equip.tool = 'golden';   // first win: put on the gold slipper
     else {
       d.queens++;
       d.crowns[q.lvl] = Math.max(d.crowns[q.lvl] || 0, crowns);
@@ -2632,6 +2732,9 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       function(u){ return '<small>' + u.does + '</small>'; });
     drawPower();
     $('night-row').hidden = !d.queens;
+    $('helper-row').hidden = d.queens < 2; $('helper').checked = !!d.helper;
+    $('btn-endless').hidden = d.queens < 3;
+    $('endless-what').textContent = d.endlessBest ? 'Best ' + fmt(d.endlessBest) : 'No timer, 3 lives';
     $('diary-link').hidden = !d.queens;
     $('night').checked = !!d.night;
     var bits = [];
@@ -2645,6 +2748,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     showOnly('start');
   }
   $('night').addEventListener('change', function(){ d.night = this.checked; keep(); showStart(); });
+  $('helper').addEventListener('change', function(){ d.helper = this.checked; keep(); });
+  $('btn-endless').addEventListener('click', function(){ startRound('endless'); });
   $('btn-new').addEventListener('click', function(){       // two taps, so a slip can't wipe a game
     var b = this;
     if (!b.getAttribute('data-sure')){
@@ -2727,6 +2832,34 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     showOnly('palace');
   }
   $('btn-palace').addEventListener('click', showPalace);
+  function allStars(){ var n = 0, k; for (k in d.lvlStars) n += d.lvlStars[k]; for (k in (d.palStars || {})) n += d.palStars[k]; return n; }
+  function lookOpen(u){ return u.stars ? allStars() >= u.stars : u.queens ? d.queens >= u.queens : u.king ? (d.king || 0) >= u.king : true; }
+  var LOOK_FACE = {
+    classic:  '<span class="sw" style="background:radial-gradient(circle,#5a3a12 40%,#6b4a14 41% 55%,transparent 56%)"></span>',
+    confetti: '<span class="sw" style="background:conic-gradient(#e5432b 0 20%,#f6c21c 0 40%,#4f9d2e 0 60%,#3c8fd0 0 80%,#9b4fd0 0)"></span>',
+    glitter:  '<span class="sw" style="background:radial-gradient(circle at 30% 30%,#fff 0 2px,transparent 3px),radial-gradient(circle at 70% 60%,#fff 0 2px,transparent 3px),#f6c21c"></span>',
+    room:     '<span class="sw" style="background:#c48a55"></span>',
+    snow:     '<span class="sw" style="background:radial-gradient(circle at 30% 40%,#fff 0 3px,transparent 4px),radial-gradient(circle at 70% 70%,#fff 0 2px,transparent 3px),#cfe3f2"></span>',
+    disco:    '<span class="sw" style="background:conic-gradient(#ff4fd8,#4fd8ff,#ffe84f,#ff4fd8)"></span>'
+  };
+  function lookPicker(kind){
+    return LOOKS.filter(function(u){ return u.kind === kind; }).map(function(u){
+      var ok = lookOpen(u), need = u.stars ? u.stars + ' stars' : u.queens ? (u.queens === 1 ? 'Beat the Queen' : 'Beat ' + u.queens + ' Queens') : 'Beat the King';
+      return '<button type="button" data-id="' + u.id + '" data-kind="' + kind + '" aria-pressed="' + (d.equip[kind] === u.id) + '"' + (ok ? '' : ' disabled') + '>' +
+        (kind === 'tool' ? TOOL_SVG[u.id] : LOOK_FACE[u.id]) + u.name + (ok ? '' : '<small>' + need + '</small>') + '</button>';
+    }).join('');
+  }
+  function showLooks(){
+    ['tool', 'splat', 'floor'].forEach(function(k){ $('looks-' + k).innerHTML = lookPicker(k); });
+    showOnly('looks');
+  }
+  function drawTheme(){ $('theme').className = 'theme ' + (d.equip.floor || 'room'); }
+  $('btn-looks').addEventListener('click', showLooks);
+  $('btn-looks-close').addEventListener('click', showStart);
+  $('looks').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-kind]'); if (!b || b.disabled) return;
+    d.equip[b.getAttribute('data-kind')] = b.getAttribute('data-id'); keep(); drawTheme(); showLooks();
+  });
   $('btn-palace-back').addEventListener('click', showStart);
   $('palace-list').addEventListener('click', function(e){
     var b = e.target.closest('button'); if (!b || b.disabled) return;
@@ -2842,7 +2975,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       }
       if (timeLeft <= 0){ timeLeft = 0; finish(); return; }
       drawClock();
-      tickSpecials(); tickLevel(); tickQueen(); tickShadow(dt); tickPower();
+      tickSpecials(); tickLevel(); tickQueen(); tickShadow(dt); tickPower(); tickHelper(dt);
     }
     var i, r;
     for (i = bugs.length - 1; i >= 0; i--){           // bugs that run out of time
@@ -2852,7 +2985,10 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
           if (state === 'play' && bugs.filter(function(b){ return b.kind === 'baby'; }).length < 8) makeBug('baby', { x: r.x, y: r.y, size: 0.6, speed: 1.1 });
           removeBug(r);
         }
-        else removeBug(r, true), r.until = 0;
+        else {
+          if (state === 'play' && mode === 'endless' && r.core){ removeBug(r, true); r.until = 0; loseLife(r); if (state === 'play') refill(); continue; }
+          removeBug(r, true), r.until = 0;
+        }
       }
     }
     owed += dt;
@@ -2865,7 +3001,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     for (i = 0; i < bugs.length; i++) place(bugs[i]);
   }
 
-  if (/debug/.test(location.hash)) window.roachDebug = { movie: playMovie, d: d, start: startRound, menu: menu, music: function(){ return mus && { id: mus.t.id, i: mus.i, state: mus.ac.state }; }, tracks: TRACKS, bugs: function(){ return bugs; },
+  if (/debug/.test(location.hash)) window.roachDebug = { movie: playMovie, d: d, start: startRound, menu: menu, music: function(){ return mus && { id: mus.t.id, i: mus.i, state: mus.ac.state }; }, tracks: TRACKS, bugs: function(){ return bugs; }, R: function(){ return R; }, clock: function(){ return clock; },
     render: function(id, secs){                  // test: play a tune into a silent buffer, report errors and loudness
       var t = trackOf(id), spb = 60 / t.bpm, ac = new OfflineAudioContext(1, 44100 * secs, 44100), out = ac.createGain(), errs = [];
       out.gain.value = MUSIC_MAX; out.connect(ac.destination); noiseBuf = null; jingleBuf = null;
@@ -2874,6 +3010,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     } };
   function boot(){
     showSound();
+    drawTheme();
     measure();
     menu();
     if (splash) try { splash.focus({ preventScroll: true }); } catch (e) {}
