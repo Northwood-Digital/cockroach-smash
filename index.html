@@ -362,7 +362,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .roach.lady{z-index:2}
 .roach.egg{z-index:1}
 .roach.fade{transition:opacity .35s;opacity:0}
-.roach.queen{z-index:4}
+.roach.queen{z-index:4;transition:opacity .15s}
+.roach.queen.gone{opacity:0}
+.tport{position:absolute;z-index:2;pointer-events:none;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(ellipse,rgba(20,8,20,.75),rgba(20,8,20,0) 70%);animation:tport .5s ease-in-out infinite alternate}
+@keyframes tport{from{transform:translate(-50%,-50%) scale(.6)}to{transform:translate(-50%,-50%) scale(1.1)}}
 .roach.queen svg{filter:hue-rotate(-30deg) saturate(1.3) brightness(.75) drop-shadow(0 0 10px rgba(120,0,120,.6))}
 .roach.queen.shield svg{filter:hue-rotate(-30deg) brightness(.6) drop-shadow(0 0 14px rgba(120,180,255,.95))}
 .roach.queen.fury svg{filter:hue-rotate(-40deg) saturate(3) brightness(1) drop-shadow(0 0 16px rgba(255,40,0,.95))}
@@ -596,7 +600,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     { name: 'Midnight gold',    room: 'dining',  goal: 700, bugs: [2, 3, 4], at: [0, 10, 25], spd: 1.05, twist: 'split', gold: 0.35, dusk: true,
       how: 'Midnight in the dining room: golden cockroaches everywhere, and every cockroach splits in two.' },
     { name: 'The Queen',        room: 'throne',   queen: true,
-      how: 'The final battle: smash her guards, then hit her 10 times in 90 seconds.' }
+      how: 'The final battle: smash 16 guards, then hit her 14 times in 90 seconds. Her shield comes back halfway.' }
   ];
   /* ================================= */
 
@@ -1159,7 +1163,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     setTimeout(function(){ el.remove(); }, huge ? 1000 : 340);
   }
   function clearMarks(){
-    var marks = field.querySelectorAll('.stain,.miss,.pts,.whack,.shadowq');
+    var marks = field.querySelectorAll('.stain,.miss,.pts,.whack,.shadowq,.tport');
     for (var i = 0; i < marks.length; i++) marks[i].remove();
   }
   var bannerT = 0;
@@ -1410,11 +1414,13 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   }
 
   /* ---------- The Queen ---------- */
+  function qHits(q){ return 14 + 3 * (q - 1); }     // hits to beat Queen number q
+  function qGuards(q){ return 16 + 3 * (q - 1); }   // guards to smash before her shield drops
   function queenStart(){
     var q = qLevel();
-    R.q = { lvl: q, stage: 1, guards: 0, need: 15 + 3 * (q - 1), max: 10 + 3 * (q - 1), nextEgg: 0, nextDash: 0 };
+    R.q = { lvl: q, stage: 1, guards: 0, need: qGuards(q), max: qHits(q), nextEgg: 0, nextDash: 0, nextTele: 0, tele: null, reshield: false };
     R.q.hp = R.q.max;
-    var sp = 0.6 * (1 + 0.1 * (q - 1)) * (R.peppers.fast ? 1.4 : 1);
+    var sp = 0.8 * (1 + 0.1 * (q - 1)) * (R.peppers.fast ? 1.4 : 1);
     R.queen = makeBug('queen', { x: W / 2, y: H * 0.3, a: Math.PI / 2, size: 2.6, speed: sp });
     R.queen.pauseUntil = Infinity;
     R.queen.el.classList.add('shield');
@@ -1428,7 +1434,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function drawQueen(){
     var q = R.q;
     $('qhp').style.width = Math.max(0, q.hp / q.max * 100) + '%';
-    $('qinfo').textContent = q.stage === 1 ? 'Smash her guards: ' + q.guards + ' of ' + q.need :
+    $('qinfo').textContent = q.stage === 1 ? (q.reshield ? 'Shield up! Guards: ' + (5 - (q.need - q.guards)) + ' of 5' : 'Smash her guards: ' + q.guards + ' of ' + q.need) :
       (q.stage === 3 ? 'Furious! ' : '') + q.hp + (q.hp === 1 ? ' hit' : ' hits') + ' left';
   }
   function guardDown(){
@@ -1438,8 +1444,9 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       q.stage = 2;
       R.queen.pauseUntil = 0; R.queen.startleUntil = clock + 1;
       R.queen.el.classList.remove('shield');
-      q.nextEgg = clock + 5; q.nextDash = clock + 4;
-      banner("She's running!", 'Hit her ' + q.max + ' times');
+      q.nextEgg = clock + 4; q.nextDash = clock + 3; q.nextTele = clock + 1.2;
+      if (q.reshield) banner('Shield down!', q.hp + ' hits to go');
+      else banner("She's running!", 'Hit her ' + q.max + ' times');
       snd('roar');
     }
     drawQueen();
@@ -1448,13 +1455,34 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (mode !== 'queen' || !R.queen) return;
     var q = R.q, Q = R.queen;
     if (q.stage < 2) return;
-    if (q.lvl >= 2 && clock > q.nextEgg){
+    if (clock > q.nextEgg){                     // she lays eggs that hatch into roaches
       makeBug('egg', { x: Q.x, y: Q.y, size: 0.45, life: 4 });
-      q.nextEgg = clock + 7;
+      q.nextEgg = clock + (q.lvl >= 2 ? 4.5 : 6);
     }
-    if (q.lvl >= 3 && clock > q.nextDash){
+    if (q.tele){                                // teleporting: pop out where the shadow is
+      if (clock > q.tele.at){
+        Q.x = q.tele.x; Q.y = q.tele.y; place(Q);
+        Q.gone = false; Q.el.classList.remove('gone');
+        q.tele.el.remove(); q.tele = null;
+        Q.pauseUntil = 0; Q.a = rnd(0, Math.PI * 2); Q.startleUntil = clock + 0.5;
+        q.nextTele = clock + (q.stage === 3 ? rnd(1.8, 2.6) : rnd(2.8, 4));
+        snd('egg');
+      }
+      return;
+    }
+    if (q.stage === 2 && clock > q.nextDash){   // sudden dashes
       Q.a = rnd(0, Math.PI * 2); Q.startleUntil = clock + 0.8;
-      q.nextDash = clock + rnd(4, 6);
+      q.nextDash = clock + rnd(3, 4.5);
+    }
+    if (clock > q.nextTele){                    // dives into a crack and pops out somewhere else
+      var m = 90 * scale, tx = rnd(m, W - m), ty = rnd(m + 60, H - m), sh = document.createElement('div');
+      ripple(Q.x, Q.y); ripple(Q.x + 20, Q.y - 10);
+      Q.gone = true; Q.el.classList.add('gone'); Q.pauseUntil = Infinity;
+      sh.className = 'tport'; sh.style.left = tx + 'px'; sh.style.top = ty + 'px';
+      sh.style.width = (170 * scale) + 'px'; sh.style.height = (110 * scale) + 'px';
+      field.appendChild(sh);
+      q.tele = { at: clock + (q.stage === 3 ? 0.45 : 0.6), x: tx, y: ty, el: sh };
+      snd('thud');
     }
   }
   function babies(x, y, n){
@@ -1466,6 +1494,12 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function hitQueen(Q, px, py){
     var q = R.q;
     if (q.stage === 1){ snd('clang'); popText(px, py - 30, 'Clang!', 'bad'); return; }
+    if (q.stage === 3 && Math.hypot(px - Q.x, py - Q.y) > 34 * scale * Q.size / 2.6){   // furious: only the glowing spot hurts
+      snd('clang'); popText(px, py - 30, 'Hit the glow!', 'bad');
+      Q.a = Math.atan2(Q.y - py, Q.x - px) + rnd(-0.5, 0.5); Q.startleUntil = clock + 0.6; Q.pauseUntil = 0;
+      streakLost();
+      return;
+    }
     var dmg = tool().dmg;
     q.hp -= dmg;
     R.hits++;
@@ -1480,9 +1514,19 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     Q.el.querySelector('.cracks').innerHTML = '<svg viewBox="0 0 100 100" style="width:100%;height:100%"><g stroke="#fff" stroke-width="2.4" fill="none" opacity=".8">' + CRACK_SVG[crack] + '</g></svg>';
     Q.a = Math.atan2(Q.y - py, Q.x - px) + rnd(-0.5, 0.5); Q.startleUntil = clock + 0.7; Q.pauseUntil = 0;
     babies(Q.x, Q.y, 1);
-    if (q.hp <= 3 && q.stage === 2){
+    if (!q.reshield && q.hp <= q.max / 2 && q.stage === 2){   // half way: her shield comes back and new guards arrive
+      q.reshield = true; q.stage = 1; q.need = q.guards + 5;
+      if (q.tele){ q.tele.el.remove(); q.tele = null; Q.gone = false; Q.el.classList.remove('gone'); }
+      Q.el.classList.add('shield');
+      banner('Shield up!', 'Smash 5 more guards');
+      snd('roar');
+      refill();
+      drawQueen();
+      return;
+    }
+    if (q.hp <= 4 && q.stage === 2){
       q.stage = 3;
-      Q.speed *= 1.5;
+      Q.speed *= 1.6;
       Q.el.classList.add('fury');
       babies(Q.x, Q.y, 3);
       banner("She's furious!", 'Hit the glowing spot');
@@ -1566,7 +1610,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     whack(px, py);
     var base = (type === 'mouse' ? 32 : 42) * scale * tool().reach, hit = null, best = Infinity;
     for (var i = 0; i < bugs.length; i++){
-      if (hidden(bugs[i])) continue;              // under furniture: out of reach
+      if (hidden(bugs[i]) || bugs[i].gone) continue;   // under furniture or teleporting: out of reach
       var r = bugs[i], reach = base * (r.size > 1 ? r.size * 0.8 : 0.5 + 0.5 * r.size),
           bx = r.x - Math.cos(r.a) * 5 * scale * r.size, by = r.y - Math.sin(r.a) * 5 * scale * r.size,   // middle of the body
           dist = Math.hypot(bx - px, by - py);
@@ -1595,6 +1639,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function stopPlay(){
     state = 'over';
     clearBugs();
+    var tp = field.querySelectorAll('.tport'); for (var ti = 0; ti < tp.length; ti++) tp[ti].remove();
     if (R && R.shadow && R.shadow.el){ R.shadow.el.remove(); R.shadow.el = null; }
     quitBtn.hidden = true;
     $('qbar').hidden = true;
@@ -2021,14 +2066,14 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     }).join('');
     showOnly('book');
   }
-  var TRICKS = ['', '', 'She lays eggs that hatch into roaches. Smash them first.', 'She lays eggs and makes sudden dashes.'];
+  var TRICKS = 'She teleports: watch for her shadow. Halfway through, her shield comes back with 5 more guards. When she is furious, only the glowing spot hurts her.';
   function showQprep(camp){
     qCamp = camp === true;
     var q = qLevel();
     state = state === 'play' ? state : 'idle';
     $('qprep-title').textContent = (qCamp ? 'Level 10: ' : '') + queenName(q);
-    $('qprep-text').textContent = q === 1 ? 'Smash her guards, then chase her down: 10 hits in 90 seconds. Misses near her make her bolt.' :
-      'She is back, stronger: ' + (10 + 3 * (q - 1)) + ' hits and ' + (15 + 3 * (q - 1)) + ' guards. ' + (TRICKS[Math.min(q, 3)] || '');
+    $('qprep-text').textContent = (q === 1 ? 'Smash ' + qGuards(q) + ' guards, then chase her down: ' + qHits(q) + ' hits in 90 seconds. She dashes and lays eggs. ' :
+      'She is back, stronger and faster: ' + qHits(q) + ' hits and ' + qGuards(q) + ' guards. ') + TRICKS;
     $('peppers').innerHTML = '<p class="small">Add challenges for a better trophy. Each one is a pepper.</p>' + PEPPERS.map(function(p){
       return '<label><input type="checkbox" data-id="' + p.id + '"' + (d.peppers[p.id] ? ' checked' : '') + '><span>&#127798; ' + p.name + '<small>' + p.how + '</small></span></label>';
     }).join('');
