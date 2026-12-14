@@ -17,7 +17,7 @@ The game gets its own icon, opens full screen and works without internet.
   4. Ladybird picnic (patio): ladybirds everywhere, leave them alone. Unlocks the newspaper.
   5. Lights out (basement): you only see near your finger.
   6. Armored roaches (garage): shelled ones need two hits (one with the frying pan, unlocked here).
-  7. Marching lines (diner): lines march across; any that escape break your multiplier.
+  7. Marching lines (diner): fast lines march across; each one that escapes costs 5 points and breaks your multiplier.
   8. The nest (pantry): smash the eggs before they hatch.
   9. Midnight gold (dining room): golden roaches everywhere and every roach splits in two.
   10. The Queen (throne room): a 90-second boss fight. Beating her completes the game.
