@@ -1105,6 +1105,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     coin:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v10M9.5 9.5c0-1 1-1.8 2.5-1.8s2.5.8 2.5 1.8-1 1.6-2.5 2-2.5 1-2.5 2 1 1.8 2.5 1.8 2.5-.8 2.5-1.8" stroke-linecap="round"/></svg>',
     clock:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>',
     crown:  '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>',
+    two:    '<svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="8" cy="12" rx="4" ry="6.5" transform="rotate(-20 8 12)"/><ellipse cx="16" cy="12" rx="4" ry="6.5" transform="rotate(20 16 12)"/></svg>',
     bolt:   '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>',
     flag:   '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 2h2v20H5zM8 3h11l-3 4 3 4H8z"/></svg>',
     cal:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
@@ -1122,7 +1123,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     { id: 'reg',    icon: 'clock', name: 'Regular',       how: 'Play 10 rounds' },
     { id: 'daily',  icon: 'cal',   name: 'Daily visitor', how: 'Play 7 daily challenges' },
     { id: 'k',      icon: 'crown', name: 'Thousand',      how: '1,000 smashed in total' },
-    { id: 'queen',  icon: 'queen', name: 'Queen slayer',  how: 'Beat the Queen Cockroach' }
+    { id: 'queen',  icon: 'queen', name: 'Queen slayer',  how: 'Beat the Queen Cockroach' },
+    { id: 'double', icon: 'two',   name: 'Double smash',  how: 'Smash two cockroaches with one hit' }
   ];
   var LADY_SVG = '<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(50 50) rotate(90)">' +
     '<ellipse cx="2" cy="5" rx="15" ry="17" fill="#000" opacity=".25"/>' +
@@ -1184,7 +1186,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (!R || !R.pu || !R.pu.on) return;
     var b = $('powerbar').querySelector('.pu.on'), left = R.pu.until - clock;
     if (left <= 0){ R.pu.on = null; snd('thud'); drawPower(); return; }
-    if (b){ b.querySelector('.secs').textContent = Math.ceil(left); b.querySelector('.fill').style.height = (left / PU_SECS * 100) + '%'; }
+    if (b){ b.querySelector('.secs').textContent = Math.ceil(left); b.querySelector('.fill').style.height = Math.min(100, left / PU_SECS * 100) + '%'; }
   }
   $('powerbar').addEventListener('pointerdown', function(e){
     var b = e.target.closest('.pu'); if (!b || b.disabled) return;
@@ -1947,6 +1949,23 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     refill(px, py);
   }
 
+  function doubleSmash(px, py, n){              // two or more with one hit: bonus points, a power-up boost and a sticker
+    var bonus = 50 * (n - 1) * R.mult; addPts(bonus);
+    var msg = '+' + bonus + ' points';
+    if (R.pu){
+      if (R.pu.on && clock < R.pu.until){ R.pu.until += PU_SECS; msg = 'Power-up +' + PU_SECS + ' seconds!'; }
+      else {
+        var back = powers().filter(function(u){ return R.pu.used[u.id]; }).pop();   // the best one used comes back
+        if (back){ delete R.pu.used[back.id]; msg = back.name + ' is back!'; }
+      }
+      drawPower();
+    }
+    R.doubles = (R.doubles || 0) + 1;
+    banner(n >= 3 ? 'Triple smash!' : 'Double smash!', msg);
+    popText(px, py - 50 * scale, '+' + bonus, 'gold');
+    snd('coin');
+    earn('double');
+  }
   function miss(px, py){
     ripple(px, py);
     snd('thud');
@@ -1971,18 +1990,28 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     e.preventDefault();
     var box = field.getBoundingClientRect(), px = cx - box.left, py = cy - box.top;
     if (how !== 'keep') moveSpot(px, py);
-    var base = (type === 'mouse' ? 32 : 42) * scale * tool().reach, hit = null, best = Infinity;
+    var base = (type === 'mouse' ? 32 : 42) * scale * tool().reach, hit = null, best = Infinity, near = [];
     for (var i = 0; i < bugs.length; i++){
       if (hidden(bugs[i]) || bugs[i].gone) continue;   // under furniture or teleporting: out of reach
       var r = bugs[i], reach = base * (r.size > 1 ? r.size * 0.8 : 0.5 + 0.5 * r.size),
           bx = r.x - Math.cos(r.a) * 5 * scale * r.size, by = r.y - Math.sin(r.a) * 5 * scale * r.size,   // middle of the body
           dist = Math.hypot(bx - px, by - py);
-      if (dist <= reach && dist / reach < best){ best = dist / reach; hit = r; }
+      if (dist <= reach){
+        near.push(r);
+        if (dist / reach < best){ best = dist / reach; hit = r; }
+      }
     }
     if (how === 'light' && !hit) return;        // first finger in the dark: just holds the torch
     R.taps++;
     whack(px, py);
-    if (hit) hitBug(hit, px, py);
+    if (hit){
+      var before = R.hits;
+      hitBug(hit, px, py);
+      if (hit.kind !== 'lady' && hit.kind !== 'queen') near.forEach(function(o){   // anything else under the same hit gets squashed too
+        if (o !== hit && o.kind !== 'lady' && o.kind !== 'queen' && bugs.indexOf(o) >= 0) hitBug(o, px, py);
+      });
+      if (R.hits - before >= 2) doubleSmash(px, py, R.hits - before);
+    }
     else if (flushOut(px, py)){}
     else if (onShadow(px, py)){ snd('squeak'); popText(px, py - 30, '?!'); }
     else miss(px, py);
@@ -2633,7 +2662,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     for (i = 0; i < bugs.length; i++) place(bugs[i]);
   }
 
-  if (/debug/.test(location.hash)) window.roachDebug = { movie: playMovie, d: d, start: startRound, menu: menu, music: function(){ return mus && { id: mus.t.id, i: mus.i, state: mus.ac.state }; }, tracks: TRACKS,
+  if (/debug/.test(location.hash)) window.roachDebug = { movie: playMovie, d: d, start: startRound, menu: menu, music: function(){ return mus && { id: mus.t.id, i: mus.i, state: mus.ac.state }; }, tracks: TRACKS, bugs: function(){ return bugs; },
     render: function(id, secs){                  // test: play a tune into a silent buffer, report errors and loudness
       var t = trackOf(id), spb = 60 / t.bpm, ac = new OfflineAudioContext(1, 44100 * secs, 44100), out = ac.createGain(), errs = [];
       out.gain.value = MUSIC_MAX; out.connect(ac.destination); noiseBuf = null; jingleBuf = null;
