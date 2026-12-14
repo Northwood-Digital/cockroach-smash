@@ -177,6 +177,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <p class="big" id="end-count">0</p>
     <p class="word" id="end-word">points</p>
     <div class="newpu" id="end-unlock" hidden></div>
+    <div class="newpage" id="end-diary" hidden><span class="scroll" aria-hidden="true">&#128220;</span><div><b>The Queen dropped a diary page!</b><small>See what she wrote about you</small></div><button class="linkbtn" id="btn-end-diary" type="button">Read it</button></div>
     <div class="breakdown" id="end-break"></div>
     <p class="rank" id="end-rank"></p>
     <p class="more" id="end-more"></p>
@@ -205,10 +206,13 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 
   <section class="card" id="diary" hidden>
     <h2>The Queen's diary</h2>
+    <p class="dtitle" id="diary-title"></p>
     <p class="small" id="diary-sub"></p>
     <div class="page" id="diary-page"></div>
     <p class="diarynav"><button class="linkbtn" id="diary-prev" type="button">‹ Earlier page</button> <button class="linkbtn" id="diary-next" type="button">Next page ›</button></p>
     <button class="play" id="btn-diary-close" type="button">Back</button>
+    <p class="links"><button class="linkbtn" id="diary-share" type="button">Share this story</button></p>
+    <div class="shelf" id="diary-shelf" hidden></div>
   </section>
 
   <section class="card" id="options" hidden>
@@ -575,6 +579,19 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .card .page::before{content:"";position:absolute;top:0;bottom:0;left:18px;border-left:2px solid #e5a0a0}
 .card .page b{display:block;font-style:normal;margin-bottom:2px}
 .card .page .sig{display:block;text-align:right;font-weight:700}
+.card .page .ps{display:block;margin-top:6px;font-size:15px;line-height:24px;color:#8a1c3a;font-weight:700}
+.card .page.secret{background:repeating-linear-gradient(#fff3c4 0 27px,#e8d48f 27px 28px);border-color:#8a1c3a;border-width:3px}
+.card .page.secret b{color:#8a1c3a;font:400 22px/1.3 var(--display);font-style:normal}
+.card .page.secret.new::after{content:"HER SECRET";background:#8a1c3a}
+.dtitle{margin:-6px 0 2px!important;font:400 20px/1.25 var(--display)}
+.shelf{margin:6px 0 0;text-align:left}
+.shelf ul{list-style:none;margin:4px 0 0;padding:0}
+.shelf li{margin:2px 0;font-size:15px}.shelf li small{opacity:.75}
+.newpage{display:flex;gap:10px;align-items:center;margin:0 0 12px;padding:8px 10px;border:3px solid var(--ink);border-radius:8px;background:#fdf6e3;text-align:left;font-size:14px;line-height:1.3;animation:popin .5s ease-out;transform:rotate(-1deg)}
+.newpage[hidden]{display:none}
+.newpage .scroll{font-size:30px;flex:none}
+.newpage div{flex:1}.newpage small{display:block;opacity:.8}
+.newpage .linkbtn{flex:none;font-size:16px}
 .card .page.new::after{content:"NEW PAGE";position:absolute;right:-10px;top:-12px;padding:2px 8px;border-radius:5px;background:var(--tomato);color:var(--paper);font:400 14px/1.3 var(--display);font-style:normal;transform:rotate(6deg)}
 .diarynav{display:flex;justify-content:space-between;margin:-4px 0 10px!important}
 .opts{display:flex;justify-content:center;gap:18px;margin:0 0 14px;font-weight:700;font-size:17px}
@@ -824,6 +841,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   var d = { xp: 0, badges: {}, rounds: 0, normals: 0, total: 0, best: 0, mostSmashed: 0, room: 'kitchen', tool: 'finger',
             finisher: 'slipper', night: false, queens: 0, qBest: 0, crowns: {}, trophy: -1, seen: {}, stars: {},
             daily: { date: '', best: 0 }, dailyDays: 0, peppers: {},
+            story: null, shelf: [], storiesUsed: [], storyNo: 0, tries: {},
             level: 1, runScore: 0, runHits: 0, passStreak: 0, runDone: false, bestRun: 0, lvlStars: {}, lvlHits: {} };   // level: where this game is up to
   (function(){
     var s = null;
@@ -1409,6 +1427,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       if (!again) R.pu.puffs = DIFF().puffs;
       if (again){ banner('Spray picked up', R.pu.puffs + ' puffs left'); snd('pu', id); puLook(id); drawPower(); return; }
     } else { R.pu.until = clock + puSecs(); R.pu.used[id] = true; }
+    R.puTook = R.puTook || {}; R.puTook[id] = 1;          // for the Queen's diary
     if (DIFF().one) powers().forEach(function(u){ if (u.id !== id) R.pu.used[u.id] = true; });   // Impossible: one power-up a level
     d.puSeen = d.puSeen || {};
     if (id === 'spray' && !d.puSeen.spray){ var r1 = R; setTimeout(function(){ if (R === r1 && puOn('spray')) banner('Want your finger back?', 'Tap the spray can again to put it down. Your puffs are saved'); }, 3500); }
@@ -2337,7 +2356,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   }
 
   function doubleSmash(px, py, n){              // two or more with one hit: bonus points, a power-up boost and a sticker
-    var bonus = 50 * (n - 1) * R.mult; addPts(bonus);
+    var bonus = 50 * (n - 1) * R.mult; addPts(bonus); R.dbls = (R.dbls || 0) + 1;
     var msg = '+' + bonus + ' points';
     if (R.pu){
       if (R.pu.on === 'spray'){ R.pu.puffs += 3; msg = 'Spray +3 puffs!'; }
@@ -2455,6 +2474,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function showEnd(o){
     var pu = R && R.unlocked && TOOLS.filter(function(u){ return u.name === R.unlocked; })[0], nu = $('end-unlock');
     nu.hidden = !pu;
+    $('end-diary').hidden = !o.diary;
     if (pu) nu.innerHTML = TOOL_SVG[pu.id] + '<div><b>New power-up: ' + pu.name + '!</b>' + (pu.id === 'spray' ?
       'In a level, tap the can in the bar at the bottom: it holds ' + DIFF().puffs + ' puffs. Every tap on the floor sprays a cloud, and roaches in it choke and drop. Tap the can again to put it down and smash with your finger; your puffs are saved. A full can every level.' :
       pu.does + '. In a level, tap it in the bar at the bottom of the screen for ' + puSecs() + ' seconds of power. It comes back every level.') + '</div>';
@@ -2503,9 +2523,9 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     return bonus ? '<br>&#128293; ' + d.passStreak + ' levels in a row without failing: <b>+' + fmt(bonus) + ' bonus</b>' :
       '<br><small>Pass the next level too for a no-fail bonus</small>';
   }
-  function failLevel(){ d.passStreak = 0; }
+  function failLevel(){ d.passStreak = 0; d.tries = d.tries || {}; d.tries[d.level] = (d.tries[d.level] || 0) + 1; }
   function newGame(){
-    d.level = 1; d.runScore = 0; d.runHits = 0; d.passStreak = 0; d.runDone = false; keep();
+    d.level = 1; d.runScore = 0; d.runHits = 0; d.passStreak = 0; d.runDone = false; newStory(); keep();
     startRound('normal');
   }
 
@@ -2523,6 +2543,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       o.cells.push(['Stars', starText(st)]);
       if (p >= L.goal){
         var bonus = passLevel(p);
+        o.diary = addPage(n);
         d.lvlStars[n] = Math.max(d.lvlStars[n] || 0, st);
         d.level = Math.min(LEVELS.length, n + 1);
         var nx = LEVELS[n];
@@ -2681,36 +2702,237 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     later(4400, function(){ snd('fanfare'); });
     later(9000, endVictory);
   }
-  /* ---------- The Queen's diary: a new page each time she is beaten ---------- */
-  var DIARY = [
-    'The giant with the SLIPPER beat me. Nobody beats me! I will pretend it did not happen. Note to self: the crumbs under the toaster are still the best in the house.',
+  /* ---------- The Queen's diary: a new story every game ----------
+     Each game picks one of the STORIES. Passing level n finds page n (the story text, with names picked for this game,
+     plus a P.S. where the Queen moans about how you just played). Beating the Queen at level 10 gives the last page:
+     her secret. Finished stories go on a shelf to reread and share. {kid} {guard} {snack} {hide} {room} are filled in. */
+  var KIDS = ['Kevin', 'Little Gary', 'Princess Crumb', 'Nibbles', 'Sir Wiggles', 'Baby Doris', 'Tiny Tim-Tim', 'Lady Fluff', 'Bartholomew'];
+  var GUARDS = ['Captain Crunch', 'Sergeant Sticky', 'General Grubb', 'Major Munch', 'Colonel Crumbs', 'Lieutenant Legs'];
+  var SNACKS = ['toast crusts', 'spilled cereal', 'cheese crumbs', 'old birthday cake', 'jelly beans', 'cold chips', 'cornflakes'];
+  var HIDES = ['behind the fridge', 'inside the toaster', 'under the sink', 'in the sock drawer', 'behind the clock', 'in the biscuit tin'];
+  var ROOM_NAME = { kitchen: 'kitchen', living: 'living room', bath: 'bathroom', patio: 'patio', basement: 'basement', garage: 'garage',
+                    diner: 'diner', pantry: 'pantry', dining: 'dining room', throne: 'throne room' };
+  var STORIES = [
+    { id: 'crown', title: 'The missing crown', pages: [
+      'Disaster! My crown is GONE. I woke up and my head was cold. Then a giant chased us all round the {room}. Worst. Morning. Ever.',
+      'I have put {guard} in charge of finding my crown. {guard} looked under the sofa and found one button, two raisins and zero crowns.',
+      'A clue! A shiny trail across the bathroom floor. {guard} licked it. It was toothpaste. Not a clue.',
+      'I asked the ladybirds if they took it. They just smiled their spotty little smiles. Suspicious. VERY suspicious.',
+      'In the basement I found a footprint. It is HUGE and it smells of socks. Diary, I think the giant has my crown.',
+      'Plan: sneak into the giant\'s room and take it back. Problem: the giant\'s room is very far away and my legs are very short. All six of them.',
+      '{kid} says a queen without a crown is just a cockroach in a nice mood. {kid} has gone to bed with no {snack}.',
+      'Tonight I saw something gold shining in the giant\'s room. On the giant\'s FINGER. The giant is wearing my crown as a ring. The cheek!',
+      'Tomorrow I fight the giant myself. If I win, I get my crown back. If I lose... I will write about it in very small letters.'],
+      secret: 'Fine. I lost. So here is the truth. It was never really my crown. Years ago a giant dropped a gold ring down the sink, and I found it and wore it as my crown. When the giant fished it out last week, I lost it. So it was yours all along. Look after it.' },
+    { id: 'party', title: 'The top secret party', pages: [
+      'Top secret plans start today. Nobody must know. ESPECIALLY not the giant who just squashed half my guards in the {room}.',
+      'Shopping list: {snack}, one birthday candle, lots of glitter. {guard} asked what the glitter is for. I said MIND YOUR OWN ANTENNAE.',
+      'We practised singing in the bathroom. The echo is wonderful. {kid} sings like a squeaky door. I love {kid} anyway.',
+      'We need decorations. The patio has lovely leaves, so we carried 40 inside. Then the wind blew them all out again.',
+      'The basement is perfect for hiding the cake. It is dark and the giant never goes down there. Oh. The giant just did.',
+      'The cake is ready: three layers of crumbs, stuck together with jam. It leans a bit to the left. So do I, after tasting it.',
+      'Invitations sent to every cockroach in town. 9,000 said yes. One said maybe. That was {kid}, who was asleep.',
+      'I wonder if the guest of honour will come. They are very busy. Mostly busy smashing us. Hmm.',
+      'The party is tomorrow, in the throne room. I have hung a banner. It says HAPPY. We ran out of letters after that.'],
+      secret: 'The party was for YOU, giant. You visit us every single day, which is more than anyone else does. So we baked you a cake. You smashed it, and me, and the banner. Next year I am sending a card instead.' },
+    { id: 'tunnel', title: 'The great tunnel', pages: [
+      'Today we start digging the Great Tunnel. Where does it go? That is a secret, even from you, Diary. {guard} has the spoon.',
+      'Day two of digging. We have dug a hole the size of a pea. {guard} says the spoon is too big. I say {guard} is too lazy.',
+      'Water in the tunnel! We dug too close to the bath. {kid} learned to swim today. {kid} did not want to.',
+      'We found a worm in the tunnel. He says the tunnel is his, so now we share it. His name is Derek. Derek is slow but kind.',
+      'We dug right under the basement. It is warm down here, and it smells of old socks and adventure.',
+      'The tunnel goes on and on. We left a trail of {snack} so we would not get lost. Then {kid} ate the trail. We are a bit lost.',
+      'There is a noise above the tunnel. THUMP. THUMP. THUMP. It is the giant walking. We must be very close.',
+      'Almost there! We can see a little light, and it smells of feet. Who knew that winning smells of feet?',
+      'Tomorrow the tunnel opens. My whole family will move into the warmest, softest, cosiest home in the house.'],
+      secret: 'The tunnel comes out inside your OTHER slipper, giant. That is where we have been living all along: warm, soft and only a bit smelly. Please put it on very slowly. Derek is still in there.' },
+    { id: 'sparkles', title: 'Who am I really?', pages: [
+      'Something strange happened. When the giant chased us out of the {room} today, the giant\'s face looked... familiar.',
+      'I cannot sleep. That giant face. That giant voice. I am sure I heard it when I was a tiny baby bug.',
+      'I looked at my baby pictures. There I am, in a jam jar, with a little bow on top. Why a jar? Why a BOW?',
+      'I asked my old nanny. She said "ask the giant" and hid under a leaf. Typical.',
+      'In the basement I found an old box with PETS written on it. Inside: a tiny bed, a tiny bowl and a tiny name tag, too dusty to read.',
+      '{guard} and I scrubbed the name tag all day. Now we can read the first letter. It is an S.',
+      'More letters: S, P, A, R, K. {kid} thinks it says SPARKY. {kid} also thinks the moon is made of cheese.',
+      'I know the whole name now. I cannot write it yet. My antennae are shaking.',
+      'Tomorrow I face the giant. If the giant is who I think, the giant will know my name.'],
+      secret: 'A long time ago a little giant kept a little cockroach in a jam jar, fed her {snack} and called her SPARKLES. One day she escaped and became a Queen. That was me. You beat me today, but I still remember: you were my very first friend.' },
+    { id: 'wedding', title: 'The royal wedding', pages: [
+      'BIG news! The Roach King has asked me to marry him! He wrote it on a crisp. I ate the crisp. So romantic.',
+      'Wedding dress shopping. A tissue: too floppy. A sweet wrapper: too crinkly. A sock: too smelly, but very warm.',
+      '{kid} wants to be the flower girl. {kid} ate the flowers. New flower girl needed.',
+      'The ladybirds want to come. I said no. They cried tiny spotty tears. Fine. They can stand at the back.',
+      'Wedding cake: {snack} on top of {snack} on top of {snack}. {guard} is checking it for poison. {guard} has checked most of it.',
+      'The King sent me a love letter. It says: "Your antennae are like two lovely spaghettis." I fainted.',
+      'Practising the wedding walk. It is hard to walk slowly with six legs and a long dress. I fell on {guard}.',
+      'Everyone is invited except the giant. The giant would only smash the cake. And the guests. And the bride.',
+      'The wedding is tomorrow at the palace. I will just pop into the throne room first. What could go wrong?'],
+      secret: 'YOU went wrong, giant. You beat me on my wedding day! But listen: the Roach King is still waiting for me in his palace, and the palace door is open now. Go in if you dare. He is VERY grumpy about the cake.' },
+    { id: 'spy', title: 'The spy in the house', pages: [
+      'I have a spy in the giant\'s house! My spy sees everything. Today my spy watched the giant eat breakfast. Very messy. Lovely crumbs.',
+      'Spy report: the giant watches TV with snacks. My spy says to look under the sofa cushions. Treasure!',
+      'Spy report: the giant sings in the bath. Badly. My spy wanted to cover its ears. My spy does not have ears.',
+      'Spy report: the giant would NEVER smash a ladybird. So I dressed {kid} up as a ladybird.',
+      'The ladybird costume did not work. {kid} is fine. A bit flat, but fine.',
+      'Spy report: the giant keeps a count of how many of us got smashed. It is a very big number. Rude.',
+      'My spy cannot walk, but my spy never sleeps. Always watching. Always listening. Always humming a little tune.',
+      'Spy report: the giant is coming to the throne room tomorrow. My spy heard it all. My spy is very cold today.',
+      'I gave my spy a medal for being so brave: a bottle top with a magnet on the back. My spy wears it on the door.'],
+      secret: 'My spy is your FRIDGE. It hums, it never sleeps, and it sees everything you eat. We have been friends for years. Next time you open it, say hello. And leave some {snack} at the back, please.' }
+  ];
+  /* Short notes for rematch wins (Queen II and up), after the game's story is done */
+  var NOTES = [
+    'Nobody beats me! I will pretend it did not happen. Note to self: the crumbs under the toaster are still the best in the house.',
     'Moved my throne behind the fridge. It is warm and it hums me to sleep. The giant cannot reach me here. Probably.',
     'Secret: we are not dirty! We clean our antennae every single day. We just do not like the giant\'s soap.',
     'My guards asked for a holiday. I sent them to the pantry. They came back covered in flour, like tiny ghosts. Very scary. Very good.',
-    'The ladybirds are NOT on our side. They only act cute so the giant smashes us instead. Clever spotty spies.',
-    'Did you know a cockroach can hold its breath for 40 minutes? I tried it in the bathtub to hide from the giant. I lasted 3. It was a very big bath.',
+    'Did you know a cockroach can hold its breath for 40 minutes? I tried it in the bath to hide from you. I lasted 3.',
     'I have 9,000 children. I remember all of their names. Mostly they are called Kevin.',
-    'If you are reading this, giant, you have beaten me eight times. Fine. You can have the kitchen. But the basement... the basement is still ours.'
+    'You again! Fine. You can have the kitchen. But the basement... the basement is still ours.'
   ];
-  var diaryAt = 0, diaryDone = null;
-  function showDiary(n, done){                 // n: page number (from 1); done: what to show after
-    var have = Math.min(d.queens, DIARY.length);
-    diaryAt = Math.max(1, Math.min(n || have, have)); diaryDone = done || null;
-    var pg = $('diary-page');
-    pg.innerHTML = '<b>Day ' + diaryAt + '</b>' + DIARY[diaryAt - 1] + '<span class="sig">- Her Majesty, the Queen</span>';
-    pg.classList.toggle('new', !!done);
-    $('diary-sub').textContent = 'Page ' + diaryAt + ' of ' + DIARY.length + (have < DIARY.length ? '. Beat her again to find the next page.' : '. You found every page!');
-    $('diary-prev').disabled = diaryAt <= 1; $('diary-next').disabled = diaryAt >= have;
-    $('diary-prev').parentNode.hidden = !!done || have < 2;
+
+  function fillIn(s, v){ return String(s).replace(/\{(\w+)\}/g, function(m, k){ return k in v ? v[k] : m; }); }
+  function storyOf(st){ return STORIES.filter(function(s){ return s.id === st.id; })[0] || STORIES[0]; }
+  function newStory(){                           // a different story from last time: go through them all before any comes back
+    var used = (d.storiesUsed || []).filter(function(id){ return STORIES.some(function(s){ return s.id === id; }); });
+    var left = STORIES.filter(function(s){ return used.indexOf(s.id) < 0; });
+    if (!left.length){ used = d.story ? [d.story.id] : []; left = STORIES.filter(function(s){ return used.indexOf(s.id) < 0; }); }
+    var s = pickOne(left);
+    used.push(s.id); d.storiesUsed = used;
+    d.storyNo = (d.storyNo || 0) + 1;
+    d.story = { id: s.id, no: d.storyNo, kid: pickOne(KIDS), guard: pickOne(GUARDS), snack: pickOne(SNACKS), hide: pickOne(HIDES), pages: [] };
+    d.tries = {};
+  }
+  function storyVars(st, n){
+    var L = LEVELS[Math.max(0, Math.min(LEVELS.length, n) - 1)];
+    return { kid: st.kid, guard: st.guard, snack: st.snack, hide: st.hide, room: ROOM_NAME[L.room] || L.room };
+  }
+  function backfill(st, upTo){                   // pages for levels passed before this story started (older saves)
+    var s = storyOf(st);
+    while (st.pages.length < Math.min(upTo, s.pages.length)) st.pages.push({ t: fillIn(s.pages[st.pages.length], storyVars(st, st.pages.length + 1)) });
+  }
+  /* What the Queen thinks of how you played this level */
+  function playNote(n){
+    var t = R.taps ? Math.round(R.hits / R.taps * 100) : 0, tries = ((d.tries || {})[n] || 0) + 1, hr = new Date().getHours(), took = R.puTook || {}, c = [];
+    var used = (d.story && d.story.psUsed) || [], k = 0;
+    function add(cond, s){ k++; if (cond && used.indexOf(k) < 0) c.push([k, s]); }   // each kind of P.S. once per story
+    add(tries >= 2, 'It took you ' + tries + ' tries to get through the {room}. I counted. HA!');
+    add(tries >= 4, 'You failed the {room} ' + (tries - 1) + ' times before you passed. My guards made up a song about it.');
+    add(tries === 1 && n > 1 && d.passStreak >= 3, 'You have not failed a single level this game. Not one. Do you ever sleep?');
+    add(starsFor(R.pts, R.L.goal) >= 3, 'Three stars in the {room}? Show-off.');
+    add(R.taps >= 15 && t >= 85, 'You hit ' + t + '% of your smashes. Do you ever miss?? Please miss sometimes.');
+    add(R.taps >= 15 && t < 55, 'You missed ' + R.misses + ' times. My guards were laughing at you. Quietly. From under the furniture.');
+    add(R.ladies > 0, 'You squashed ' + (R.ladies === 1 ? 'a ladybird' : R.ladies + ' ladybirds') + '. Even I felt a little bit sorry for them.');
+    add(R.golds > 0, 'You squashed ' + (R.golds === 1 ? 'one of my golden children' : R.golds + ' of my golden children') + '. They were my favourites. Do not tell the others.');
+    add(R.bestStreak >= 15, R.bestStreak + ' smashes in a row! Who taught you that?');
+    add((R.dbls || 0) > 0, 'Two of us with ONE smash' + (R.dbls > 1 ? ', ' + R.dbls + ' times' : '') + '? That should not be allowed.');
+    add(R.escaped >= 3, R.escaped + ' of my children got away from you. Ha! They are hiding {hide}.');
+    add(took.pan, 'The frying pan is NOT fair. You know it is not fair.');
+    add(took.spray, 'That bug spray smells awful. {kid} is still coughing.');
+    add(took.slipper, 'That slipper again. I have bad dreams about that slipper.');
+    add(took.cheese, 'Cheese bait is a dirty trick. A delicious, dirty trick.');
+    add(R.night, 'Even at night you find us. Do you have eyes like a cat?');
+    add(hr >= 21 || hr < 5, 'Also, it is very late. Should you not be in bed, giant?');
+    add(hr >= 5 && hr < 9, 'Smashing before breakfast? Have you even brushed your teeth?');
+    if (!c.length){
+      add(true, 'You squashed ' + R.hits + ' of my children in the {room}. {kid} is VERY upset.');
+      add(true, fmt(R.pts) + ' points. Is that good? It sounds good. I hate it.');
+      add(true, 'You smashed ' + R.hits + ' of us today. I have written all their names down. It took ages.');
+      add(true, 'I watched you in the {room} today. You make a funny face when you smash.');
+    }
+    var pick = c.length ? pickOne(c) : [0, 'You squashed ' + R.hits + ' of my children in the {room}. {kid} is VERY upset.'];
+    if (d.story){ d.story.psUsed = used.concat([pick[0]]); }
+    return pick[1];
+  }
+  function addPage(n){                           // level n passed: find page n. Returns true if there is a new page.
+    var st = d.story;
+    if (!st || st.secret) return false;
+    var s = storyOf(st);
+    backfill(st, n - 1);
+    if (st.pages.length >= n || n > s.pages.length) return false;
+    var v = storyVars(st, n);
+    st.pages.push({ t: fillIn(s.pages[n - 1], v), ps: fillIn(playNote(n), v) });
+    return true;
+  }
+  function finishStory(){                        // the Queen is beaten at level 10: her secret, then the story goes on the shelf
+    var st = d.story;
+    if (!st || st.secret) return false;
+    var s = storyOf(st), fails = 0;
+    backfill(st, s.pages.length);
+    for (var k in (d.tries || {})) fails += d.tries[k];
+    st.secret = fillIn(s.secret, storyVars(st, LEVELS.length));
+    st.ps = 'You smashed ' + fmt(d.runHits) + ' of us this game and scored ' + fmt(d.runScore) + '. ' +
+      (fails ? 'And you failed ' + (fails === 1 ? 'once' : fails + ' times') + '. I enjoyed those bits.' : 'And you never failed once. Not even once. Unbelievable.');
+    st.score = d.runScore; st.date = today();
+    d.shelf = (d.shelf || []).concat([st]).slice(-12);
+    return true;
+  }
+  if (!d.story && !d.runDone){ newStory(); backfill(d.story, d.level - 1); keep(); }   // first time with stories: start one now
+
+  function pagesOf(st){
+    var a = st.pages.map(function(p, i){ return { h: 'Day ' + (i + 1), t: p.t, ps: p.ps }; });
+    if (st.secret) a.push({ h: 'My secret', t: st.secret, ps: st.ps, secret: true });
+    return a;
+  }
+  function titleOf(st){ return storyOf(st).title; }
+  function dayOf(ymd){ try { return new Date(ymd + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return ymd; } }
+  function hasDiary(){ return (d.story && d.story.pages.length) || (d.shelf && d.shelf.length); }
+  var dv = { st: null, at: 0, done: null };
+  function showDiary(st, at, done){             // st: a story (default: this game's); at: page from 1 (default: last); done: what comes after a new page
+    st = st || (d.story && d.story.pages.length ? d.story : d.shelf[d.shelf.length - 1]);
+    var a = pagesOf(st), total = storyOf(st).pages.length + 1;
+    dv.st = st; dv.at = Math.max(1, Math.min(at || a.length, a.length)); dv.done = done || null;
+    var p = a[dv.at - 1], pg = $('diary-page');
+    pg.innerHTML = '<b>' + p.h + '</b>' + p.t + (p.ps ? '<span class="ps">' + (p.secret ? 'P.P.S. ' : 'P.S. ') + p.ps + '</span>' : '') +
+      '<span class="sig">- Her Majesty, the Queen</span>';
+    pg.className = 'page' + (done ? ' new' : '') + (p.secret ? ' secret' : '');
+    var now = st === d.story && !st.secret;
+    $('diary-title').textContent = '"' + titleOf(st) + '"';
+    $('diary-sub').textContent = 'Page ' + dv.at + ' of ' + total + '. ' + (st.secret ? (done ? 'You found her secret!' : 'Finished ' + dayOf(st.date) + ', game score ' + fmt(st.score || 0) + '.') :
+      now ? (a.length >= total - 1 ? 'Beat the Queen at level 10 to learn her secret.' : 'Pass the next level to find the next page.') : '');
+    $('diary-prev').disabled = dv.at <= 1; $('diary-next').disabled = dv.at >= a.length;
+    $('diary-prev').parentNode.hidden = !!done || a.length < 2;
     $('btn-diary-close').textContent = done ? 'Keep going' : 'Back';
+    var others = (d.shelf || []).filter(function(s){ return s !== st; }).reverse();
+    if (d.story && d.story !== st && !d.story.secret && d.story.pages.length) others.unshift(d.story);
+    $('diary-shelf').hidden = !!done || !others.length;
+    $('diary-shelf').innerHTML = '<h3 class="pick-h">More stories</h3><ul>' + others.map(function(s){
+      var i = s === d.story ? 'now' : (d.shelf || []).indexOf(s);
+      return '<li><button type="button" class="linkbtn" data-s="' + i + '">"' + titleOf(s) + '"</button> <small>' +
+        (i === 'now' ? 'this game, ' + s.pages.length + ' pages so far' : 'finished ' + dayOf(s.date)) + '</small></li>';
+    }).join('') + '</ul>';
     showOnly('diary');
   }
-  $('diary-prev').addEventListener('click', function(){ showDiary(diaryAt - 1); });
-  $('diary-next').addEventListener('click', function(){ showDiary(diaryAt + 1); });
+  function storyText(st){
+    return 'The Queen\'s diary: "' + titleOf(st) + '"\n\n' + pagesOf(st).map(function(p){
+      return p.h + ': ' + p.t + (p.ps ? ' (' + (p.secret ? 'P.P.S. ' : 'P.S. ') + p.ps + ')' : '');
+    }).join('\n\n') + '\n\n- Her Majesty, the Queen. From my game of Cockroach Smash:';
+  }
+  $('diary-prev').addEventListener('click', function(){ showDiary(dv.st, dv.at - 1); });
+  $('diary-next').addEventListener('click', function(){ showDiary(dv.st, dv.at + 1); });
+  $('diary-share').addEventListener('click', function(){ shareText(storyText(dv.st)); });
+  $('diary-shelf').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-s]'); if (!b) return;
+    var s = b.getAttribute('data-s');
+    showDiary(s === 'now' ? d.story : d.shelf[+s], 1);
+  });
   $('btn-diary').addEventListener('click', function(){ showDiary(); });
-  $('btn-diary-close').addEventListener('click', function(){ var f = diaryDone; diaryDone = null; if (f) f(); else showStart(); });
-  function afterWin(){                         // a new diary page first, if there is one
-    if (d.queens <= DIARY.length) showDiary(d.queens, showWin); else showWin();
+  $('btn-diary-close').addEventListener('click', function(){ var f = dv.done; dv.done = null; if (f) f(); else showStart(); });
+  $('btn-end-diary').addEventListener('click', function(){ showDiary(d.story, d.story.pages.length, function(){ showOnly('end'); }); });
+  function showNote(then){                       // rematch wins: a short note, not part of a story
+    var pg = $('diary-page');
+    pg.innerHTML = '<b>A note under the throne</b>' + pickOne(NOTES) + '<span class="sig">- Her Majesty, the Queen</span>';
+    pg.className = 'page new';
+    $('diary-title').textContent = 'A royal note';
+    $('diary-sub').textContent = 'Start a new game from level 1 for a new story.';
+    $('diary-prev').parentNode.hidden = true; $('diary-shelf').hidden = true;
+    $('btn-diary-close').textContent = 'Keep going';
+    dv.done = then;
+    showOnly('diary');
+  }
+  function afterWin(){                           // level 10 won: her secret. A rematch: a short note.
+    if (R.camp && finishStory()){ keep(); showDiary(d.story, null, showWin); }
+    else showNote(showWin);
   }
 
   function endVictory(){
@@ -2731,11 +2953,13 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function kingLetter(){           // the last page of the story, in the diary
     var pg = $('diary-page');
     pg.innerHTML = '<b>A letter from the King</b>' + KING_PAGE + '<span class="sig">- His Majesty, the Roach King</span>';
-    pg.classList.add('new');
+    pg.className = 'page new';
+    $('diary-title').textContent = 'A letter from the palace';
+    $('diary-shelf').hidden = true;
     $('diary-sub').textContent = 'The last page of the story. You cleared the palace!';
     $('diary-prev').parentNode.hidden = true;
     $('btn-diary-close').textContent = 'Keep going';
-    diaryDone = showKingWin;
+    dv.done = showKingWin;
     showOnly('diary');
   }
   function showKingWin(){
@@ -2969,7 +3193,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     $('helper-row').hidden = d.queens < 2; $('helper').checked = !!d.helper;
     $('btn-endless').hidden = d.queens < 3;
     $('endless-what').textContent = d.endlessBest ? 'Best ' + fmt(d.endlessBest) : 'No timer, 3 lives';
-    $('diary-link').hidden = !d.queens;
+    $('diary-link').hidden = !hasDiary();
     $('night').checked = !!d.night;
     var bits = [];
     if (d.runScore && !d.runDone) bits.push('Game score so far ' + fmt(d.runScore) + ' (' + fmt(d.runHits) + ' hits)');
@@ -3041,8 +3265,9 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     d.finisher = b.getAttribute('data-id'); keep(); showQprep(qCamp);
   });
 
-  function share(){
-    var url = location.href.split('#')[0].split('?')[0], text = lastShare || 'Cockroach Smash: how many can you smash in a minute?';
+  function share(){ shareText(lastShare || 'Cockroach Smash: how many can you smash in a minute?'); }
+  function shareText(text){
+    var url = location.href.split('#')[0].split('?')[0];
     if (navigator.share){ navigator.share({ title: 'Cockroach Smash', text: text, url: url }).catch(function(){}); return; }
     var all = text + ' ' + url;
     try { navigator.clipboard.writeText(all).then(function(){ toast('<span>Copied<small>Paste it in a message</small></span>'); }); }
@@ -3235,7 +3460,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     for (i = 0; i < bugs.length; i++) place(bugs[i]);
   }
 
-  if (/debug/.test(location.hash)) window.roachDebug = { movie: playMovie, d: d, start: startRound, menu: menu, music: function(){ return mus && { id: mus.t.id, i: mus.i, state: mus.ac.state }; }, tracks: TRACKS, bugs: function(){ return bugs; }, R: function(){ return R; }, clock: function(){ return clock; },
+  if (/debug/.test(location.hash)) window.roachDebug = { diary: { add: addPage, finish: finishStory, show: showDiary, fresh: newStory, afterWin: afterWin }, endRound: function(){ finish(); }, movie: playMovie, d: d, start: startRound, menu: menu, music: function(){ return mus && { id: mus.t.id, i: mus.i, state: mus.ac.state }; }, tracks: TRACKS, bugs: function(){ return bugs; }, R: function(){ return R; }, clock: function(){ return clock; },
     render: function(id, secs){                  // test: play a tune into a silent buffer, report errors and loudness
       var t = trackOf(id), spb = 60 / t.bpm, ac = new OfflineAudioContext(1, 44100 * secs, 44100), out = ac.createGain(), errs = [];
       out.gain.value = MUSIC_MAX; out.connect(ac.destination); noiseBuf = null; jingleBuf = null;
