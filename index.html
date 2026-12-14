@@ -606,6 +606,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     });
   })();
   function keep(){ save(KEY, JSON.stringify(d)); }
+  if (/level10/.test(location.hash) && d.xp < 3150){ d.xp = 3150; d.seen = { scout: 1, army: 1, crown: 1 }; keep(); }   // test shortcut: start at level 10
   muted = load('roachMuted') === '1';
 
   /* ---------- Sound (made in the browser, no files) ---------- */

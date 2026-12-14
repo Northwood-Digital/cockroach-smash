@@ -17,6 +17,6 @@ The game gets its own icon, opens full screen and works without internet.
 - **Every day:** a daily challenge with a different twist.
 
 Progress is saved on the device (localStorage key `roachSave`). Settings for tuning are at the top of the script in `index.html`.
-Add `#debug` to the address to get `window.roachDebug` for testing cartoons.
+Add `#debug` to the address to get `window.roachDebug` for testing cartoons, or `#level10` to start a fresh player at level 10 (the Queen).
 
 Fonts: Saira and Saira Stencil One, SIL Open Font License (see `font-license.txt`).
