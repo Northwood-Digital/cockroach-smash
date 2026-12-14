@@ -24,6 +24,7 @@ The game gets its own icon, opens full screen and works without internet.
 - **Points:** 10 a cockroach. Smash in a row without missing to build a multiplier (x2 at 5, x3 at 10, x4 at 20). A miss resets it. Points double in the last 10 seconds. 1 to 3 stars per level.
 - **Game score:** points from every level you pass add up. A hits counter shows smashes during each level, and the game keeps a total of hits and the most hits per level. Passing levels in a row without failing earns a bonus: +100 for the 2nd, +200 for the 3rd, and so on. Failing (or quitting mid-level) resets it.
 - **Continue or start over:** the start screen continues your game where you left off, or starts a new one from level 1.
+- **The Queen's diary:** each time you beat her she drops a new page of her diary (8 funny pages). Reread them from the start screen.
 - **After the Queen:** rematches against a stronger Queen each time, peppers for better trophies, crowns for speed, finishing moves, gold slipper, Night Infestation, secret roaches.
 - **Every day:** a daily challenge with a different twist (does not change your game).
 

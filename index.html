@@ -155,7 +155,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <h3 class="pick-h">Smash with</h3>
     <div class="picker" id="pick-tool" aria-label="Choose a tool"></div>
     <div class="night" id="night-row" hidden><label><input type="checkbox" id="night"> Night Infestation <small>faster roaches and new kinds</small></label></div>
-    <p class="links"><button class="linkbtn" id="btn-path" type="button">Path to the Queen</button> · <button class="linkbtn" id="btn-book" type="button">Sticker book</button></p>
+    <p class="links"><button class="linkbtn" id="btn-path" type="button">Path to the Queen</button> · <button class="linkbtn" id="btn-book" type="button">Sticker book</button><span id="diary-link" hidden> · <button class="linkbtn" id="btn-diary" type="button">Queen's diary</button></span></p>
     <p class="note" id="start-best"></p>
     <p class="keys">Keyboard: S starts and quits.</p>
   </section>
@@ -188,6 +188,14 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <p id="path-sub"></p>
     <ol class="ladder" id="ladder"></ol>
     <button class="play" id="btn-path-close" type="button">Back</button>
+  </section>
+
+  <section class="card" id="diary" hidden>
+    <h2>The Queen's diary</h2>
+    <p class="small" id="diary-sub"></p>
+    <div class="page" id="diary-page"></div>
+    <p class="diarynav"><button class="linkbtn" id="diary-prev" type="button">‹ Earlier page</button> <button class="linkbtn" id="diary-next" type="button">Next page ›</button></p>
+    <button class="play" id="btn-diary-close" type="button">Back</button>
   </section>
 
   <section class="card" id="book" hidden>
@@ -487,6 +495,14 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .ladder li .stars{margin-left:6px;color:#b07a00;letter-spacing:1px}
 .roach.armor svg{filter:saturate(.15) brightness(1.55) contrast(1.35) drop-shadow(0 0 5px rgba(120,190,255,.95))}
 .roach.armor.cracked svg{filter:saturate(.6) brightness(1.15) drop-shadow(0 0 3px rgba(120,190,255,.6))}
+.card .page{position:relative;margin:4px 0 14px;padding:16px 18px 18px 30px;border:2px solid var(--ink);border-radius:6px;text-align:left;transform:rotate(1deg);
+  background:repeating-linear-gradient(#fdf6e3 0 27px,#cfe0f0 27px 28px);box-shadow:0 6px 14px rgba(0,0,0,.25);font-size:17px;line-height:28px;font-style:italic}
+.card .page::before{content:"";position:absolute;top:0;bottom:0;left:18px;border-left:2px solid #e5a0a0}
+.card .page b{display:block;font-style:normal;margin-bottom:2px}
+.card .page .sig{display:block;text-align:right;font-weight:700}
+.card .page.new::after{content:"NEW PAGE";position:absolute;right:-10px;top:-12px;padding:2px 8px;border-radius:5px;background:var(--tomato);color:var(--paper);font:400 14px/1.3 var(--display);font-style:normal;transform:rotate(6deg)}
+.diarynav{display:flex;justify-content:space-between;margin:-4px 0 10px!important}
+.diarynav .linkbtn:disabled{opacity:.3;text-decoration:none;cursor:default}
 .card .crowns{font-size:26px;letter-spacing:4px;color:var(--ink);margin:0 0 6px}
 .card .crowns .off{opacity:.25}
 
@@ -609,7 +625,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       bar = $('clockbar'), clockEl = $('clock'), statTime = $('stat-time'), statScore = $('stat-score'),
       startCard = $('start'), endCard = $('end'), playBtn = $('btn-play'), againBtn = $('btn-again'),
       quitBtn = $('btn-quit'), soundBtn = $('btn-sound'), tpl = $('roach-tpl'), spotEl = $('spot');
-  var CARDS = ['start', 'end', 'qprep', 'path', 'book'];
+  var CARDS = ['start', 'end', 'qprep', 'path', 'book', 'diary'];
 
   var splash = $('splash');
   if (splash) $('sp-run').appendChild(tpl.content.cloneNode(true));
@@ -1839,13 +1855,45 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     later(4400, function(){ snd('fanfare'); });
     later(9000, endVictory);
   }
+  /* ---------- The Queen's diary: a new page each time she is beaten ---------- */
+  var DIARY = [
+    'The giant with the SLIPPER beat me. Nobody beats me! I will pretend it did not happen. Note to self: the crumbs under the toaster are still the best in the house.',
+    'Moved my throne behind the fridge. It is warm and it hums me to sleep. The giant cannot reach me here. Probably.',
+    'Secret: we are not dirty! We clean our antennae every single day. We just do not like the giant\'s soap.',
+    'My guards asked for a holiday. I sent them to the pantry. They came back covered in flour, like tiny ghosts. Very scary. Very good.',
+    'The ladybirds are NOT on our side. They only act cute so the giant smashes us instead. Clever spotty spies.',
+    'Did you know a cockroach can hold its breath for 40 minutes? I tried it in the bathtub to hide from the giant. I lasted 3. It was a very big bath.',
+    'I have 9,000 children. I remember all of their names. Mostly they are called Kevin.',
+    'If you are reading this, giant, you have beaten me eight times. Fine. You can have the kitchen. But the basement... the basement is still ours.'
+  ];
+  var diaryAt = 0, diaryDone = null;
+  function showDiary(n, done){                 // n: page number (from 1); done: what to show after
+    var have = Math.min(d.queens, DIARY.length);
+    diaryAt = Math.max(1, Math.min(n || have, have)); diaryDone = done || null;
+    var pg = $('diary-page');
+    pg.innerHTML = '<b>Day ' + diaryAt + '</b>' + DIARY[diaryAt - 1] + '<span class="sig">- Her Majesty, the Queen</span>';
+    pg.classList.toggle('new', !!done);
+    $('diary-sub').textContent = 'Page ' + diaryAt + ' of ' + DIARY.length + (have < DIARY.length ? '. Beat her again to find the next page.' : '. You found every page!');
+    $('diary-prev').disabled = diaryAt <= 1; $('diary-next').disabled = diaryAt >= have;
+    $('diary-prev').parentNode.hidden = !!done || have < 2;
+    $('btn-diary-close').textContent = done ? 'Keep going' : 'Back';
+    showOnly('diary');
+  }
+  $('diary-prev').addEventListener('click', function(){ showDiary(diaryAt - 1); });
+  $('diary-next').addEventListener('click', function(){ showDiary(diaryAt + 1); });
+  $('btn-diary').addEventListener('click', function(){ showDiary(); });
+  $('btn-diary-close').addEventListener('click', function(){ var f = diaryDone; diaryDone = null; if (f) f(); else showStart(); });
+  function afterWin(){                         // a new diary page first, if there is one
+    if (d.queens <= DIARY.length) showDiary(d.queens, showWin); else showWin();
+  }
+
   function endVictory(){
     vT.forEach(clearTimeout); vT = [];
     var v = $('victory'); v.hidden = true; v.classList.remove('go');
     slow = 1;
     stopPlay();
     var e = d.queens <= 1 ? null : ['drain', 'fridge', 'letter', 'move'][d.queens - 2] || pickOne(['drain', 'fridge', 'letter', 'move']);
-    if (e) playMovie(e, showWin); else showWin();
+    if (e) playMovie(e, afterWin); else afterWin();
   }
   $('v-skip').addEventListener('click', endVictory);
   function showWin(){
@@ -2016,6 +2064,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     $('queen-what').textContent = qb.disabled ? 'Rematches after level 10' : 'Rematch, beaten ' + d.queens + (d.queens === 1 ? ' time' : ' times');
     $('pick-tool').innerHTML = pickerHTML(TOOLS, tool().id, function(u){ return TOOL_SVG[u.id]; });
     $('night-row').hidden = !d.queens;
+    $('diary-link').hidden = !d.queens;
     $('night').checked = !!d.night;
     var bits = [];
     if (d.runScore && !d.runDone) bits.push('Game score so far ' + fmt(d.runScore) + ' (' + fmt(d.runHits) + ' hits)');
