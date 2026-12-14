@@ -141,6 +141,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 </style>
 <main class="field dark" id="field">
   <div class="spot" id="spot"></div>
+  <div class="putint" id="putint"></div>
   <div class="qbar" id="qbar" hidden><b id="qname">The Queen</b><i><span id="qhp"></span></i><small id="qinfo"></small></div>
   <div class="banner" id="banner" aria-live="polite"></div>
   <div class="toast" id="toast" aria-live="polite"></div>
@@ -528,9 +529,21 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .diarynav{display:flex;justify-content:space-between;margin:-4px 0 10px!important}
 .opts{display:flex;justify-content:center;gap:18px;margin:0 0 14px;font-weight:700;font-size:17px}
 .opts input{width:20px;height:20px;vertical-align:-4px;accent-color:var(--ink)}
+.putint{position:absolute;top:0;right:0;bottom:0;left:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .4s}
+.putint.spray{opacity:1;background:radial-gradient(ellipse at 50% 50%,rgba(120,220,90,.08) 40%,rgba(70,170,60,.38))}
+.putint.hour{opacity:1;box-shadow:inset 0 0 60px 18px rgba(255,200,30,.75);animation:hourglow 1s ease-in-out infinite alternate}
+@keyframes hourglow{to{box-shadow:inset 0 0 90px 26px rgba(255,220,60,.9)}}
+.cheese{position:absolute;z-index:1;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));animation:popin .4s ease-out}
+.cheese svg{width:100%;height:100%}
+.shock{position:absolute;z-index:4;width:20px;height:20px;margin:-10px 0 0 -10px;border:4px solid #fff;border-radius:50%;pointer-events:none;animation:shock .45s ease-out forwards}
+@keyframes shock{to{transform:scale(calc(14 * var(--s,1)));opacity:0;border-width:1px}}
+.roach.glow svg{filter:hue-rotate(60deg) saturate(2.2) brightness(1.4) drop-shadow(0 0 8px #7dff5a)}
+.roach.glow{animation:glowpulse .5s ease-in-out infinite alternate}
+@keyframes glowpulse{to{filter:drop-shadow(0 0 14px #7dff5a)}}
 .powerbar{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:58px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:var(--ink);color:var(--paper)}
 .powerbar .pbh{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.7;line-height:1.1;text-align:center;max-width:70px}
 .powerbar .hint{font-size:14px;font-weight:700;opacity:.8;text-align:center}
+.powerbar.many{gap:5px}.powerbar.many .pbh{display:none}.powerbar.many .pu{width:62px}
 .pu{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:74px;height:48px;padding:2px;border:2px solid var(--hazard);border-radius:9px;background:#3a2a1d;color:var(--paper);font-size:11px;font-weight:700;line-height:1.1;overflow:hidden}
 .pu svg{width:34px;height:22px;position:relative}
 .pu span{position:relative}
@@ -663,7 +676,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       how: 'The living room is crawling: lots of cockroaches at once, all the time. Keep tapping!' },
     { name: 'Flickering light', room: 'bath',     goal: 400, bugs: [2, 3], at: [0, 14], spd: 0.95, flicker: true, unlock: 'Bathroom',
       how: 'The bathroom bulb keeps going out. In the dark, hold one finger down as a torch and tap with another to smash.' },
-    { name: 'Ladybird picnic',  room: 'patio',  goal: 500, bugs: [2, 3], at: [0, 14], spd: 1, picnic: 3, unlock: 'Newspaper',
+    { name: 'Ladybird picnic',  room: 'patio',  goal: 500, bugs: [2, 3], at: [0, 14], spd: 1, picnic: 3, unlock: 'Bug spray',
       how: 'A picnic on the patio, and ladybirds everywhere. Smash the cockroaches, leave the ladybirds alone (-30).' },
     { name: 'Lights out',       room: 'basement', goal: 300, bugs: [2, 3], at: [0, 12], spd: 0.9, twist: 'dark', unlock: 'Basement',
       how: 'The basement has no light. Hold one finger down as a torch, drag it about, and tap with another finger to smash.' },
@@ -671,12 +684,12 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       how: 'In the garage some cockroaches wear a hard shell: hit them twice (the frying pan does it in one). Worth 25.' },
     { name: 'Marching lines',   room: 'diner',    goal: 550, bugs: [1], at: [0], spd: 1, march: true, unlock: 'Diner',
       how: 'Fast lines of cockroaches march across the diner. Each one that gets away costs 5 points and breaks your multiplier.' },
-    { name: 'The nest',         room: 'pantry',   goal: 750, bugs: [2, 3], at: [0, 14], spd: 1, eggs: true, unlock: 'Pantry',
+    { name: 'The nest',         room: 'pantry',   goal: 750, bugs: [2, 3], at: [0, 14], spd: 1, eggs: true, unlock: 'Cheese bait',
       how: 'Cockroaches lay eggs. Smash the eggs (20) before they hatch into babies.' },
     { name: 'Midnight gold',    room: 'dining',  goal: 700, bugs: [2, 3, 4], at: [0, 10, 25], spd: 1.05, twist: 'split', gold: 0.35, dusk: true,
       how: 'Midnight in the dining room: golden cockroaches everywhere, and every cockroach splits in two.' },
-    { name: 'The Queen',        room: 'throne',   queen: true,
-      how: 'The final battle: smash 16 guards, then hit her 14 times in 90 seconds. Her shield comes back halfway.' }
+    { name: 'The Queen',        room: 'throne',   queen: true, unlock: 'Golden hour',
+      how: 'The final battle: smash 12 guards, then hit her 10 times in 90 seconds. Her shield comes back halfway.' }
   ];
   /* ================================= */
 
@@ -794,6 +807,13 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
         for (var w = 0; w < wah.length; w++) tone(ac, 'square', wah[w], w === 3 ? wah[w] * 0.85 : wah[w] * 0.97, w === 3 ? 0.6 : 0.2, 0.06, 0.2 + w * 0.22);
       }
       else if (name === 'egg') tone(ac, 'sine', 700, 1400, 0.08, 0.15);
+      else if (name === 'pu'){                   // each power-up starts with its own sound
+        if (arg === 'spray'){ noise(ac, 0.6, 5000, 2500, 0.25); }
+        else if (arg === 'pan'){ tone(ac, 'square', 1400, 1100, 0.15, 0.07); tone(ac, 'sine', 2100, 1900, 0.4, 0.07); }
+        else if (arg === 'cheese'){ tone(ac, 'sine', 500, 900, 0.12, 0.18); tone(ac, 'sine', 700, 1200, 0.12, 0.18, 0.12); }
+        else if (arg === 'hour'){ var hn = [523, 659, 784, 1047, 1319]; for (var hi = 0; hi < hn.length; hi++) tone(ac, 'triangle', hn[hi], hn[hi], 0.18, 0.15, hi * 0.07); }
+        else tone(ac, 'triangle', 600, 1200, 0.2, 0.18);
+      }
       else if (name === 'boom'){ noise(ac, 0.6, 900, 60, 0.9); tone(ac, 'sine', 90, 30, 0.6, 0.8); }
       else if (name === 'roar'){ tone(ac, 'sawtooth', 110, 70, 0.7, 0.12); noise(ac, 0.5, 600, 100, 0.25); }
       else if (name === 'fanfare'){
@@ -1061,6 +1081,10 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 
   /* ---------- What there is to unlock ---------- */
   var TOOL_SVG = {
+    spray:   '<svg viewBox="-20 -14 40 28"><rect x="-8" y="-6" width="12" height="20" rx="3" fill="#4f9d2e" stroke="#22170f" stroke-width="1.6"/><rect x="-6" y="-11" width="8" height="5" fill="#ccc" stroke="#22170f" stroke-width="1.4"/><circle cx="10" cy="-9" r="2" fill="#bfe9a8"/><circle cx="15" cy="-6" r="2.6" fill="#bfe9a8"/><circle cx="14" cy="-12" r="1.6" fill="#bfe9a8"/><path d="M-6 0h8" stroke="#fff" stroke-width="2"/></svg>',
+    cheese:  '<svg viewBox="-20 -14 40 28"><path d="M-16 8L14-8l4 16z" fill="#f6c21c" stroke="#22170f" stroke-width="1.6" stroke-linejoin="round"/><circle cx="2" cy="4" r="2.4" fill="#d9a000"/><circle cx="11" cy="2" r="1.6" fill="#d9a000"/><circle cx="-6" cy="7" r="1.3" fill="#d9a000"/></svg>',
+    hour:    '<svg viewBox="-20 -14 40 28"><circle cx="0" cy="0" r="12" fill="#f6c21c" stroke="#22170f" stroke-width="1.6"/><text x="0" y="5" text-anchor="middle" font-size="13" font-weight="900" fill="#22170f" font-family="sans-serif">x2</text></svg>',
+    xmas:    '<svg viewBox="-20 -14 40 28"><path d="M-17 0c0-7 7-11 17-11s18 4 18 11-8 11-18 11S-17 7-17 0z" fill="#d42a2a" stroke="#22170f" stroke-width="1.6"/><path d="M-3-10c5 3 5 17 0 20" stroke="#fff" stroke-width="6" fill="none"/><circle cx="12" cy="0" r="3" fill="#fff"/></svg>',
     finger:  '<svg viewBox="-20 -14 40 28"><path d="M-14 6c0-8 6-13 14-13s12 4 12 9-5 8-11 8H-9c-3 0-5-1-5-4z" fill="#e9b48c" stroke="#22170f" stroke-width="1.6"/><path d="M6-4c2 1 3 3 3 5" stroke="#b07a55" fill="none" stroke-width="1.2"/></svg>',
     slipper: '<svg viewBox="-20 -14 40 28"><path d="M-17 0c0-7 7-11 17-11s18 4 18 11-8 11-18 11S-17 7-17 0z" fill="#3c8fd0" stroke="#22170f" stroke-width="1.6"/><path d="M-3-10c5 3 5 17 0 20" stroke="#ffffff" stroke-width="5" fill="none" opacity=".85"/></svg>',
     paper:   '<svg viewBox="-20 -14 40 28"><rect x="-18" y="-7" width="36" height="14" rx="7" fill="#f2ede0" stroke="#22170f" stroke-width="1.6"/><path d="M-10-6v12M-2-7v14M6-6v12" stroke="#9a9180" stroke-width="1.2"/><ellipse cx="18" cy="0" rx="2.6" ry="7" fill="#d8d1bf" stroke="#22170f" stroke-width="1.2"/></svg>',
@@ -1069,10 +1093,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   };
   var TOOLS = [
     { id: 'finger',  name: 'Finger',     lvl: 1, reach: 1,    size: 0,   dmg: 1 },
-    { id: 'slipper', name: 'Slipper',    lvl: 2, reach: 1.35, size: 110, dmg: 1, does: 'Wider hits' },
-    { id: 'paper',   name: 'Newspaper',  lvl: 4, reach: 1.6,  size: 130, dmg: 1, does: 'Even wider' },
-    { id: 'pan',     name: 'Frying pan', lvl: 6, reach: 1.9,  size: 140, dmg: 2, does: 'Widest, cracks shells' },
-    { id: 'golden',  name: 'Gold slipper', queens: 1, reach: 1.9, size: 130, dmg: 2, does: 'Widest, cracks shells' }
+    { id: 'slipper', name: 'Slipper',    short: 'Slipper', lvl: 2, reach: 1.35, size: 110, dmg: 1, does: 'Wider hits' },
+    { id: 'spray',   name: 'Bug spray',  short: 'Spray',   lvl: 4, reach: 1,    size: 0,   dmg: 1, does: 'Every roach slows to half speed' },
+    { id: 'pan',     name: 'Frying pan', short: 'Pan',     lvl: 6, reach: 1.9,  size: 140, dmg: 2, does: 'Widest hits, cracks shells, stuns roaches nearby' },
+    { id: 'cheese',  name: 'Cheese bait', short: 'Cheese', lvl: 8, reach: 1,    size: 0,   dmg: 1, does: 'Roaches crowd round the cheese: easy double smashes' },
+    { id: 'hour',    name: 'Golden hour', short: 'x2',     lvl: 10, reach: 1,   size: 0,   dmg: 1, does: 'Every smash scores double' }
   ];
   var LADDER = LEVELS.map(function(L, i){   // the path to the Queen, one rung per level
     return { lvl: i + 1, name: L.name, note: L.how, unlock: L.unlock, top: !!L.queen };
@@ -1160,16 +1185,18 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (R && R.pu && R.pu.on && clock < R.pu.until) return TOOLS.filter(function(x){ return x.id === R.pu.on; })[0];
     return TOOLS[0];
   }
+  function puOn(id){ return !!(R && R.pu && R.pu.on === id && clock < R.pu.until); }
   function powers(){ return TOOLS.filter(function(u){ return u.id !== 'finger' && isOpen(u); }); }
   function drawPower(){          // the bar at the bottom: power-ups to tap during a level
     var bar = $('powerbar'), list = powers(), playing = state === 'play' && R && R.pu;
     if (!list.length){ bar.innerHTML = '<span class="hint">Pass level 1 to earn your first power-up: the Slipper</span>'; return; }
     var seen = d.puSeen || {};
+    bar.classList.toggle('many', list.length > 3);
     bar.innerHTML = '<span class="pbh">' + (playing ? 'Tap for ' + PU_SECS + ' s' : 'Power-ups') + '</span>' + list.map(function(u){
       var st = playing ? (R.pu.on === u.id ? 'on' : R.pu.used[u.id] ? 'used' : 'ready') : 'idle';
       return '<button type="button" class="pu ' + st + (seen[u.id] ? '' : ' isnew') + '" data-id="' + u.id + '"' + (st === 'used' || st === 'idle' ? ' disabled' : '') +
         ' aria-label="' + u.name + ': ' + u.does + ', ' + PU_SECS + ' seconds"><i class="fill"></i>' + TOOL_SVG[u.id] +
-        '<span>' + (st === 'used' ? 'Used' : st === 'on' ? '<b class="secs">' + PU_SECS + '</b> s' : u.name) + '</span></button>';
+        '<span>' + (st === 'used' ? 'Used' : st === 'on' ? '<b class="secs">' + PU_SECS + '</b> s' : u.short) + '</span></button>';
     }).join('');
   }
   function usePower(id){
@@ -1179,13 +1206,51 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     d.puSeen = d.puSeen || {}; d.puSeen[id] = 1; keep();
     var u = TOOLS.filter(function(x){ return x.id === id; })[0];
     banner(u.name + '!', u.does + ' for ' + PU_SECS + ' seconds');
-    snd('up', 2);
+    snd('pu', id);
+    puLook(id);
+    if (id === 'cheese') dropCheese();
+    drawPower();
+  }
+  function puLook(id){            // a screen tint while a power-up runs
+    var t = $('putint'); t.className = 'putint' + (id ? ' ' + id : '');
+    if (id !== 'cheese' && R && R.cheese){ R.cheese.el.remove(); R.cheese = null; }
+  }
+  function dropCheese(){           // a wedge of cheese on an open bit of floor
+    if (R.cheese) R.cheese.el.remove();
+    var x = W / 2, y = H / 2;
+    for (var i = 0; i < 12; i++){ x = rnd(W * 0.25, W * 0.75); y = rnd(H * 0.3, H * 0.7); if (!coverAt(x, y)) break; }
+    var el = document.createElement('div'); el.className = 'cheese'; el.innerHTML = TOOL_SVG.cheese;
+    el.style.left = (x - 30 * scale) + 'px'; el.style.top = (y - 21 * scale) + 'px'; el.style.width = (60 * scale) + 'px'; el.style.height = (42 * scale) + 'px';
+    field.appendChild(el);
+    R.cheese = { x: x, y: y, el: el };
+  }
+  function shockwave(px, py){      // the frying pan stuns everything close by
+    var el = document.createElement('div'); el.className = 'shock';
+    el.style.left = px + 'px'; el.style.top = py + 'px'; el.style.setProperty('--s', scale);
+    field.appendChild(el); setTimeout(function(){ el.remove(); }, 500);
+    bugs.forEach(function(r){
+      if (r.kind === 'queen' || r.kind === 'lady' || r.straight || r.kind === 'egg') return;
+      if (Math.hypot(r.x - px, r.y - py) < 140 * scale){ r.pauseUntil = Math.max(r.pauseUntil, clock + 1.2); r.seek = null; }
+    });
+  }
+  function tickGlow(){             // a glowing green roach turns up once a level: smash it to recharge a power-up
+    if (!R || !R.pu || !powers().length || mode === 'endless') return;
+    if (!R.glowAt) R.glowAt = clock + rnd(12, 35);
+    if (clock > R.glowAt){ R.glowAt = Infinity; makeBug('glow', { life: 6, speed: 1.5, pts: 25 }); banner('Glowing roach!', 'Smash it to recharge a power-up'); }
+  }
+  function recharge(x, y){
+    var back = powers().filter(function(u){ return R.pu.used[u.id] && R.pu.on !== u.id; }).pop(), msg;
+    if (back){ delete R.pu.used[back.id]; msg = back.name + ' recharged!'; }
+    else if (R.pu.on){ R.pu.until += 5; msg = 'Power-up +5 seconds!'; }
+    else { addPts(100); msg = '+100 points'; }
+    popText(x, y - 40 * scale, msg, 'gold');
     drawPower();
   }
   function tickPower(){           // count down the one running
+    tickGlow();
     if (!R || !R.pu || !R.pu.on) return;
     var b = $('powerbar').querySelector('.pu.on'), left = R.pu.until - clock;
-    if (left <= 0){ R.pu.on = null; snd('thud'); drawPower(); return; }
+    if (left <= 0){ R.pu.on = null; snd('thud'); puLook(null); drawPower(); return; }
     if (b){ b.querySelector('.secs').textContent = Math.ceil(left); b.querySelector('.fill').style.height = Math.min(100, left / PU_SECS * 100) + '%'; }
   }
   $('powerbar').addEventListener('pointerdown', function(e){
@@ -1324,7 +1389,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function clampY(y){ return Math.max(15, Math.min(H - 15, y)); }
   function size(r){ r.el.style.width = r.el.style.height = (100 * scale * r.size) + 'px'; }
 
-  var SPECIAL = { gold: 1, santa: 1, pumpkin: 1, chef: 1, disco: 1 };
+  var SPECIAL = { gold: 1, santa: 1, pumpkin: 1, chef: 1, disco: 1, glow: 1 };
   /* kind: roach | gold | santa | pumpkin | chef | disco | hopper | possum | baby | lady | egg | queen | parade */
   function makeBug(kind, o){
     o = o || {};
@@ -1399,6 +1464,10 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   }
   function speedOf(r){
     if (r.flee) return 900 * scale;
+    if (puOn('spray') && r.kind !== 'lady') return speedRaw(r) * 0.5;
+    return speedRaw(r);
+  }
+  function speedRaw(r){
     if (r.kind === 'parade') return BASE * 0.85 * scale * r.speed;
     if (r.kind === 'queen') return BASE * scale * r.speed;
     var v = baseSpeed() * r.speed;
@@ -1438,6 +1507,13 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
         r.x = clampX(r.x + Math.cos(r.a) * v / 60); r.y = clampY(r.y + Math.sin(r.a) * v / 60);
         var st0 = Math.max(0.07, Math.min(0.2, 0.18 * BASE * scale / Math.max(v, 1))).toFixed(2) + 's';
         if (st0 !== r.step){ r.step = st0; r.el.style.setProperty('--step', st0); }
+        return;
+      }
+      if (R && R.cheese && puOn('cheese') && r.kind !== 'queen' && r.kind !== 'lady' && !startled){   // cheese: everyone heads for it
+        var cd = Math.hypot(R.cheese.x - r.x, R.cheese.y - r.y), ca = Math.atan2(R.cheese.y - r.y, R.cheese.x - r.x);
+        if (cd < 34 * scale){ r.pauseUntil = clock + rnd(0.6, 1.2); r.a = ca + Math.PI + rnd(-1, 1); return; }   // nibble
+        r.a += Math.atan2(Math.sin(ca - r.a), Math.cos(ca - r.a)) * 0.2;
+        r.x = clampX(r.x + Math.cos(r.a) * v / 60); r.y = clampY(r.y + Math.sin(r.a) * v / 60);
         return;
       }
       if (!startled && r.n % 90 === 0 && Math.random() < 0.12 && runToCover(r, 260 * scale)) return;   // now and then, go and hide
@@ -1515,8 +1591,9 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     setTimeout(function(){ el.remove(); }, 820);
   }
   function whack(x, y, id, huge){
-    var t = TOOLS.filter(function(u){ return u.id === id; })[0] || tool();
+    var t = TOOLS.filter(function(u){ return u.id === id; })[0] || (id && TOOL_SVG[id] ? { id: id, size: 120 } : tool());
     if (!t.size && !huge) return;
+    if (t.id === 'slipper' && d.equip && d.equip.tool) t = { id: d.equip.tool, size: t.size };   // the look picked in the collection
     var el = document.createElement('div'), sz = (huge ? 260 : t.size) * scale, rot = 'rotate(' + rnd(-35, 35).toFixed(0) + 'deg)';
     el.className = 'whack' + (huge ? ' huge' : '') + (huge === 'flip' ? ' flip' : '');
     el.style.width = sz + 'px'; el.style.height = (sz * 0.7) + 'px';
@@ -1527,7 +1604,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     setTimeout(function(){ el.remove(); }, huge ? 1000 : 340);
   }
   function clearMarks(){
-    var marks = field.querySelectorAll('.stain,.miss,.pts,.whack,.shadowq,.tport');
+    var marks = field.querySelectorAll('.stain,.miss,.pts,.whack,.shadowq,.tport,.cheese,.shock');
     for (var i = 0; i < marks.length; i++) marks[i].remove();
   }
   var bannerT = 0;
@@ -1923,7 +2000,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     }
     if (r.kind === 'egg'){
       removeBug(r); R.hits++; streakUp();
-      var pe = 20 * R.mult; addPts(pe); popText(r.x, r.y - 20, '+' + pe); snd('egg');
+      var pe = 20 * R.mult * (puOn('hour') ? 2 : 1); addPts(pe); popText(r.x, r.y - 20, '+' + pe); snd('egg');
       return;
     }
     var special = !!SPECIAL[r.kind];
@@ -1932,12 +2009,13 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     var quick = r.core && clock - r.born < QUICK_TIME ? QUICK : 0;
     R.hits++; d.total++;
     streakUp();
-    var p = (base + quick) * R.mult * (doubleOn() ? 2 : 1);
+    var p = (base + quick) * R.mult * (doubleOn() ? 2 : 1) * (puOn('hour') ? 2 : 1);
     addPts(p);
     stain(r.x, r.y, r.size < 1 ? 0.7 : 1, r.kind === 'disco');
     snd('squish'); if (special) snd('coin');
     popText(r.x, r.y - 22 * scale, '+' + p + (quick ? '!' : ''), special ? 'gold' : '');
     if (r.kind === 'gold'){ R.golds++; earn('gold'); }
+    if (r.kind === 'glow') recharge(r.x, r.y);
     earn('first');
     if (R.hits >= 30 && mode !== 'queen') earn('thirty');
     if (R.hits >= 50 && mode !== 'queen') earn('fifty');
@@ -2011,6 +2089,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
         if (o !== hit && o.kind !== 'lady' && o.kind !== 'queen' && bugs.indexOf(o) >= 0) hitBug(o, px, py);
       });
       if (R.hits - before >= 2) doubleSmash(px, py, R.hits - before);
+      if (puOn('pan')) shockwave(px, py);
     }
     else if (flushOut(px, py)){}
     else if (onShadow(px, py)){ snd('squeak'); popText(px, py - 30, '?!'); }
@@ -2034,6 +2113,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function stopPlay(){
     state = 'over';
     if (R && R.pu) R.pu.on = null;
+    puLook(null);
     drawPower();
     clearBugs();
     var tp = field.querySelectorAll('.tport'); for (var ti = 0; ti < tp.length; ti++) tp[ti].remove();
@@ -2179,7 +2259,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     showEnd({
       title: camp ? 'Level 10 failed' : 'So close!', big: q.stage === 1 ? q.max : q.hp, word: q.stage === 1 ? 'hits left (her guards held)' : (q.hp === 1 ? 'hit left' : 'hits left'),
       cells: [['Points', fmt(R.pts)], ['Hits', R.hits], ['Accuracy', acc()], ['Guards', Math.min(q.guards, q.need) + '/' + q.need]],
-      rank: queenName(q.lvl) + ' got away this time.', more: 'Bigger tools help: the frying pan counts as two hits.' + (camp ? ' Game score so far: ' + fmt(d.runScore) + '.' : ''),
+      rank: queenName(q.lvl) + ' got away this time.', more: 'Use your power-ups: the frying pan counts as two hits and the bug spray slows her down.' + (camp ? ' Game score so far: ' + fmt(d.runScore) + '.' : ''),
       rewards: camp ? undefined : false, restart: camp,
       again: 'Try again', onAgain: function(){ startRound('queen'); }
     });
@@ -2215,7 +2295,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     $('qbar').hidden = true;
     popText(qx, qy - 90 * scale, '+500', 'big');
     var f = d.finisher, fin = FINISHERS.filter(function(x){ return x.id === f && d.queens >= x.queens; })[0] || FINISHERS[0];
-    whack(qx, qy, fin.id === 'pan' ? 'pan' : fin.id === 'paper' ? 'paper' : (tool().id === 'golden' ? 'golden' : 'slipper'), fin.id === 'pan' ? 'flip' : true);
+    whack(qx, qy, fin.id === 'pan' ? 'pan' : fin.id === 'paper' ? 'paper' : (d.equip && d.equip.tool ? d.equip.tool : 'slipper'), fin.id === 'pan' ? 'flip' : true);
     slow = 0;
     later(180, function(){ stain(qx, qy, 3.4); shake(true); snd('boom'); slow = 0.25; });
     later(1200, function(){
@@ -2297,7 +2377,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     });
   }
   function unlockedNow(n){
-    if (n === 1) return 'Gold slipper, Night Infestation, secret roaches, more Queens.';
+    if (n === 1) return "The Queen's palace (5 bonus levels), the gold slipper look, Night Infestation, secret roaches, more Queens.";
     var f = FINISHERS.filter(function(x){ return x.queens === n; })[0];
     return f ? 'finishing move: ' + f.name + '.' : 'a tougher Queen and a new story ending.';
   }
