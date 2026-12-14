@@ -266,6 +266,12 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 </main>
 <div class="powerbar" id="powerbar" aria-label="Power-ups"></div>
 
+<div class="clip" id="clip" hidden>
+  <video id="clip-v" playsinline preload="none"></video>
+  <button class="clip-sound" id="clip-sound" type="button" hidden>&#128264; Tap for sound</button>
+  <button class="skip" id="clip-skip" type="button">Skip ›</button>
+</div>
+
 <div class="movie" id="movie" hidden>
   <div class="stage" id="stage"></div>
   <p class="caption" id="caption"></p>
@@ -680,6 +686,9 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 @keyframes sp-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 /* Story cartoons */
+.clip{position:fixed;top:0;right:0;bottom:0;left:0;z-index:45;background:#140d08}
+.clip video{width:100%;height:100%;object-fit:contain;display:block}
+.clip-sound{position:absolute;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9;padding:8px 14px;border:2px solid var(--paper);border-radius:8px;background:rgba(34,23,15,.8);color:var(--paper);font-weight:700}
 .movie{position:fixed;top:0;right:0;bottom:0;left:0;z-index:40;background:#140d08;color:var(--paper);overflow:hidden}
 .stage{position:absolute;left:50%;top:44%;width:min(96vw,640px);height:min(60vh,400px);transform:translate(-50%,-50%);overflow:hidden;border-radius:14px;
   background:radial-gradient(ellipse at 50% 100%,#3a2a1d,#1c130c 70%);box-shadow:inset 0 0 60px #000}
@@ -1218,8 +1227,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     mus = { ac: ac, t: trackOf(trackId), i: 0, at: ac.currentTime + 0.15, out: out };
     musicTick();
   }
-  document.addEventListener('pointerdown', function(){ if (musicOn && !splash){ if (!mus) startMusic(); else ctx(); } }, true);
-  document.addEventListener('keydown', function(){ if (musicOn && !splash && !mus) startMusic(); }, true);
+  document.addEventListener('pointerdown', function(){ if (musicOn && !splash && !clipOn){ if (!mus) startMusic(); else ctx(); } }, true);
+  document.addEventListener('keydown', function(){ if (musicOn && !splash && !clipOn && !mus) startMusic(); }, true);
   document.addEventListener('visibilitychange', function(){   // quiet while the game is in the background
     if (!actx) return;
     try { if (document.hidden) actx.suspend(); else if (mus || !muted) actx.resume(); } catch (e) {}
@@ -2026,7 +2035,10 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function startRound(m){
     paused = false;
     audio();                                   // sound is allowed from this click on
-    if (m === 'normal' && lvl().queen) return showQprep(true);
+    if (m === 'normal' && lvl().queen){
+      if (!d.seen.qclip){ d.seen.qclip = 1; keep(); return playClip('queen-arrives', function(){ showQprep(true); }); }   // first time at level 10
+      return showQprep(true);
+    }
     mode = m;
     R = newRound(m);
     kingFight = false;
@@ -2931,7 +2943,9 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (d.godNew) setTimeout(function(){ banner('God mode unlocked!', 'Twice as hard as Impossible. Pick it on the start screen'); snd('fanfare'); }, 400);
     if (R.king) return kingLetter();
     var e = d.queens <= 1 ? null : ['drain', 'fridge', 'letter', 'move'][d.queens - 2] || pickOne(['drain', 'fridge', 'letter', 'move']);
-    if (e) playMovie(e, afterWin); else afterWin();
+    if (e) playMovie(e, afterWin);
+    else if (d.queens === 1 && !d.seen.wonclip){ d.seen.wonclip = 1; keep(); playClip('kitchen-cleared', afterWin); }   // first win over the Queen
+    else afterWin();
   }
   $('v-skip').addEventListener('click', endVictory);
   var KING_PAGE = 'So. You beat my wife AND me. I am writing this from inside the toaster, which is where kings go to think. ' +
@@ -3065,6 +3079,34 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       return { len: 8.5, steps: [[0.3, function(){ fam.forEach(function(a){ go(a, parseFloat(a.style.left) + 190, 80, 6.5); }); }], [3, function(){ on(cap); }]] };
     }
   };
+  /* Reward clips (videos/ folder): full screen, skippable. Game music pauses while one plays.
+     If the phone will not start it with sound, it plays muted with a "Tap for sound" button. */
+  var clipOn = false;
+  function playClip(name, done){
+    var box = $('clip'), v = $('clip-v'), btn = $('clip-sound'), over = false, guard;
+    clipOn = true; stopMusic();
+    function end(){
+      if (over) return; over = true; clipOn = false; clearTimeout(guard);
+      v.onended = v.onerror = null;
+      try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {}
+      box.hidden = true; btn.hidden = true;
+      if (musicOn) startMusic();
+      done();
+    }
+    v.onended = end; v.onerror = end;
+    $('clip-skip').onclick = end;
+    btn.onclick = function(){ v.muted = false; btn.hidden = true; };
+    v.muted = muted; v.src = 'videos/' + name + '.mp4';
+    box.hidden = false;
+    guard = setTimeout(end, 20000);            // never get stuck on a clip that will not load
+    var p = v.play();
+    if (p && p.catch) p.catch(function(){
+      if (over) return;
+      v.muted = true; btn.hidden = muted;
+      var q = v.play(); if (q && q.catch) q.catch(end);
+    });
+  }
+
   function playMovie(id, done){
     var prev = state;
     state = 'movie';
