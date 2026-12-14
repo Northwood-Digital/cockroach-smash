@@ -697,6 +697,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       else if (name === 'clang'){ tone(ac, 'square', 1400, 1100, 0.15, 0.06); tone(ac, 'sine', 2100, 1900, 0.3, 0.06); }
       else if (name === 'squeak') tone(ac, 'sine', 90, 60, 0.6, 0.35);
       else if (name === 'buzz'){ tone(ac, 'sawtooth', 120, 110, 0.3, 0.05); tone(ac, 'square', 60, 58, 0.25, 0.03); }
+      else if (name === 'lady'){                 // hit a ladybird: a boing, then a sad wah-wah-wah-waaah
+        tone(ac, 'sine', 900, 250, 0.18, 0.22);
+        var wah = [392, 370, 349, 330];
+        for (var w = 0; w < wah.length; w++) tone(ac, 'square', wah[w], w === 3 ? wah[w] * 0.85 : wah[w] * 0.97, w === 3 ? 0.6 : 0.2, 0.06, 0.2 + w * 0.22);
+      }
       else if (name === 'egg') tone(ac, 'sine', 700, 1400, 0.08, 0.15);
       else if (name === 'boom'){ noise(ac, 0.6, 900, 60, 0.9); tone(ac, 'sine', 90, 30, 0.6, 0.8); }
       else if (name === 'roar'){ tone(ac, 'sawtooth', 110, 70, 0.7, 0.12); noise(ac, 0.5, 600, 100, 0.25); }
@@ -1351,7 +1356,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       R.ladies++;
       R.pts = Math.max(0, R.pts + LADY_PTS); drawScore(true);
       popText(r.x, r.y - 20 * scale, LADY_PTS + ' Ladybird!', 'bad');
-      streakLost(); snd('sad');
+      streakLost(); snd('lady');
       return;
     }
     if (r.kind === 'queen') return hitQueen(r, px, py);
