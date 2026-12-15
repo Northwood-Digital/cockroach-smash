@@ -984,6 +984,22 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
             'D6:.25 B5:.25 G5:.25 B5:.25 D6:.25 G6:.25 D6:.25 B5:.25 G6:1 D6:1 ' +
             'F6:.5 E6:.5 C6:.5 A5:.5 F5:.25 G5:.25 A5:.25 C6:.25 F6:1 ' +
             'E6:.25 B5:.25 G5:.25 E5:.25 F5:.25 E5:.25 D#5:.25 E5:.25 E5:2' },
+    { id: 'grass', name: 'Banjo breakdown', tag: 'Bluegrass', bpm: 184, style: 'grass',
+      chords: 'G G C G G G D G',
+      tune: 'G4:.5 B4:.5 D5:.5 G5:.5 B5:.5 G5:.5 D5:.5 B4:.5 D5:.5 E5:.5 G5:.5 A5:.5 B5:1 G5:1 ' +
+            'C5:.5 E5:.5 G5:.5 C6:.5 E6:.5 C6:.5 G5:.5 E5:.5 D5:.5 G5:.5 B5:.5 D6:.5 B5:1 G5:1 ' +
+            'B5:.5 A5:.5 G5:.5 E5:.5 D5:.5 E5:.5 G5:.5 A5:.5 B5:.5 D6:.5 B5:.5 A5:.5 G5:1 D5:1 ' +
+            'F#5:.5 A5:.5 D6:.5 F#6:.5 E6:.5 D6:.5 C6:.5 A5:.5 B5:.5 A5:.5 G5:.5 D5:.5 G5:2' },
+    { id: 'polka', name: 'Pantry polka', tag: 'Polka', bpm: 232, style: 'polka',
+      chords: 'C C G G G G C C F F C C G G C C',
+      tune: 'G5:1 E5:1 G5:1 E5:1 C6:1 G5:1 E5:2 F5:1 D5:1 F5:1 D5:1 B5:1 G5:1 D5:2 ' +
+            'D5:.5 E5:.5 F5:1 G5:1 A5:1 B5:1 A5:1 G5:1 F5:1 E5:1 G5:1 C6:1 E6:1 C6:2 r:2 ' +
+            'A5:1 F5:1 A5:1 C6:1 F6:1 C6:1 A5:2 G5:1 E5:1 G5:1 C6:1 E6:1 C6:1 G5:2 ' +
+            'D6:.5 C6:.5 B5:1 A5:1 G5:1 F5:1 D5:1 B4:1 D5:1 C5:1 E5:1 G5:1 E5:1 C6:2 r:2' },
+    { id: 'marimba', name: 'Sunrise marimba', tag: 'African style', bpm: 300, bar: 6, style: 'africa',   // counted in quick pulses, 6 to a bar
+      chords: 'C F C G C F G C',
+      tune: 'E5:1 G5:1 A5:1 G5:2 E5:1 F5:1 A5:1 C6:2 A5:2 G5:1 E5:1 G5:1 C6:2 G5:1 D5:1 G5:1 B5:2 G5:2 ' +
+            'E5:1 G5:1 A5:1 C6:1 A5:1 G5:1 A5:2 C6:1 A5:1 F5:2 G5:1 B5:1 D6:2 B5:1 G5:1 C6:3 r:1 G5:1 E5:1' },
     { id: 'country', name: 'Barnyard hoedown', tag: 'Country', bpm: 140, style: 'country',
       chords: 'G G C G G D D G',
       tune: 'D5:.5 E5:.5 G5:1 G5:.5 A5:.5 B5:1 A5:.5 G5:.5 E5:.5 D5:.5 G5:2 E5:.5 G5:.5 C6:1 B5:.5 A5:.5 G5:1 A5:.5 B5:.5 A5:.5 G5:.5 E5:1 D5:1 ' +
@@ -1033,6 +1049,26 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
         if (last) [3.25, 3.5, 3.75].forEach(function(x){ ev.push({ t: b + x, part: 'snare' }); });   // a fill into the next phrase
         for (k = 0; k < 8; k++) ev.push({ t: b + k / 2, part: 'hat' });
         if (bar % 2 === 0) ev.push({ t: b, part: 'crash' });
+      } else if (t.style === 'grass'){          // bluegrass: upright bass, mandolin chop, a banjo roll underneath
+        ev.push({ t: b, len: 0.8, m: low(root), part: 'bass' });
+        ev.push({ t: b + 2, len: 0.8, m: low(fifth), part: 'bass' });
+        [1, 3].forEach(function(x){ ev.push({ t: b + x, chord: CHORD[c], part: 'chop' }); });
+        var gr = [0, 2, 1, 2, 0, 2, 1, 2];
+        for (k = 0; k < 8; k++) ev.push({ t: b + k / 2 + 0.25, len: 0.25, m: 55 + ((CHORD[c][gr[k]] + 5) % 12), part: 'banjo' });
+      } else if (t.style === 'polka'){          // polka: tuba oom, accordion pah, a light snare
+        ev.push({ t: b, len: 0.9, m: low(root) - 12, part: 'tuba' });
+        ev.push({ t: b + 2, len: 0.9, m: low(fifth) - 12, part: 'tuba' });
+        [1, 3].forEach(function(x){ ev.push({ t: b + x, len: 0.5, chord: CHORD[c], part: 'acc' }); ev.push({ t: b + x, part: 'brush' }); });
+        if (bar % 4 === 3) ev.push({ t: b + 3.5, part: 'brush' });
+      } else if (t.style === 'africa'){         // marimba pattern, bell, shaker and hand drums in a 12-pulse cycle
+        var mp = [0, 2, 1, 0, 2, 1];
+        for (k = 0; k < 6; k++) ev.push({ t: b + k, len: 1, m: 48 + CHORD[c][mp[k]], part: 'mallet', soft: true });
+        ev.push({ t: b, len: 2, m: low(root) - 12, part: 'mallet', deep: true });
+        ev.push({ t: b + 3, len: 2, m: low(fifth) - 12, part: 'mallet', deep: true });
+        (bar % 2 ? [1, 3, 5] : [0, 2, 4, 5]).forEach(function(x){ ev.push({ t: b + x, part: 'bell' }); });   // the bell keeps the long pattern
+        for (k = 0; k < 6; k++) ev.push({ t: b + k, part: 'shaker', loud: k % 3 === 0 });
+        [0, 3].forEach(function(x){ ev.push({ t: b + x, part: 'drum', loud: x === 0 }); });
+        [2, 4.5].forEach(function(x){ ev.push({ t: b + x, part: 'slap' }); });
       } else if (t.style === 'country'){        // boom-chick bass, banjo rolls, brushed snare
         ev.push({ t: b, len: 0.9, m: low(root), part: 'bass' });
         ev.push({ t: b + 2, len: 0.9, m: low(fifth), part: 'bass' });
@@ -1100,7 +1136,66 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + 0.01);
       g.gain.setTargetAtTime(0.0001, t + Math.max(0.05, dur * 0.85), 0.05);
       var fz0 = fuzz(ac); o.connect(fz0); fz0.connect(lp0); lp0.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.3);
-    } else if (e.part === 'lead' && style === 'country'){   // a fiddle
+    } else if (e.part === 'lead' && style === 'grass'){   // a bright banjo
+      [['square', 1, 0.1], ['sawtooth', 2, 0.03]].forEach(function(h){
+        o = ac.createOscillator(); g = ac.createGain(); var bj = ac.createBiquadFilter();
+        o.type = h[0]; o.frequency.value = hz(e.m) * h[1]; bj.type = 'bandpass'; bj.frequency.value = 2200; bj.Q.value = 0.7;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(h[2] * 2, t + 0.004);
+        g.gain.setTargetAtTime(0.0001, t + 0.01, 0.09);
+        o.connect(bj); bj.connect(g); g.connect(out); o.start(t); o.stop(t + 0.7);
+      });
+    } else if (e.part === 'lead' && style === 'polka'){   // an accordion: two reeds a little apart
+      [1, 1.006, 2].forEach(function(r, ri){
+        o = ac.createOscillator(); g = ac.createGain(); var al = ac.createBiquadFilter();
+        o.type = ri === 2 ? 'square' : 'sawtooth'; o.frequency.value = hz(e.m) * r; al.type = 'lowpass'; al.frequency.value = 2600;
+        var av = ri === 2 ? 0.015 : 0.04;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(av, t + 0.02);
+        g.gain.setTargetAtTime(0.0001, t + Math.max(0.05, dur * 0.8), 0.03);
+        o.connect(al); al.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.3);
+      });
+    } else if ((e.part === 'lead' && style === 'africa') || e.part === 'mallet'){   // marimba and kalimba: a soft knock that rings
+      var mv = e.part === 'lead' ? 0.2 : e.deep ? 0.22 : 0.07;
+      [[1, 'sine', mv, e.deep ? 0.3 : 0.16], [4, 'sine', mv * 0.25, 0.04], [e.part === 'lead' ? 2 : 3, 'sine', mv * 0.12, 0.08]].forEach(function(h){
+        o = ac.createOscillator(); g = ac.createGain();
+        o.type = h[1]; o.frequency.value = hz(e.m) * h[0];
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(h[2], t + 0.004);
+        g.gain.setTargetAtTime(0.0001, t + 0.01, h[3]);
+        o.connect(g); g.connect(out); o.start(t); o.stop(t + 1.2);
+      });
+    } else if (e.part === 'chop'){               // mandolin chop: a short, dry chord
+      e.chord.forEach(function(n){
+        o = ac.createOscillator(); g = ac.createGain();
+        o.type = 'square'; o.frequency.value = hz(72 + n);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.03, t + 0.004);
+        g.gain.setTargetAtTime(0.0001, t + 0.01, 0.025);
+        o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.25);
+      });
+      hit(ac, out, t, 0.05, 'highpass', 4000, 0.03);
+    } else if (e.part === 'tuba'){               // a round, low oom
+      o = ac.createOscillator(); g = ac.createGain(); var tl = ac.createBiquadFilter();
+      o.type = 'sawtooth'; o.frequency.value = hz(e.m); tl.type = 'lowpass'; tl.frequency.value = 320;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.4, t + 0.02);
+      g.gain.setTargetAtTime(0.0001, t + dur * 0.5, 0.06);
+      o.connect(tl); tl.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.4);
+    } else if (e.part === 'acc'){                // accordion pah: a short reedy chord
+      e.chord.forEach(function(n){
+        o = ac.createOscillator(); g = ac.createGain(); var cl = ac.createBiquadFilter();
+        o.type = 'sawtooth'; o.frequency.value = hz(60 + n); cl.type = 'lowpass'; cl.frequency.value = 2000;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.03, t + 0.012);
+        g.gain.setTargetAtTime(0.0001, t + 0.07, 0.03);
+        o.connect(cl); cl.connect(g); g.connect(out); o.start(t); o.stop(t + 0.4);
+      });
+    } else if (e.part === 'bell'){               // an iron bell: two clashing high tones
+      [1, 1.48].forEach(function(r){
+        o = ac.createOscillator(); g = ac.createGain();
+        o.type = 'square'; o.frequency.value = 820 * r;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.018, t + 0.003);
+        g.gain.setTargetAtTime(0.0001, t + 0.01, 0.04);
+        o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.3);
+      });
+    } else if (e.part === 'shaker') hit(ac, out, t, e.loud ? 0.05 : 0.025, 'highpass', 6000, 0.05);
+    else if (e.part === 'slap'){ hit(ac, out, t, 0.1, 'bandpass', 1800, 0.06); kickAt(ac, out, t, 400, 250, 0.1, 0.05); }
+    else if (e.part === 'lead' && style === 'country'){   // a fiddle
       o = ac.createOscillator(); g = ac.createGain(); var lp1 = ac.createBiquadFilter();
       o.type = 'sawtooth'; o.frequency.value = hz(e.m); lp1.type = 'lowpass'; lp1.frequency.value = 2400;
       if (dur > 0.3){ var fl = ac.createOscillator(), fg = ac.createGain(); fl.frequency.value = 5.8; fg.gain.value = hz(e.m) * 0.01; fl.connect(fg); fg.connect(o.frequency); fl.start(t + 0.1); fl.stop(t + dur + 0.2); }
