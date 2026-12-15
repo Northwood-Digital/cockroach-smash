@@ -20,12 +20,12 @@ The game gets its own icon, opens full screen and works without internet.
   7. Marching lines (diner): lines of four that keep turning, back up and sprint without warning (each line gets a freshly made path); each roach that escapes costs 5 points and breaks your multiplier.
   8. The nest (pantry): smash the eggs before they hatch.
   9. Midnight gold (dining room): golden roaches everywhere and every roach splits in two.
-  10. The Queen (throne room): a 90-second boss fight. Smash her guards, then chase her: she dashes, lays eggs and teleports (watch for her shadow). Halfway, her shield and 5 more guards come back; when furious only her glowing spot hurts. Beating her opens her palace.
+  10. The Queen (throne room): a 90-second boss fight. Smash her guards, then chase her: she dashes, lays eggs and teleports (watch for her shadow). Halfway, her shield and 5 more guards come back; when furious only her glowing spot hurts: miss it and she vanishes to another spot, and a tap that hits nothing gives her a hit back (`FURY_*` constants). The throne room is cluttered with boxes, cans, a crate, a chest and jars that her guards hide under. Beating her opens her palace.
   11. The dusty attic: a flickering lamp.
   12. The rooftop: marching lines over the tiles.
   13. The sewer: pitch dark.
   14. Laundry day: shelled roaches and eggs.
-  15. The Roach King (royal kitchen): a second boss fight, and the last page of the story. Beating him completes the game.
+  15. The Roach King (royal kitchen): a second boss fight, and the last page of the story. Beating him completes the game. He writes a new letter for every win (`KING_LETTERS`, in order), with a P.S. about that game's story (`KING_PS`).
 - **Points:** 10 a cockroach. Smash in a row without missing to build a multiplier (x2 at 5, x3 at 10, x4 at 20). A miss resets it. Points double in the last 10 seconds.
 - **Stars are the only rating:** 1 to 3 stars per level for beating the goal by more, and 1 to 3 stars on the Queen and the King for beating them faster.
 - **Game score:** points from every level you pass add up. A hits counter shows smashes during each level, and the game keeps a total of hits and the most hits per level. Passing levels in a row without failing earns a bonus: +100 for the 2nd, +200 for the 3rd, and so on. Failing (or quitting mid-level) resets it.
