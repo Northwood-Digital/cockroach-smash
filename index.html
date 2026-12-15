@@ -2194,12 +2194,15 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     $('lvl-bar').style.width = Math.round(w * 100) + '%';
     if (up){ lvlEl.classList.remove('up'); void lvlEl.offsetWidth; lvlEl.classList.add('up'); }
   }
+  var clipQ = [];                              // reward clips earned this round, played in order when it ends
   function earn(id){
     if (d.badges[id]) return;
     var b = BADGES.filter(function(x){ return x.id === id; })[0];
     d.badges[id] = Date.now();
     if (R) R.badges.push(b);
     toast(medal(b.icon) + '<span>' + b.name + '<small>New sticker</small></span>');
+    if (id === 'parade' && !d.seen.paradeclip){ d.seen.paradeclip = 1; clipQ.push('perfect-parade'); }   // reward clips, played when the round ends
+    if (!d.seen.bookclip && BADGES.every(function(x){ return d.badges[x.id]; })){ d.seen.bookclip = 1; clipQ.push('sticker-book'); }
   }
 
   /* ---------- Top bar ---------- */
@@ -2719,8 +2722,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       try { againBtn.focus({ preventScroll: true }); } catch (e) {}
     }, 900);
   }
-  function thenMovie(show){
-    var L = lv(), due = null;
+  function thenMovie(then){
+    var L = lv(), due = null, show = function(){ clips(then); };
     [3, 6, 9].forEach(function(n){ if (!due && L >= n && !d.seen[MOVIE_AT[n]]) due = MOVIE_AT[n]; });
     if (due){ d.seen[due] = 1; keep(); setTimeout(function(){ playMovie(due, show); }, 600); }
     else show();
@@ -2873,6 +2876,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       if (!d.queens && d.equip.tool === 'slipper') d.equip.tool = 'golden';   // first win: put on the gold slipper
       d.queens++;
       d.crowns[q.lvl] = Math.max(d.crowns[q.lvl] || 0, crowns);
+      if (pc > Math.max(0, d.trophy)) clipQ.push('trophy-' + TROPHY[pc][0].toLowerCase());   // a new, better trophy colour
       d.trophy = Math.max(d.trophy, pc);
     }
     R.pts += 500; drawScore(true);
@@ -3157,11 +3161,12 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     slow = 1;
     stopPlay();
     if (d.godNew) setTimeout(function(){ banner('God mode unlocked!', 'Twice as hard as Impossible. Pick it on the start screen'); snd('fanfare'); }, 400);
-    if (R.king) return kingLetter();
+    if (R.king) return clips(kingLetter);
     var e = d.queens <= 1 ? null : ['drain', 'fridge', 'letter', 'move'][d.queens - 2] || pickOne(['drain', 'fridge', 'letter', 'move']);
-    if (e) playMovie(e, afterWin);
-    else if (d.queens === 1 && !d.seen.wonclip){ d.seen.wonclip = 1; keep(); playClip('kitchen-cleared', afterWin); }   // first win over the Queen
-    else afterWin();
+    var after = function(){ clips(afterWin); };
+    if (e) playMovie(e, after);
+    else if (d.queens === 1 && !d.seen.wonclip){ d.seen.wonclip = 1; keep(); playClip('kitchen-cleared', after); }   // first win over the Queen
+    else after();
   }
   $('v-skip').addEventListener('click', endVictory);
   var KING_PAGE = 'So. You beat my wife AND me. I am writing this from inside the toaster, which is where kings go to think. ' +
@@ -3298,6 +3303,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   /* Reward clips (videos/ folder): full screen, skippable. Game music pauses while one plays.
      If the phone will not start it with sound, it plays muted with a "Tap for sound" button. */
   var clipOn = false;
+  function clips(done){ if (!clipQ.length) return done(); keep(); playClip(clipQ.shift(), function(){ clips(done); }); }
   function playClip(name, done){
     var box = $('clip'), v = $('clip-v'), btn = $('clip-sound'), over = false, guard;
     clipOn = true; stopMusic();
@@ -3676,7 +3682,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     for (i = 0; i < bugs.length; i++) place(bugs[i]);
   }
 
-  if (/debug/.test(location.hash)) window.roachDebug = { diary: { add: addPage, finish: finishStory, show: showDiary, fresh: newStory, afterWin: afterWin }, endRound: function(){ finish(); }, movie: playMovie, d: d, start: startRound, menu: menu, music: function(){ return mus && { id: mus.t.id, i: mus.i, state: mus.ac.state, gain: mus.out.gain.value }; }, fading: function(){ return dying && { id: dying.t.id, gain: dying.out.gain.value }; }, tracks: TRACKS, bugs: function(){ return bugs; }, R: function(){ return R; }, clock: function(){ return clock; },
+  if (/debug/.test(location.hash)) window.roachDebug = { earn: function(id){ earn(id); }, clipQ: function(){ return clipQ; }, diary: { add: addPage, finish: finishStory, show: showDiary, fresh: newStory, afterWin: afterWin }, endRound: function(){ finish(); }, movie: playMovie, d: d, start: startRound, menu: menu, music: function(){ return mus && { id: mus.t.id, i: mus.i, state: mus.ac.state, gain: mus.out.gain.value }; }, fading: function(){ return dying && { id: dying.t.id, gain: dying.out.gain.value }; }, tracks: TRACKS, bugs: function(){ return bugs; }, R: function(){ return R; }, clock: function(){ return clock; },
     render: function(id, secs){                  // test: play a tune into a silent buffer, report errors and loudness
       var t = trackOf(id), spb = 60 / t.bpm, ac = new OfflineAudioContext(1, 44100 * secs, 44100), out = ac.createGain(), errs = [];
       out.gain.value = MUSIC_MAX; out.connect(ac.destination); noiseBuf = null; jingleBuf = null;
