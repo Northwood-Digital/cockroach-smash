@@ -185,6 +185,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <button class="play" id="btn-again" type="button">Play again</button>
     <p class="restart" id="restart-row" hidden><button class="linkbtn" id="btn-restart" type="button">Start the game again from level 1</button></p>
     <p class="links"><button class="linkbtn" id="btn-menu" type="button">Menu</button> · <button class="linkbtn" id="btn-share" type="button">Share score</button></p>
+    <p class="tip" id="tip-row" hidden>Free to play, no ads. Enjoying it? <a id="tip-link" target="_blank" rel="noopener">&#9749; Buy the maker a coffee</a></p>
   </section>
 
   <section class="card" id="qprep" hidden>
@@ -569,6 +570,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .stat.best.met b{color:#9be37a}
 .newgame,.restart{margin:10px auto 0!important;font-size:15px}
 .restart .linkbtn{font-size:16px}
+.tip{margin:10px 0 0;font-size:14px;opacity:.75}
+.tip a{color:inherit;font-weight:700;text-underline-offset:3px;white-space:nowrap}
 .nextup .goal{display:inline-block;margin-top:4px}
 .nextup .fire{color:var(--tomato);font-weight:700}
 .ladder li .stars{margin-left:6px;color:#b07a00;letter-spacing:1px}
@@ -754,6 +757,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   var LADY_PTS = -30, LADY_FROM = 4, LADY_EVERY = [9, 16];
   var QUEEN_AT = 10;         // level that unlocks the Queen
   var STAR_X = [1, 1.6, 2.2];                 // 1, 2, 3 stars: the level's goal times this
+  var TIP_URL = '';          // tip page (Ko-fi, Buy Me a Coffee, PayPal.me...). Empty hides the tip line.
   var STREAK_BONUS = 100;    // passing levels in a row without failing: +100 for the 2nd, +200 for the 3rd, ...
   /* The 10 levels. Each one has its own room, goal and twist.
      bugs/at: how many cockroaches run at once, rising as you smash (bugs[i] from at[i] smashes on).
@@ -2645,6 +2649,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     box.innerHTML = o.rewards === false ? '' : rewardsBox();
     var b = box.querySelector('.bar span');
     if (b) setTimeout(function(){ b.style.width = Math.round(part() * 100) + '%'; }, 60);
+    $('tip-row').hidden = !TIP_URL;
+    if (TIP_URL) $('tip-link').href = TIP_URL;
     $('restart-row').hidden = !o.restart;
     $('btn-restart').textContent = o.restart === 'done' ? 'New game from level 1' : 'Start the game again from level 1';
     againBtn.textContent = o.again || 'Play again';
