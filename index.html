@@ -152,22 +152,20 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <p class="startlvl" id="start-lvl"></p>
     <div class="minibar"><span id="start-bar"></span></div>
     <p class="nextup" id="nextup"></p>
-    <div class="diff" id="diff" role="radiogroup" aria-label="Difficulty"></div>
-    <p class="diffhow" id="diff-how"></p>
+    <div class="diff" id="diff" role="radiogroup" aria-label="Difficulty" hidden></div>
+    <p class="diffhow" id="diff-how" hidden></p>
     <button class="play" id="btn-play" type="button">Play</button>
     <p class="newgame"><button class="linkbtn" id="btn-new" type="button" hidden>New game (back to level 1)</button></p>
-    <div class="modes">
-      <button class="mode" id="btn-daily" type="button"><b>Daily challenge</b><small id="daily-what"></small></button>
-      <button class="mode queen" id="btn-queen" type="button"><b id="queen-label">The Queen</b><small id="queen-what"></small></button>
-      <button class="mode palace" id="btn-palace" type="button" hidden><b>Queen's palace</b><small id="palace-what"></small></button>
+    <div class="modes" id="modes" hidden>
+      <button class="mode" id="btn-daily" type="button" hidden><b>Daily challenge</b><small id="daily-what"></small></button>
+      <button class="mode queen" id="btn-queen" type="button" hidden><b id="queen-label">The Queen</b><small id="queen-what"></small></button>
       <button class="mode endless" id="btn-endless" type="button" hidden><b>Endless</b><small id="endless-what"></small></button>
     </div>
-    <h3 class="pick-h">Your power-ups</h3>
+    <h3 class="pick-h" id="pu-h" hidden>Your power-ups</h3>
     <div class="picker info" id="pick-tool" aria-label="Power-ups"></div>
     <p class="small" id="pu-how">In a level, tap a power-up in the bar at the bottom: 10 seconds of power, once every level.</p>
     <div class="night" id="night-row" hidden><label><input type="checkbox" id="night"> Night Infestation <small>faster roaches and new kinds</small></label></div>
-    <div class="night" id="helper-row" hidden><label><input type="checkbox" id="helper"> Ladybird helper <small>she eats a roach every few seconds</small></label></div>
-    <p class="links"><button class="linkbtn" id="btn-path" type="button">Path to the Queen</button> · <button class="linkbtn" id="btn-book" type="button">Sticker book</button> · <button class="linkbtn" id="btn-looks" type="button">Looks</button> · <button class="linkbtn" id="btn-options" type="button">Options</button><span id="diary-link" hidden> · <button class="linkbtn" id="btn-diary" type="button">Queen's diary</button></span></p>
+    <p class="links"><button class="linkbtn" id="btn-path" type="button">Path to the Queen</button><span id="book-link" hidden> · <button class="linkbtn" id="btn-book" type="button">Sticker book</button></span><span id="looks-link" hidden> · <button class="linkbtn" id="btn-looks" type="button">Looks</button></span> · <button class="linkbtn" id="btn-options" type="button">Options</button><span id="diary-link" hidden> · <button class="linkbtn" id="btn-diary" type="button">Queen's diary</button></span></p>
     <p class="note" id="start-best"></p>
     <p class="keys">Keyboard: S starts and quits.</p>
   </section>
@@ -176,11 +174,12 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <h2 id="end-title">Time's up</h2>
     <p class="big" id="end-count">0</p>
     <p class="word" id="end-word">points</p>
-    <div class="newpu" id="end-unlock" hidden></div>
-    <div class="newpage" id="end-diary" hidden><span class="scroll" aria-hidden="true">&#128220;</span><div><b>The Queen dropped a diary page!</b><small>See what she wrote about you</small></div><button class="linkbtn" id="btn-end-diary" type="button">Read it</button></div>
+    <p class="endstars" id="end-stars" hidden></p>
+    <div class="newpu" id="end-head" hidden></div>
     <div class="breakdown" id="end-break"></div>
     <p class="rank" id="end-rank"></p>
     <p class="more" id="end-more"></p>
+    <p class="also" id="end-also" hidden></p>
     <div class="rewards" id="end-rewards"></div>
     <button class="play" id="btn-again" type="button">Play again</button>
     <p class="restart" id="restart-row" hidden><button class="linkbtn" id="btn-restart" type="button">Start the game again from level 1</button></p>
@@ -191,14 +190,12 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <h2 id="qprep-title">The Queen</h2>
     <p id="qprep-text"></p>
     <div class="peppers" id="peppers"></div>
-    <p class="small" id="qprep-trophy"></p>
-    <div class="picker" id="pick-finish" aria-label="Choose a finishing move"></div>
     <button class="play" id="btn-fight" type="button">Fight</button>
     <p class="links"><button class="linkbtn" id="btn-qback" type="button">Back</button></p>
   </section>
 
   <section class="card" id="path" hidden>
-    <h2>Path to the Queen</h2>
+    <h2 id="path-title">Path to the Queen</h2>
     <p id="path-sub"></p>
     <ol class="ladder" id="ladder"></ol>
     <button class="play" id="btn-path-close" type="button">Back</button>
@@ -232,20 +229,13 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <button class="play" id="btn-options-close" type="button">Back</button>
   </section>
 
-  <section class="card" id="palace" hidden>
-    <h2>The Queen's palace</h2>
-    <p class="small" id="palace-sub"></p>
-    <ol class="plist" id="palace-list"></ol>
-    <button class="play" id="btn-palace-go" type="button">Play</button>
-    <p class="links"><button class="linkbtn" id="btn-palace-back" type="button">Back</button></p>
-  </section>
-
   <section class="card" id="looks" hidden>
     <h2>Looks</h2>
-    <p class="small">Collect looks by earning stars and beating the Queen and the King. Tap one to wear it.</p>
+    <p class="small">Collect looks by earning stars and beating the Queen and the King. Tap one to use it.</p>
     <h3>Slipper</h3><div class="picker" id="looks-tool"></div>
     <h3>Splat</h3><div class="picker" id="looks-splat"></div>
     <h3>Floor</h3><div class="picker" id="looks-floor"></div>
+    <h3 id="looks-finish-h" hidden>Finishing move on the Queen</h3><div class="picker" id="looks-finish" hidden></div>
     <button class="play" id="btn-looks-close" type="button">Back</button>
   </section>
 
@@ -527,17 +517,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .breakdown{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:0 0 10px}
 .breakdown div{display:flex;flex-direction:column;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;line-height:1.2}
 .breakdown b{font:400 22px/1.1 var(--display);letter-spacing:0}
-.rewards{margin:4px 0 16px;padding:12px;border:2px solid var(--ink);border-radius:8px;background:rgba(253,246,227,.55);text-align:left}
+.rewards{margin:4px 0 14px;padding:8px 12px;border:2px solid var(--ink);border-radius:8px;background:rgba(253,246,227,.55);text-align:left}
 .rewards:empty{display:none}
 .rewards .xp{display:flex;justify-content:space-between;font-weight:700}
 .rewards .bar{height:12px;margin:6px 0 4px;border:2px solid var(--ink);border-radius:7px;background:var(--paper);overflow:hidden}
 .rewards .bar span{display:block;height:100%;background:#4f9d2e;transition:width .9s ease-out}
-.rewards .small{font-size:14px;opacity:.8}
-.rewards .got{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.rewards .chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;border-radius:999px;background:var(--ink);color:var(--hazard);font-size:14px;font-weight:700}
-.rewards .chip .medal{width:24px;height:24px;border-width:2px;box-shadow:none}
-.rewards .chip .medal svg{width:13px;height:13px}
-.rewards .unlock{margin-top:8px;padding:6px 10px;border-radius:6px;background:#9be37a;font-weight:700}
 .medal{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--hazard);color:var(--ink);
   border:3px solid var(--ink);box-shadow:0 0 0 2px var(--hazard)}
 .medal svg{width:22px;height:22px}
@@ -549,11 +533,6 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .book .b.locked .medal{background:#d8c890;color:#8a7a50;border-color:#8a7a50;box-shadow:none}
 .book .b.locked{opacity:.75}
 @media (max-width:420px){.book{grid-template-columns:repeat(3,1fr)}}
-.plist{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:5px;text-align:left}
-.plist li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;border:2px solid var(--ink);border-radius:8px;background:rgba(253,246,227,.6);font-size:13px}
-.plist li.now{background:var(--paper);box-shadow:0 0 0 3px var(--tomato)}
-.plist li.locked{opacity:.5}
-.plist .linkbtn{text-decoration:none;font-size:15px;padding:0;text-align:left}
 .ladder{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column-reverse;gap:4px;text-align:left}
 .ladder li{display:flex;align-items:center;gap:10px;padding:5px 8px;border:2px solid var(--ink);border-radius:8px;background:rgba(253,246,227,.6);font-size:14px;line-height:1.2}
 .ladder li b{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--hazard);font:400 16px/1 var(--display)}
@@ -562,6 +541,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .ladder li.top{background:#5b2a4a;color:var(--hazard)}
 .ladder li.top b{background:var(--hazard);color:#5b2a4a}
 .ladder li small{display:block;opacity:.75;font-size:12px}
+.ladder li small .prize{display:block;font-weight:700;font-style:normal}
 .peppers{display:flex;flex-direction:column;gap:6px;margin:0 0 10px;text-align:left}
 .peppers label{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);font-weight:700;font-size:14px;line-height:1.2}
 .peppers label small{display:block;font-weight:500;font-size:12px}
@@ -602,9 +582,6 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 @keyframes disco{to{filter:hue-rotate(360deg)}}
 .stain.glitter svg{filter:drop-shadow(0 0 4px rgba(255,230,120,.9))}
 .picker button .sw{display:block}
-.helper{position:absolute;left:0;top:0;z-index:4;width:44px;height:44px;pointer-events:none;transform-origin:22px 22px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
-.helper svg{width:100%;height:100%}
-.helper .bow{position:absolute;left:14px;top:-6px;width:16px;height:10px;background:radial-gradient(circle at 25% 50%,#ff6fae 0 4px,transparent 5px),radial-gradient(circle at 75% 50%,#ff6fae 0 4px,transparent 5px),radial-gradient(circle,#d6337a 0 2px,transparent 3px)}
 .putint{position:absolute;top:0;right:0;bottom:0;left:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .4s}
 .putint.spray{opacity:1;background:radial-gradient(ellipse at 50% 50%,rgba(120,220,90,.08) 40%,rgba(70,170,60,.38))}
 .putint.hour{opacity:1;box-shadow:inset 0 0 60px 18px rgba(255,200,30,.75);animation:hourglow 1s ease-in-out infinite alternate}
@@ -662,8 +639,18 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .tracks button[aria-pressed="true"]{background:var(--ink);color:var(--hazard)}
 .tracks.off button[aria-pressed="true"]{background:var(--paper);color:var(--ink);border-style:dashed}
 .diarynav .linkbtn:disabled{opacity:.3;text-decoration:none;cursor:default}
-.card .crowns{font-size:26px;letter-spacing:4px;color:var(--ink);margin:0 0 6px}
-.card .crowns .off{opacity:.25}
+.card .endstars{font-size:34px;letter-spacing:6px;line-height:1;color:#b07a00;margin:-4px 0 10px;text-shadow:0 2px 0 rgba(34,23,15,.25)}
+.card .also{font-size:14px;margin:6px 0 10px}
+.card .also .linkbtn{font-size:14px;padding:0}
+.newpu.gift{background:#ffd84a}
+.newpu.sticker{background:var(--paper)}
+.newpu .medal svg{width:22px;height:22px}
+.newpu .gi{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--hazard)}
+.newpu .gi svg{width:26px;height:26px}
+.newpu.newpage{background:#fdf6e3;transform:rotate(-1deg)}
+.newpu .scroll{font-size:30px;flex:none}
+.newpu small{display:block;opacity:.8}
+.newpu .linkbtn{flex:none;font-size:16px}
 
 /* Victory: sunrise, trophy, confetti */
 .victory{position:absolute;top:0;right:0;bottom:0;left:0;z-index:7;overflow:hidden}
@@ -746,54 +733,60 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   var SECOND_AT = 7;         // smashes before a second cockroach joins
   var THIRD_AT = 18;         // smashes before a third joins
   var PTS = 10;              // points for a cockroach, before the multiplier
-  var QUICK = 5;             // bonus for a smash within QUICK_TIME seconds of it appearing
-  var QUICK_TIME = 1;
   var STREAK = [[20, 4], [10, 3], [5, 2]];   // smashes in a row -> multiplier
   var LAST = 10;             // double points in the last 10 seconds
   var GOLD_PTS = 50, GOLD_LIFE = 3, GOLD_EVERY = [12, 18];
   var LADY_PTS = -30, LADY_FROM = 4, LADY_EVERY = [9, 16];
-  var QUEEN_AT = 10;         // level that unlocks the Queen
+  var QUEEN_AT = 10;         // the Queen's level. Levels after it are her palace, up to the Roach King
   var STAR_X = [1, 1.6, 2.2];                 // 1, 2, 3 stars: the level's goal times this
   var STREAK_BONUS = 100;    // passing levels in a row without failing: +100 for the 2nd, +200 for the 3rd, ...
-  /* The 10 levels. Each one has its own room, goal and twist.
+  /* The 15 levels. Each one has its own room, goal and twist. Levels 11 to 15 are the Queen's palace: they show up once she is beaten.
      bugs/at: how many cockroaches run at once, rising as you smash (bugs[i] from at[i] smashes on).
      spd: speed compared with normal. goal: points needed in 60 seconds to pass. */
   var LEVELS = [
     { name: 'First night',      room: 'kitchen',  goal: 250, bugs: [1, 2, 3], at: [0, 7, 18], spd: 0.9,
       how: 'Smash as many as you can. Hit them in a row for a multiplier.' },
-    { name: 'The swarm',        room: 'living',  goal: 400, bugs: [4, 5, 6], at: [0, 15, 30], spd: 0.75, slowUp: true, unlock: 'Slipper',
+    { name: 'The swarm',        room: 'living',  goal: 400, bugs: [4, 5, 6], at: [0, 15, 30], spd: 0.75, slowUp: true,
       how: 'The living room is crawling: lots of cockroaches at once, all the time. Keep tapping!' },
-    { name: 'Flickering light', room: 'bath',     goal: 400, bugs: [2, 3], at: [0, 14], spd: 0.95, flicker: true, unlock: 'Bathroom',
+    { name: 'Flickering light', room: 'bath',     goal: 400, bugs: [2, 3], at: [0, 14], spd: 0.95, flicker: true,
       how: 'The bathroom bulb keeps going out. In the dark, hold one finger down as a torch and tap with another to smash.' },
-    { name: 'Ladybird picnic',  room: 'patio',  goal: 500, bugs: [2, 3], at: [0, 14], spd: 1, picnic: 3, unlock: 'Bug spray',
+    { name: 'Ladybird picnic',  room: 'patio',  goal: 500, bugs: [2, 3], at: [0, 14], spd: 1, picnic: 3,
       how: 'A picnic on the patio, and ladybirds everywhere. Smash the cockroaches, leave the ladybirds alone (-30).' },
-    { name: 'Lights out',       room: 'basement', goal: 300, bugs: [2, 3], at: [0, 12], spd: 0.9, twist: 'dark', unlock: 'Basement',
+    { name: 'Lights out',       room: 'basement', goal: 300, bugs: [2, 3], at: [0, 12], spd: 0.9, twist: 'dark',
       how: 'The basement has no light. Hold one finger down as a torch, drag it about, and tap with another finger to smash.' },
-    { name: 'Armored roaches',  room: 'garage', goal: 550, bugs: [2, 3], at: [0, 12], spd: 1, armor: 0.45, unlock: 'Frying pan',
+    { name: 'Armored roaches',  room: 'garage', goal: 550, bugs: [2, 3], at: [0, 12], spd: 1, armor: 0.45,
       how: 'In the garage some cockroaches wear a hard shell: hit them twice (the frying pan does it in one). Worth 25.' },
-    { name: 'Marching lines',   room: 'diner',    goal: 400, bugs: [1], at: [0], spd: 1, march: true, unlock: 'Diner',
+    { name: 'Marching lines',   room: 'diner',    goal: 400, bugs: [1], at: [0], spd: 1, march: true,
       how: 'Fast lines of cockroaches march through the diner. They swerve, zigzag, turn back and sprint without warning. Each one that gets away costs 5 points and breaks your multiplier.' },
-    { name: 'The nest',         room: 'pantry',   goal: 750, bugs: [2, 3], at: [0, 14], spd: 1, eggs: true, unlock: 'Cheese bait',
+    { name: 'The nest',         room: 'pantry',   goal: 750, bugs: [2, 3], at: [0, 14], spd: 1, eggs: true,
       how: 'Cockroaches lay eggs. Smash the eggs (20) before they hatch into babies.' },
     { name: 'Midnight gold',    room: 'dining',  goal: 700, bugs: [2, 3, 4], at: [0, 10, 25], spd: 1.05, twist: 'split', gold: 0.35, dusk: true,
       how: 'Midnight in the dining room: golden cockroaches everywhere, and every cockroach splits in two.' },
-    { name: 'The Queen',        room: 'throne',   queen: true, unlock: 'Golden hour',
-      how: 'The final battle: smash 12 guards, then hit her 10 times in 90 seconds. Her shield comes back halfway.' }
-  ];
-  /* The Queen's palace: a bonus world that opens after the Queen is beaten. Same fields as LEVELS. */
-  var PALACE = [
-    { name: 'The dusty attic',  room: 'attic',   goal: 650, bugs: [3, 4], at: [0, 15], spd: 1.1, flicker: true,
+    { name: 'The Queen',        room: 'throne',   queen: true,
+      how: 'The big battle: smash 12 guards, then hit her 10 times in 90 seconds. Her shield comes back halfway.' },
+    /* The Queen's palace. Golden and holiday roaches turn up here like anywhere else, so these goals are higher than when it was a side world */
+    { name: 'The dusty attic',  room: 'attic',   goal: 800, bugs: [3, 4], at: [0, 15], spd: 1.1, flicker: true,
       how: 'Up in the attic the old lamp flickers. Keep smashing in the dark: hold one finger as a torch.' },
-    { name: 'The rooftop',      room: 'roof',    goal: 650, bugs: [2], at: [0], spd: 1.15, march: true,
+    { name: 'The rooftop',      room: 'roof',    goal: 700, bugs: [2], at: [0], spd: 1.15, march: true,
       how: 'Lines of roaches march over the roof tiles, swerving and sprinting without warning. Every one that gets away costs 5 points.' },
-    { name: 'The sewer',        room: 'sewer',   goal: 450, bugs: [3, 4], at: [0, 12], spd: 1.05, twist: 'dark',
+    { name: 'The sewer',        room: 'sewer',   goal: 700, bugs: [3, 4], at: [0, 12], spd: 1.05, twist: 'dark',
       how: 'Pitch dark down in the sewer. Hold one finger as a torch and tap with another to smash.' },
-    { name: 'Laundry day',      room: 'laundry', goal: 850, bugs: [3, 4], at: [0, 15], spd: 1.1, eggs: true, armor: 0.35,
+    { name: 'Laundry day',      room: 'laundry', goal: 1100, bugs: [3, 4], at: [0, 15], spd: 1.1, eggs: true, armor: 0.35,
       how: 'Roaches in the laundry: shelled ones, and eggs everywhere. Use your power-ups!' },
     { name: 'The Roach King',   room: 'royal',   king: true,
-      how: "The Queen's husband guards the royal kitchen. He is bigger and tougher than any Queen so far." }
+      how: "The Queen's husband guards the royal kitchen. He is bigger and tougher than any Queen so far. Smash his guards, then chase him down in 90 seconds." }
   ];
-  var palIdx = 0, kingFight = false;
+  var kingFight = false;
+  /* What opens for good the first time a level is passed (power-ups are in TOOLS: they come one level at a time in every game) */
+  var GIFTS = {
+    2:  { id: 'daily',   icon: 'cal',   name: 'Daily challenge',    text: 'A different twist every day. It is on the start screen now.' },
+    10: { id: 'palace',  icon: 'queen', name: "The Queen's palace", text: 'Five more levels, all the way up to the Roach King. You also won the Gold slipper look.' },
+    11: { id: 'night',   icon: 'eye',   name: 'Night Infestation',  text: 'Faster roaches and new kinds. Switch it on from the start screen.' },
+    12: { id: 'rematch', icon: 'fire',  name: 'Queen rematches',    text: 'Fight a stronger Queen any time from the start screen, and add peppers to make her harder.' },
+    13: { id: 'finish',  icon: 'bolt',  name: 'Finishing moves',    text: 'Choose how you finish off the Queen. The Pan flip is waiting in Looks.' },
+    14: { id: 'endless', icon: 'clock', name: 'Endless mode',       text: 'No timer and 3 lives. It is on the start screen now.' },
+    15: { id: 'disco',   icon: 'crown', name: 'Disco floor',        text: 'A new floor to smash on. Put it on in Looks.' }
+  };
   /* Looks to collect: they change how things look, never how hard the game is */
   var LOOKS = [
     { id: 'slipper',  kind: 'tool',  name: 'Blue slipper' },
@@ -805,7 +798,10 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     { id: 'glitter',  kind: 'splat', name: 'Glitter',           stars: 30 },
     { id: 'room',     kind: 'floor', name: 'Room floor' },
     { id: 'snow',     kind: 'floor', name: 'Snowy',             queens: 3 },
-    { id: 'disco',    kind: 'floor', name: 'Disco',             king: 1 }
+    { id: 'disco',    kind: 'floor', name: 'Disco',             king: 1 },
+    { id: 'slipper',  kind: 'finish', name: 'Slow-mo slipper' },
+    { id: 'pan',      kind: 'finish', name: 'Pan flip',         gift: 'finish' },
+    { id: 'paper',    kind: 'finish', name: 'Newspaper roll',   queens: 3 }
   ];
   /* ================================= */
 
@@ -814,13 +810,13 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       bar = $('clockbar'), clockEl = $('clock'), statTime = $('stat-time'), statScore = $('stat-score'),
       startCard = $('start'), endCard = $('end'), playBtn = $('btn-play'), againBtn = $('btn-again'),
       quitBtn = $('btn-quit'), soundBtn = $('btn-sound'), tpl = $('roach-tpl'), spotEl = $('spot');
-  var CARDS = ['start', 'end', 'qprep', 'path', 'book', 'diary', 'options', 'palace', 'looks'];
+  var CARDS = ['start', 'end', 'qprep', 'path', 'book', 'diary', 'options', 'looks'];
 
   var splash = $('splash');
   if (splash) $('sp-run').appendChild(tpl.content.cloneNode(true));
 
   var state = 'idle';        // idle | play | over | victory | movie
-  var mode = 'normal';       // normal | parade | queen | daily
+  var mode = 'normal';       // normal | queen | daily | endless
   var bugs = [], R = null, timeLeft = ROUND, roundLen = ROUND;
   var paused = false;
   var W = 0, H = 0, scale = 1, clock = 0, shownTime = -1, muted = false, slow = 1;
@@ -839,16 +835,19 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   /* ---------- Saved progress (one record on this device) ---------- */
   var KEY = 'roachSave';
   var d = { xp: 0, badges: {}, rounds: 0, normals: 0, total: 0, best: 0, mostSmashed: 0, room: 'kitchen', tool: 'finger',
-            finisher: 'slipper', night: false, queens: 0, qBest: 0, crowns: {}, trophy: -1, seen: {}, stars: {},
+            night: false, queens: 0, qBest: 0, crowns: {}, seen: {}, stars: {},
             daily: { date: '', best: 0 }, dailyDays: 0, peppers: {},
             story: null, shelf: [], storiesUsed: [], storyNo: 0, tries: {},
-            level: 1, runScore: 0, runHits: 0, passStreak: 0, runDone: false, bestRun: 0, lvlStars: {}, lvlHits: {} };   // level: where this game is up to
+            level: 1, runScore: 0, runHits: 0, passStreak: 0, runDone: false, bestRun: 0, lvlStars: {}, lvlHits: {},   // level: where this game is up to
+            top: 0, old: {}, v: 0 };   // top: the highest level ever passed (it opens the extras). old: extras an older save had already won
+  var hadSave = false;         // nothing is written back while the game opens unless a save was really read
   (function(){
     var s = null;
     try { s = JSON.parse(load(KEY) || 'null'); } catch (e) {}
     if (s){
-      for (var k in d) if (k in s) d[k] = s[k];
-      if (!('level' in s)) d.level = Math.min(LEVELS.length, levelOf(s.xp || 0));   // saves from before pass scores: keep the level they had
+      hadSave = true;
+      for (var k in s) d[k] = s[k];
+      if (!('level' in s)) d.level = Math.min(QUEEN_AT, levelOf(s.xp || 0));   // saves from before pass scores: keep the level they had
       return;
     }
     d.mostSmashed = parseInt(load('roachBest'), 10) || 0;      // the old best was a count of smashes
@@ -861,6 +860,31 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     });
   })();
   if (!d.equip) d.equip = { tool: d.queens ? 'golden' : 'slipper', splat: 'classic', floor: 'room' };
+  /* Saves from before the palace joined the path (levels 11 to 15) and stars became the only rating: nothing won is lost */
+  (function(){
+    if (d.v >= 2) return;
+    var q = d.queens || 0, pal = Math.min(4, d.palaceAt || 0), k;
+    d.old = { diff: d.rounds > 0, daily: d.rounds > 0, night: q >= 1, rematch: q >= 1, finish: q >= 2, endless: q >= 3 };
+    d.top = Math.max(d.top || 0, d.level - 1, q ? QUEEN_AT + (d.king ? 5 : pal) : 0);
+    for (k in (d.palStars || {})) d.lvlStars[QUEEN_AT + 1 + (+k)] = Math.max(d.lvlStars[QUEEN_AT + 1 + (+k)] || 0, d.palStars[k]);
+    if (d.runDone){                              // the Queen was beaten in this game: carry on in her palace
+      if (d.king){ d.level = LEVELS.length; }
+      else { d.level = QUEEN_AT + 1 + pal; d.runDone = false; }
+    }
+    if (d.trophy >= 1) d.badges.pep1 = d.badges.pep1 || Date.now();   // trophies became stickers
+    if (d.trophy >= 3) d.badges.pep3 = d.badges.pep3 || Date.now();
+    d.equip.finish = d.finisher || 'slipper';
+    delete d.palStars; delete d.palaceAt; delete d.helper; delete d.finisher; delete d.trophy;
+    d.v = 2;
+    if (hadSave) save(KEY, JSON.stringify(d));
+  })();
+  if (!d.equip.finish) d.equip.finish = 'slipper';
+  function has(what){                            // is this extra open yet? (GIFTS says which level opens it)
+    if (d.old && d.old[what]) return true;
+    for (var n in GIFTS) if (GIFTS[n].id === what) return d.top >= +n;
+    return false;
+  }
+  function span(){ return d.top >= QUEEN_AT || d.level > QUEEN_AT ? LEVELS.length : QUEEN_AT; }   // the palace levels stay a surprise until the Queen is beaten
   function keep(){ save(KEY, JSON.stringify(d)); }
   if (/level10/.test(location.hash) && d.level < 10){ d.level = 10; d.runDone = false; d.seen = { scout: 1, army: 1, crown: 1 }; keep(); }   // test shortcut: start at level 10
   var lvlHash = /[#&]lvl(\d+)/.exec(location.hash);   // test shortcut: #lvl6 jumps to level 6
@@ -1470,21 +1494,14 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     { id: 'cheese',  name: 'Cheese bait', short: 'Cheese', lvl: 8, reach: 1,    size: 0,   dmg: 1, does: 'Roaches crowd round the cheese: easy double smashes' },
     { id: 'hour',    name: 'Golden hour', short: 'x2',     lvl: 10, reach: 1,   size: 0,   dmg: 1, does: 'Every smash scores double' }
   ];
-  var LADDER = LEVELS.map(function(L, i){   // the path to the Queen, one rung per level
-    return { lvl: i + 1, name: L.name, note: howOf(L), unlock: L.unlock, top: !!L.queen };
-  });
+
   var MOVIE_AT = { 3: 'scout', 6: 'army', 9: 'crown' };
-  var FINISHERS = [
-    { id: 'slipper', name: 'Slow-mo slipper', queens: 1 },
-    { id: 'pan',     name: 'Pan flip',        queens: 2 },
-    { id: 'paper',   name: 'Newspaper roll',  queens: 3 }
-  ];
+
   var PEPPERS = [
     { id: 'dark',   name: 'Lights out',        how: 'You only see near your finger' },
     { id: 'nomiss', name: 'No misses allowed', how: 'Every miss costs 3 seconds' },
     { id: 'fast',   name: 'Fast Queen',        how: 'She runs 40% faster' }
   ];
-  var TROPHY = [['Bronze', '#c9824a'], ['Silver', '#d9dde3'], ['Gold', '#f6c21c'], ['Diamond', '#8fe8ff']];
   var TWISTS = [
     { id: 'gold',  name: 'Gold rush',    how: 'Every cockroach is golden' },
     { id: 'tiny',  name: 'Tiny roaches', how: 'Small and quick' },
@@ -1525,7 +1542,9 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     { id: 'qeasy',  icon: 'queen', name: 'Easy does it',  how: 'Beat the Queen on Easy' },
     { id: 'qhard',  icon: 'skull', name: 'Hard as nails', how: 'Beat the Queen on Hard' },
     { id: 'qimp',   icon: 'crown', name: 'Impossible crown', how: 'Beat the Queen on Impossible' },
-    { id: 'qgod',   icon: 'fire',  name: 'Roach god',     how: 'Beat the Queen in God mode' }
+    { id: 'qgod',   icon: 'fire',  name: 'Roach god',     how: 'Beat the Queen in God mode' },
+    { id: 'pep1',   icon: 'fire',  name: 'Spicy Queen',   how: 'Beat the Queen with a pepper on' },
+    { id: 'pep3',   icon: 'fire',  name: 'Three-pepper Queen', how: 'Beat the Queen with all 3 peppers on' }
   ];
   var LADY_SVG = '<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(50 50) rotate(90)">' +
     '<ellipse cx="2" cy="5" rx="15" ry="17" fill="#000" opacity=".25"/>' +
@@ -1553,9 +1572,9 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function levelOf(xp){ var n = 1; while (xp >= need(n + 1)) n++; return n; }
   function lv(){ return d.level; }
   function lvl(){ return LEVELS[d.level - 1]; }
-  function part(){ return (d.level - 1) / (LEVELS.length - 1); }   // how far along the levels this game is
+  function part(){ return (d.level - 1) / (span() - 1); }   // how far along the levels this game is
   function fresh(){ return d.level === 1 && !d.runScore; }        // nothing to continue
-  function isOpen(u){ return u.queens ? d.queens >= u.queens : lv() >= u.lvl; }
+  function isOpen(u){ return lv() >= u.lvl; }
   var PU_SECS = 10;          // a power-up lasts this long, once per level
   var SPRAY_PUFFS = 6;       // puffs in a can of bug spray (the difficulty changes it)
   var DIFFS = [              // spd: roach speed, goal: level goals, pu: power-up seconds, puffs: spray, qh/qg: extra Queen hits/guards, tele: Queen teleport gaps
@@ -1689,40 +1708,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     popText(x, y - 40 * scale, msg, 'gold');
     drawPower();
   }
-  /* ---------- The ladybird helper (after beating the Queen twice) ---------- */
-  function startHelper(){
-    if (!d.helper || d.queens < 2) return;
-    var el = document.createElement('div'); el.className = 'helper'; el.innerHTML = LADY_SVG + '<i class="bow"></i>';
-    field.appendChild(el);
-    R.helper = { el: el, x: W * 0.15, y: H * 0.85, a: 0, nextEat: clock + 4, prey: null };
-  }
-  function tickHelper(dt){
-    var h = R && R.helper; if (!h) return;
-    if (clock > h.nextEat && !h.prey){
-      var best = null, bd = Infinity;
-      bugs.forEach(function(r){
-        if (!r.core || hidden(r) || r.gone || r.kind === 'queen' || r.kind === 'armor') return;
-        var dd = Math.hypot(r.x - h.x, r.y - h.y); if (dd < bd){ bd = dd; best = r; }
-      });
-      h.prey = best;
-    }
-    var tx, ty, sp = 230 * scale;
-    if (h.prey && bugs.indexOf(h.prey) < 0) h.prey = null;
-    if (h.prey){ tx = h.prey.x; ty = h.prey.y; }
-    else { tx = h.x + Math.cos(h.a) * 40; ty = h.y + Math.sin(h.a) * 40; h.a += rnd(-0.3, 0.3); sp = 60 * scale; }
-    var ang = Math.atan2(ty - h.y, tx - h.x), dist = Math.hypot(tx - h.x, ty - h.y);
-    if (!h.prey) ang = h.a;
-    h.x = clampX(h.x + Math.cos(ang) * Math.min(dist, sp * dt)); h.y = clampY(h.y + Math.sin(ang) * Math.min(dist, sp * dt));
-    if (!h.prey && (h.x < 40 * scale || h.x > W - 40 * scale || h.y < 40 * scale || h.y > H - 40 * scale)) h.a = Math.atan2(H / 2 - h.y, W / 2 - h.x);
-    if (h.prey && dist < 18 * scale){            // yum
-      var r = h.prey; h.prey = null; h.nextEat = clock + rnd(3.5, 5);
-      removeBug(r); addPts(10); popText(r.x, r.y - 20 * scale, 'Yum! +10', 'gold'); snd('egg');
-      if (mode === 'queen' && r.core && R.q && R.q.stage === 1) guardDown();
-      refill();
-    }
-    h.el.style.transform = 'translate(' + (h.x - 22 * scale).toFixed(1) + 'px,' + (h.y - 22 * scale).toFixed(1) + 'px) rotate(' + ((ang * 180 / Math.PI) + 90).toFixed(0) + 'deg) scale(' + scale + ')';
-  }
-  /* ---------- Endless mode (after beating the Queen three times) ---------- */
+
+  /* ---------- Endless mode ---------- */
   function escapeTime(){ return Math.max(3.2, 8 - R.hits * 0.04); }
   function loseLife(r){
     R.lives--;
@@ -1745,7 +1732,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   $('powerbar').addEventListener('click', function(e){   // keyboard
     if (e.detail) return; var b = e.target.closest('.pu'); if (b && !b.disabled) usePower(b.getAttribute('data-id'));
   });
-  function scene(){ return mode === 'queen' ? (R && R.king ? 'royal' : 'throne') : mode === 'daily' ? 'kitchen' : mode === 'palace' ? PALACE[palIdx].room : mode === 'endless' ? 'kitchen' : lvl().room; }
+  function scene(){ return mode === 'queen' ? (R && R.king ? 'royal' : 'throne') : mode === 'daily' || mode === 'endless' ? 'kitchen' : lvl().room; }
   function qLevel(){ return d.queens + 1; }
   function roman(n){ var r = '', v = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]; v.forEach(function(p){ while (n >= p[0]){ r += p[1]; n -= p[0]; } }); return r; }
   function queenName(n){ return n <= 1 ? 'The Queen' : 'Queen ' + roman(n); }
@@ -2201,8 +2188,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     d.badges[id] = Date.now();
     if (R) R.badges.push(b);
     toast(medal(b.icon) + '<span>' + b.name + '<small>New sticker</small></span>');
-    if (id === 'parade' && !d.seen.paradeclip){ d.seen.paradeclip = 1; clipQ.push('perfect-parade'); }   // reward clips, played when the round ends
-    if (!d.seen.bookclip && BADGES.every(function(x){ return d.badges[x.id]; })){ d.seen.bookclip = 1; clipQ.push('sticker-book'); }
+        if (!d.seen.bookclip && BADGES.every(function(x){ return d.badges[x.id]; })){ d.seen.bookclip = 1; clipQ.push('sticker-book'); }
   }
 
   /* ---------- Top bar ---------- */
@@ -2238,11 +2224,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function starText(n){ return '★★★'.slice(0, n) + '☆☆☆'.slice(0, 3 - n); }
 
   /* ---------- Rounds ---------- */
-  var qCamp = false;           // is the next Queen fight level 10 of the game (true) or a rematch (false)
+  var qCamp = false;           // is the next boss fight a level of the game (true) or a rematch (false)
   function newRound(m){
     return { pu: { on: null, until: 0, used: {} }, mode: m, pts: 0, hits: 0, taps: 0, misses: 0, streak: 0, bestStreak: 0, mult: 1, golds: 0, ladies: 0, badges: [],
-             night: (m === 'normal') && d.night && d.queens > 0, twist: '', peppers: {}, dbl: false, t0: clock,
-             L: scaleL(m === 'normal' ? lvl() : m === 'palace' ? PALACE[palIdx] : null), camp: m === 'normal' || (m === 'queen' && qCamp && !kingFight),
+             night: (m === 'normal') && d.night && has('night'), twist: '', peppers: {}, dbl: false, t0: clock,
+             L: scaleL(m === 'normal' ? lvl() : null), camp: m === 'normal' || (m === 'queen' && qCamp),
              king: m === 'queen' && kingFight, marched: 0, escaped: 0 };
   }
   function every(a){ return rnd(a[0], a[1]); }
@@ -2255,12 +2241,13 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       if (!d.seen.qclip){ d.seen.qclip = 1; keep(); return playClip('queen-arrives', function(){ showQprep(true); }); }   // first time at level 10
       return showQprep(true);
     }
+    if (m === 'normal' && lvl().king){ qCamp = true; kingFight = true; m = 'queen'; }   // level 15: straight into the fight
     mode = m;
     R = newRound(m);
     kingFight = false;
     if (m === 'daily') R.twist = TWISTS[dayNum() % TWISTS.length].id;
     if (R.L && R.L.twist) R.twist = R.L.twist;
-    if (m === 'queen') PEPPERS.forEach(function(p){ R.peppers[p.id] = !!d.peppers[p.id]; });
+    if (m === 'queen' && !R.king && has('rematch')) PEPPERS.forEach(function(p){ R.peppers[p.id] = !!d.peppers[p.id]; });
     roundLen = m === 'queen' ? QUEEN_ROUND : m === 'endless' ? 99999 : ROUND;
     if (m === 'endless') R.lives = 3;
     timeLeft = roundLen; shownTime = -1; slow = 1;
@@ -2287,12 +2274,10 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     else {
       if (m === 'daily'){ var tw = TWISTS[dayNum() % TWISTS.length]; banner(tw.name, tw.how); }
       else if (m === 'endless') banner('Endless', 'Smash each roach before it gets away. 3 lives');
-      else if (m === 'palace') banner('Palace ' + (palIdx + 1) + ' of 5', R.L.name + ': get ' + fmt(R.L.goal) + ' points');
       else banner('Level ' + lv() + (DIFF().id === 'medium' ? '' : ' (' + DIFF().name + ')'), R.L.name + ': get ' + fmt(R.L.goal) + ' points');
       refill();
     }
     drawScore(); drawMult(); drawClock(); drawLevel(); drawPower(); drawLives();
-    startHelper();
     var fresh1 = powers().filter(function(u){ return !(d.puSeen || {})[u.id]; })[0];
     if (fresh1){ var r0 = R; setTimeout(function(){ if (R === r0 && state === 'play' && !R.pu.on) banner('New power-up!', 'Tap the ' + fresh1.name + ' in the bar at the bottom'); }, 2000); }
   }
@@ -2553,14 +2538,13 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     var special = !!SPECIAL[r.kind];
     var base = r.pts || PTS;
     if (r.kind === 'possum' && clock < r.deadUntil) base = 20;
-    var quick = r.core && clock - r.born < QUICK_TIME ? QUICK : 0;
     R.hits++; d.total++;
     streakUp();
-    var p = (base + quick) * R.mult * (doubleOn() ? 2 : 1) * (puOn('hour') ? 2 : 1);
+    var p = base * R.mult * (doubleOn() ? 2 : 1) * (puOn('hour') ? 2 : 1);
     addPts(p);
     stain(r.x, r.y, r.size < 1 ? 0.7 : 1, r.kind === 'disco');
     snd('squish'); if (special) snd('coin');
-    popText(r.x, r.y - 22 * scale, '+' + p + (quick ? '!' : ''), special ? 'gold' : '');
+    popText(r.x, r.y - 22 * scale, '+' + p, special ? 'gold' : '');
     if (r.kind === 'gold'){ R.golds++; earn('gold'); }
     if (r.kind === 'glow') recharge(r.x, r.y);
     earn('first');
@@ -2668,7 +2652,6 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function stopPlay(){
     state = 'over';
     if (R && R.pu) R.pu.on = null;
-    if (R && R.helper){ R.helper.el.remove(); R.helper = null; }
     puLook(null);
     drawPower();
     clearBugs();
@@ -2683,31 +2666,42 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function cell(label, val){ return '<div>' + label + '<b>' + val + '</b></div>'; }
   function acc(){ return R.taps ? Math.round(R.hits / R.taps * 100) + '%' : '-'; }
   function rewardsBox(){
-    var html = '<div class="xp"><span>Game score ' + fmt(d.runScore) + '</span><span>Level ' + lv() + ' of ' + LEVELS.length + '</span></div>' +
-      '<div class="bar"><span style="width:0"></span></div><div class="small">Hits this game: ' + fmt(d.runHits) + '</div>';
-    if (R.badges.length) html += '<div class="got">' + R.badges.map(function(b){
-      return '<span class="chip">' + medal(b.icon) + b.name + '</span>'; }).join('') + '</div>';
-    if (R.unlocked && !TOOLS.some(function(u){ return u.name === R.unlocked; })) html += '<div class="unlock">Unlocked: ' + R.unlocked + '</div>';
-    return html;
+    return '<div class="xp"><span>Game score ' + fmt(d.runScore) + '</span><span>Level ' + lv() + ' of ' + span() + '</span></div>' +
+      '<div class="bar"><span style="width:0"></span></div>';
   }
+  /* The end card shows ONE reward big: a new power-up first, then something new on the start screen, then a diary page,
+     then a sticker. Anything else won in the same round goes in a short "Also" line under the score. */
   function showEnd(o){
-    var pu = R && R.unlocked && TOOLS.filter(function(u){ return u.name === R.unlocked; })[0], nu = $('end-unlock');
-    nu.hidden = !pu;
-    $('end-diary').hidden = !o.diary;
-    if (pu) nu.innerHTML = TOOL_SVG[pu.id] + '<div><b>New power-up: ' + pu.name + '!</b>' + (pu.id === 'spray' ?
+    var pu = R && R.unlocked && TOOLS.filter(function(u){ return u.name === R.unlocked; })[0], won = [];
+    if (pu) won.push({ cls: 'newpu', short: 'power-up: ' + pu.name, html: TOOL_SVG[pu.id] + '<div><b>New power-up: ' + pu.name + '!</b>' + (pu.id === 'spray' ?
       'In a level, tap the can in the bar at the bottom: it holds ' + DIFF().puffs + ' puffs. Every tap on the floor sprays a cloud, and roaches in it choke and drop. Tap the can again to put it down and smash with your finger; your puffs are saved. A full can every level.' :
-      pu.does + '. In a level, tap it in the bar at the bottom of the screen for ' + puSecs() + ' seconds of power. It comes back every level.') + '</div>';
+      pu.does + '. In a level, tap it in the bar at the bottom of the screen for ' + puSecs() + ' seconds of power. It comes back every level.') + '</div>' });
+    if (o.gift) won.push({ cls: 'newpu gift', short: o.gift.name, html: '<span class="gi">' + ICON[o.gift.icon] + '</span><div><b>New: ' + o.gift.name + '!</b>' + o.gift.text + '</div>' });
+    if (o.diary) won.push({ cls: 'newpu newpage', short: '<button class="linkbtn" type="button" data-act="diary">a diary page</button>',
+      html: '<span class="scroll" aria-hidden="true">&#128220;</span><div><b>The Queen dropped a diary page!</b><small>See what she wrote about you</small></div><button class="linkbtn" type="button" data-act="diary">Read it</button>' });
+    var st = R ? R.badges.slice() : [], b0 = !won.length && st.shift();   // stickers: one is the headline only when nothing bigger was won
+    if (b0) won.push({ cls: 'newpu sticker', html: medal(b0.icon) + '<div><b>New sticker: ' + b0.name + '</b>' + b0.how + '</div>' });
+    var head = $('end-head'), also = $('end-also'), stars = $('end-stars'), rest = won.slice(1).map(function(w){ return w.short; });
+    if (st.length) rest.push(st.length === 1 ? 'sticker: ' + st[0].name : st.length + (b0 ? ' more stickers' : ' new stickers'));
+    head.hidden = !won.length;
+    if (won.length){ head.className = won[0].cls; head.innerHTML = won[0].html; }
+    also.hidden = !rest.length;
+    also.innerHTML = 'Also: ' + rest.join(' &middot; ');
+    stars.hidden = !o.stars;
+    stars.textContent = o.stars ? starText(o.stars) : '';
+    stars.setAttribute('aria-label', (o.stars || 0) + ' of 3 stars');
     drawPower();
     $('end-title').textContent = o.title;
     $('end-count').textContent = fmt(o.big);
     $('end-word').textContent = o.word || 'points';
     $('end-break').innerHTML = o.cells.map(function(c){ return cell(c[0], c[1]); }).join('');
+    $('end-break').style.gridTemplateColumns = 'repeat(' + o.cells.length + ',1fr)';
     $('end-rank').innerHTML = o.rank || '';
     $('end-more').textContent = o.more || '';
     var box = $('end-rewards');
     box.innerHTML = o.rewards === false ? '' : rewardsBox();
     var b = box.querySelector('.bar span');
-    if (b) setTimeout(function(){ b.style.width = Math.round(part() * 100) + '%'; }, 60);
+    if (b) setTimeout(function(){ b.style.width = Math.round((d.runDone ? 1 : part()) * 100) + '%'; }, 60);
     $('restart-row').hidden = !o.restart;
     $('btn-restart').textContent = o.restart === 'done' ? 'New game from level 1' : 'Start the game again from level 1';
     againBtn.textContent = o.again || 'Play again';
@@ -2722,6 +2716,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       try { againBtn.focus({ preventScroll: true }); } catch (e) {}
     }, 900);
   }
+  function gain(n){                              // level n is passed: the first time ever, it may open something new for good
+    var g = n > d.top ? GIFTS[n] : null;
+    d.top = Math.max(d.top, n);
+    return g || null;
+  }
   function thenMovie(then){
     var L = lv(), due = null, show = function(){ clips(then); };
     [3, 6, 9].forEach(function(n){ if (!due && L >= n && !d.seen[MOVIE_AT[n]]) due = MOVIE_AT[n]; });
@@ -2735,6 +2734,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     var bonus = d.passStreak >= 2 ? STREAK_BONUS * (d.passStreak - 1) : 0;
     d.runScore += p + bonus;
     d.runHits += R.hits;
+    d.bestRun = Math.max(d.bestRun || 0, d.runScore);
     return bonus;
   }
   function bonusLine(bonus, last){
@@ -2759,18 +2759,19 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       if (record) d.best = p;
       d.mostSmashed = Math.max(d.mostSmashed, R.hits);
       d.lvlHits[n] = Math.max(d.lvlHits[n] || 0, R.hits);
-      o.cells.push(['Stars', starText(st)]);
       if (p >= L.goal){
         var bonus = passLevel(p);
         o.diary = addPage(n);
+        o.gift = gain(n);
+        o.stars = st;
         d.lvlStars[n] = Math.max(d.lvlStars[n] || 0, st);
         d.level = Math.min(LEVELS.length, n + 1);
-        var nx = LEVELS[n];
-        R.unlocked = nx.unlock;
+        var nx = LEVELS[n], nt = TOOLS.filter(function(u){ return u.lvl === n + 1; })[0];
+        R.unlocked = nt ? nt.name : '';
         o.title = 'Level ' + n + ' passed!';
         o.rank = 'Goal ' + fmt(L.goal) + ' &#10003;' + bonusLine(bonus);
         o.more = 'Next, level ' + (n + 1) + ': ' + nx.name + '. ' + howOf(nx);
-        o.again = nx.queen ? 'Face the Queen' : 'Play level ' + (n + 1);
+        o.again = nx.queen ? 'Face the Queen' : nx.king ? 'Fight the Roach King' : 'Play level ' + (n + 1);
         o.onAgain = function(){ startRound('normal'); };
         lastShare = 'I passed level ' + n + ' of Cockroach Smash with ' + fmt(p) + ' points. Game score ' + fmt(d.runScore) + '. Beat that!';
         snd('chime', true);
@@ -2799,31 +2800,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       o.onAgain = function(){ startRound('endless'); };
       lastShare = 'I scored ' + fmt(p) + ' in Cockroach Smash Endless mode. Beat that!';
       snd('chime', record);
-    } else if (mode === 'palace'){
-      var PL = R.L, ix = palIdx, pst = starsFor(p, PL.goal);
-      o.cells.push(['Stars', starText(pst)]);
-      d.palStars = d.palStars || {};
-      if (p >= PL.goal){
-        d.palStars[ix] = Math.max(d.palStars[ix] || 0, pst);
-        if ((d.palaceAt || 0) <= ix) d.palaceAt = ix + 1;
-        var pn = PALACE[ix + 1];
-        o.title = 'Palace room ' + (ix + 1) + ' cleared!';
-        o.rank = 'Goal ' + fmt(PL.goal) + ' &#10003;';
-        o.more = 'Next: ' + pn.name + '. ' + pn.how;
-        o.again = pn.king ? 'Fight the Roach King' : 'Next palace room';
-        o.onAgain = function(){ palIdx = ix + 1; if (PALACE[palIdx].king){ kingFight = true; startRound('queen'); } else startRound('palace'); };
-        lastShare = 'I cleared ' + PL.name + " in the Queen's palace of Cockroach Smash with " + fmt(p) + ' points!';
-        snd('chime', true);
-      } else {
-        o.title = PL.name + ': not this time';
-        o.word = 'points, needed ' + fmt(PL.goal);
-        o.rank = 'Just ' + fmt(PL.goal - p) + ' more points.';
-        o.more = 'Palace rooms do not change your game. Try again as often as you like.';
-        o.again = 'Try again';
-        o.onAgain = function(){ startRound('palace'); };
-        snd('sad');
-      }
-      o.rewards = false;
+
     } else if (mode === 'daily'){
       var t = today(), tw = TWISTS[dayNum() % TWISTS.length];
       if (d.daily.date !== t){ d.daily = { date: t, best: 0 }; d.dailyDays++; }
@@ -2854,7 +2831,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (camp) failLevel();
     keep();
     showEnd({
-      title: camp ? 'Level 10 failed' : R.king ? 'The King escaped!' : 'So close!', big: q.stage === 1 ? q.max : q.hp, word: q.stage === 1 ? 'hits left (her guards held)' : (q.hp === 1 ? 'hit left' : 'hits left'),
+      title: camp ? 'Level ' + d.level + ' failed' : R.king ? 'The King escaped!' : 'So close!', big: q.stage === 1 ? q.max : q.hp, word: q.stage === 1 ? 'hits left (' + (R.king ? 'his' : 'her') + ' guards held)' : (q.hp === 1 ? 'hit left' : 'hits left'),
       cells: [['Points', fmt(R.pts)], ['Hits', R.hits], ['Accuracy', acc()], ['Guards', Math.min(q.guards, q.need) + '/' + q.need]],
       rank: bossName(q.lvl) + ' got away this time.', more: 'Use your power-ups: the frying pan counts as two hits and the bug spray slows her down.' + (camp ? ' Game score so far: ' + fmt(d.runScore) + '.' : ''),
       rewards: camp ? undefined : false, restart: camp,
@@ -2870,33 +2847,33 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     state = 'victory';
     var q = R.q, used = Math.round(QUEEN_ROUND - timeLeft), pc = 0;
     PEPPERS.forEach(function(p){ if (R.peppers[p.id]) pc++; });
-    var crowns = used <= 45 ? 3 : used <= 65 ? 2 : 1;
-    if (R.king){ d.king = (d.king || 0) + 1; d.palaceAt = PALACE.length; earn('king'); }
+    var stars = used <= 45 ? 3 : used <= 65 ? 2 : 1, n = d.level, gift = null;   // the faster the win, the more stars
+    if (R.king){ d.king = (d.king || 0) + 1; earn('king'); }
     else {
       if (!d.queens && d.equip.tool === 'slipper') d.equip.tool = 'golden';   // first win: put on the gold slipper
       d.queens++;
-      d.crowns[q.lvl] = Math.max(d.crowns[q.lvl] || 0, crowns);
-      if (pc > Math.max(0, d.trophy)) clipQ.push('trophy-' + TROPHY[pc][0].toLowerCase());   // a new, better trophy colour
-      d.trophy = Math.max(d.trophy, pc);
+      d.crowns[q.lvl] = Math.max(d.crowns[q.lvl] || 0, stars);
+      if (pc >= 1) earn('pep1');
+      if (pc >= PEPPERS.length) earn('pep3');
     }
     R.pts += 500; drawScore(true);
     d.qBest = Math.max(d.qBest, R.pts);
     if (!R.king){ earn('queen'); if (DIFF().badge){ if (DIFF().id === 'imp' && !d.badges.qimp) d.godNew = true; earn(DIFF().badge); } }
     var bonus = 0;
-    if (R.camp){                                // level 10 passed: the game is complete
+    if (R.camp){                                // a boss level passed: the Queen opens her palace, the King ends the game
       bonus = passLevel(R.pts);
-      d.lvlStars[10] = Math.max(d.lvlStars[10] || 0, crowns);
-      d.lvlHits[10] = Math.max(d.lvlHits[10] || 0, R.hits);
-      d.runDone = true;
-      d.bestRun = Math.max(d.bestRun, d.runScore);
+      d.lvlStars[n] = Math.max(d.lvlStars[n] || 0, stars);
+      d.lvlHits[n] = Math.max(d.lvlHits[n] || 0, R.hits);
+      gift = gain(n);
+      if (n >= LEVELS.length) d.runDone = true; else d.level = n + 1;
     }
     keep();
-    R.win = { used: used, crowns: crowns, pc: pc, lvl: q.lvl, bonus: bonus };
+    R.win = { used: used, stars: stars, pc: pc, lvl: q.lvl, bonus: bonus, gift: gift, n: n };
     var qx = Q.x, qy = Q.y;
     removeBug(Q); R.queen = null;
     $('qbar').hidden = true;
     popText(qx, qy - 90 * scale, '+500', 'big');
-    var f = d.finisher, fin = FINISHERS.filter(function(x){ return x.id === f && d.queens >= x.queens; })[0] || FINISHERS[0];
+    var fin = LOOKS.filter(function(x){ return x.kind === 'finish' && x.id === d.equip.finish && lookOpen(x); })[0] || { id: 'slipper' };
     whack(qx, qy, fin.id === 'pan' ? 'pan' : fin.id === 'paper' ? 'paper' : (d.equip && d.equip.tool ? d.equip.tool : 'slipper'), fin.id === 'pan' ? 'flip' : true);
     slow = 0;
     later(180, function(){ stain(qx, qy, 3.4); shake(true); snd('boom'); slow = 0.25; });
@@ -2907,7 +2884,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     later(1300, function(){
       var v = $('victory'), first = !R.king && d.queens === 1;
       field.classList.remove('lightsout');
-      $('trophy').innerHTML = trophySvg(TROPHY[pc][1]);
+      $('trophy').innerHTML = trophySvg('#f6c21c');
       var conf = '', cols = ['#f6c21c', '#e5432b', '#4f9d2e', '#3c8fd0', '#fdf6e3', '#9b4fd0'];
       for (var i = 0; i < 70; i++){
         conf += '<i style="left:' + rnd(0, 100).toFixed(1) + '%;background:' + pickOne(cols) + ';--x:' + rnd(-90, 90).toFixed(0) +
@@ -2915,7 +2892,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       }
       $('confetti').innerHTML = conf;
       $('v-title').textContent = R.king ? 'The King is beaten!' : first ? 'Kitchen cleared' : queenName(q.lvl) + ' defeated';
-      $('v-sub').textContent = R.king ? 'Palace cleared' : first ? 'Royal Exterminator' : TROPHY[pc][0] + ' trophy';
+      $('v-sub').textContent = R.king ? 'Palace cleared' : first ? 'Royal Exterminator' : starText(stars);
       $('v-skip').hidden = first;
       v.hidden = false; v.classList.remove('go'); void v.offsetWidth; v.classList.add('go');
     });
@@ -3024,7 +3001,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     d.tries = {};
   }
   function storyVars(st, n){
-    var L = LEVELS[Math.max(0, Math.min(LEVELS.length, n) - 1)];
+    var L = LEVELS[Math.max(0, Math.min(QUEEN_AT, n) - 1)];
     return { kid: st.kid, guard: st.guard, snack: st.snack, hide: st.hide, room: ROOM_NAME[L.room] || L.room };
   }
   function backfill(st, upTo){                   // pages for levels passed before this story started (older saves)
@@ -3080,14 +3057,14 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     var s = storyOf(st), fails = 0;
     backfill(st, s.pages.length);
     for (var k in (d.tries || {})) fails += d.tries[k];
-    st.secret = fillIn(s.secret, storyVars(st, LEVELS.length));
+    st.secret = fillIn(s.secret, storyVars(st, QUEEN_AT));
     st.ps = 'You smashed ' + fmt(d.runHits) + ' of us this game and scored ' + fmt(d.runScore) + '. ' +
       (fails ? 'And you failed ' + (fails === 1 ? 'once' : fails + ' times') + '. I enjoyed those bits.' : 'And you never failed once. Not even once. Unbelievable.');
     st.score = d.runScore; st.date = today();
     d.shelf = (d.shelf || []).concat([st]).slice(-12);
     return true;
   }
-  if (!d.story && !d.runDone){ newStory(); backfill(d.story, d.level - 1); keep(); }   // first time with stories: start one now
+  if (!d.story && !d.runDone && d.level <= QUEEN_AT){ newStory(); backfill(d.story, d.level - 1); if (hadSave) keep(); }   // first time with stories: start one now
 
   function pagesOf(st){
     var a = st.pages.map(function(p, i){ return { h: 'Day ' + (i + 1), t: p.t, ps: p.ps }; });
@@ -3138,7 +3115,9 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   });
   $('btn-diary').addEventListener('click', function(){ showDiary(); });
   $('btn-diary-close').addEventListener('click', function(){ var f = dv.done; dv.done = null; if (f) f(); else showStart(); });
-  $('btn-end-diary').addEventListener('click', function(){ showDiary(d.story, d.story.pages.length, function(){ showOnly('end'); }); });
+  endCard.addEventListener('click', function(e){   // "Read it" on a new diary page
+    if (e.target.closest('[data-act="diary"]')) showDiary(d.story, d.story.pages.length, function(){ showOnly('end'); });
+  });
   function showNote(then){                       // rematch wins: a short note, not part of a story
     var pg = $('diary-page');
     pg.innerHTML = '<b>A note under the throne</b>' + pickOne(NOTES) + '<span class="sig">- Her Majesty, the Queen</span>';
@@ -3184,36 +3163,32 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     showOnly('diary');
   }
   function showKingWin(){
-    var w = R.win;
-    lastShare = 'I beat the Roach King in Cockroach Smash in ' + w.used + ' seconds!';
+    var w = R.win, camp = R.camp;
+    lastShare = camp ? 'I finished all ' + LEVELS.length + ' levels of Cockroach Smash with a game score of ' + fmt(d.runScore) + '!' :
+      'I beat the Roach King in Cockroach Smash in ' + w.used + ' seconds!';
     showEnd({
-      title: 'The Roach King defeated!', big: R.pts, word: 'points',
-      cells: [['Time', w.used + 's'], ['Hits', R.hits], ['Accuracy', acc()], ['King wins', d.king]],
-      rank: 'The palace is cleared. You found the last page of the story.',
-      more: 'New sticker: King slayer. Fight him again from the palace any time.',
-      rewards: false,
-      again: 'Fight the King again', onAgain: function(){ kingFight = true; startRound('queen'); }
+      title: camp ? 'Game complete!' : 'The Roach King defeated!', big: camp ? d.runScore : R.pts, word: camp ? 'game score' : 'points', stars: w.stars,
+      cells: [['Time', w.used + 's'], ['Hits', camp ? fmt(d.runHits) : R.hits], ['Accuracy', acc()]],
+      rank: (camp ? 'You beat all ' + LEVELS.length + ' levels. Best game score: ' + fmt(d.bestRun) + bonusLine(w.bonus, true) : 'King beaten ' + d.king + (d.king === 1 ? ' time.' : ' times.')),
+      more: starHint(w.stars, 'him') + (camp ? ' Start a new game for a new story, or fight him again.' : ''),
+      gift: w.gift, rewards: false, restart: camp ? 'done' : false,
+      again: 'Fight the King again', onAgain: function(){ qCamp = false; kingFight = true; startRound('queen'); }
     });
   }
+  function starHint(n, who){ return n < 3 ? 'Beat ' + who + ' in ' + (n === 1 ? 65 : 45) + ' seconds for another star.' : 'Three stars: as fast as it gets.'; }
   function showWin(){
-    var w = R.win, crowns = '';
-    for (var i = 0; i < 3; i++) crowns += '<span class="' + (i < w.crowns ? '' : 'off') + '">♛</span>';
+    var w = R.win, camp = R.camp, nx = LEVELS[w.n], cells = [['Time', w.used + 's'], ['Hits', R.hits], ['Accuracy', acc()]];
+    if (w.pc) cells.push(['Peppers', w.pc]);
     lastShare = 'I beat ' + queenName(w.lvl) + ' in Cockroach Smash in ' + w.used + ' seconds!';
-    if (R.camp) lastShare = 'I finished all 10 levels of Cockroach Smash with a game score of ' + fmt(d.runScore) + '!';
     showEnd({
-      title: R.camp ? 'Game complete!' : queenName(w.lvl) + ' defeated!', big: R.camp ? d.runScore : R.pts, word: R.camp ? 'game score' : 'points',
-      cells: [['Time', w.used + 's'], ['Hits', R.camp ? fmt(d.runHits) : R.hits], ['Accuracy', acc()], ['Trophy', TROPHY[w.pc][0]]],
-      rank: '<span class="crowns">' + crowns + '</span><br>' + (w.crowns < 3 ? 'Beat her in ' + (w.crowns === 1 ? 65 : 45) + ' seconds for another crown.' : 'Three crowns. Royal Exterminator!') +
-        (R.camp ? bonusLine(w.bonus, true) + '<br>Best game score: ' + fmt(d.bestRun) : ''),
-      more: 'She will be back, stronger: ' + queenName(w.lvl + 1) + '. New: ' + unlockedNow(w.lvl),
-      rewards: false, restart: R.camp ? 'done' : false,
-      again: 'Fight ' + queenName(w.lvl + 1), onAgain: function(){ showQprep(false); }
+      title: camp ? (w.lvl > 1 ? queenName(w.lvl) : 'The Queen') + ' is beaten!' : queenName(w.lvl) + ' defeated!', big: R.pts, word: 'points', stars: w.stars,
+      cells: cells,
+      rank: starHint(w.stars, 'her') + (camp ? bonusLine(w.bonus) : ''),
+      more: camp ? 'Next, level ' + (w.n + 1) + ': ' + nx.name + '. ' + howOf(nx) : 'She will be back, stronger: ' + queenName(w.lvl + 1) + '.',
+      gift: w.gift, rewards: camp ? undefined : false,
+      again: camp ? 'Play level ' + (w.n + 1) : 'Fight ' + queenName(w.lvl + 1),
+      onAgain: camp ? function(){ startRound('normal'); } : function(){ showQprep(false); }
     });
-  }
-  function unlockedNow(n){
-    if (n === 1) return "The Queen's palace (5 bonus levels), the gold slipper look, Night Infestation, secret roaches, more Queens.";
-    var f = FINISHERS.filter(function(x){ return x.queens === n; })[0];
-    return f ? 'finishing move: ' + f.name + '.' : 'a tougher Queen and a new story ending.';
   }
 
   /* ---------- Story cartoons ---------- */
@@ -3365,13 +3340,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     showStart();
     drawScore(); drawMult(); drawClock(); drawLevel();
   }
-  function pickerHTML(list, cur, face, extra){
-    return list.map(function(u){
-      var ok = isOpen(u);
-      return '<button type="button" data-id="' + u.id + '" aria-pressed="' + (u.id === cur) + '"' + (ok ? '' : ' disabled') + '>' +
-        face(u) + u.name + (ok ? (extra ? extra(u) : '') : '<small>' + (u.queens ? (u.queens === 1 ? 'Beat the Queen' : 'Beat ' + u.queens + ' Queens') : 'Level ' + u.lvl) + '</small>') + '</button>';
-    }).join('');
-  }
+
   function setDiff(id){            // each difficulty keeps its own records
     if (id === 'god') d.godNew = false;
     var old = DIFF().id; if (old === id) return;
@@ -3387,48 +3356,51 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     $('diff').innerHTML = DIFFS.filter(function(x){ return !x.locked || d.badges.qimp; }).map(function(x){ return '<button type="button" role="radio" class="' + x.id + '" data-id="' + x.id + '" aria-checked="' + (x === df) + '">' + x.name + '</button>'; }).join('');
     $('diff-how').textContent = df.how + '.';
     if (d.godNew){ $('diff-how').innerHTML = '<b class="godnew">God mode unlocked! You beat the Queen on Impossible. God mode is twice as hard: dare to try?</b>'; }
-    $('pu-how').textContent = 'In a level, tap a power-up in the bar at the bottom: ' + df.pu + ' seconds of power (the spray has ' + df.puffs + ' puffs), ' + (df.one ? 'one power-up a level.' : 'once every level.');
-    var L = lv(), lev = lvl(), got = Object.keys(d.badges).length;
-    $('start-lvl').textContent = d.runDone ? 'Game complete! Game score ' + fmt(d.runScore) + ', ' + fmt(d.runHits) + ' hits' :
-      'Level ' + L + ' of ' + LEVELS.length + ': ' + lev.name;
+    $('diff').hidden = $('diff-how').hidden = !(d.rounds > 0 || d.top > 0 || d.old.diff);   // a first-time player just sees Play
+    var L = lv(), lev = lvl(), N = span(), got = Object.keys(d.badges).length, list = powers();
+    $('start-lvl').textContent = d.runDone ? 'Game complete! Game score ' + fmt(d.runScore) : 'Level ' + L + ' of ' + N + ': ' + lev.name;
     $('start-bar').style.width = Math.round((d.runDone ? 1 : part()) * 100) + '%';
-    var t = d.runDone ? 'You beat all 10 levels. Start a new game to beat your game score, or fight the Queen again.' :
+    var t = d.runDone ? 'You beat all ' + LEVELS.length + ' levels. Start a new game for a new story and a better game score.' :
       howOf(lev) + (lev.goal ? '<br><span class="goal">Goal: <b>' + fmt(goalOf(lev)) + ' points</b> in 60 seconds</span>' : '');
     if (!d.runDone && d.passStreak >= 1) t += '<br><span class="fire">&#128293; ' + d.passStreak + (d.passStreak === 1 ? ' level' : ' levels') + ' passed without failing</span>';
     $('nextup').innerHTML = t;
-    playBtn.textContent = d.runDone ? 'New game' : fresh() ? 'Play' : lev.queen ? 'Continue: the Queen' : 'Continue: level ' + L;
+    playBtn.textContent = d.runDone ? 'New game' : fresh() ? 'Play' : lev.queen ? 'Continue: the Queen' : lev.king ? 'Continue: the Roach King' : 'Continue: level ' + L;
     var nb = $('btn-new');
     nb.hidden = fresh() || d.runDone;
     nb.textContent = 'New game (back to level 1)'; nb.removeAttribute('data-sure');
+    /* The extra modes turn up one at a time as levels are passed (GIFTS) */
     var tw = TWISTS[dayNum() % TWISTS.length];
+    $('btn-daily').hidden = !has('daily');
     $('daily-what').textContent = tw.name + (d.daily.date === today() ? ', best ' + fmt(d.daily.best) : ', new today');
-    var qb = $('btn-queen');
-    qb.disabled = !d.queens;
+    $('btn-queen').hidden = !has('rematch');
     $('queen-label').textContent = queenName(qLevel());
-    $('queen-what').textContent = qb.disabled ? 'Rematches after level 10' : 'Rematch, beaten ' + d.queens + (d.queens === 1 ? ' time' : ' times');
-    $('btn-palace').hidden = !d.queens;
-    $('palace-what').textContent = d.king ? 'Cleared! King beaten ' + d.king + 'x' : 'Room ' + (Math.min(d.palaceAt || 0, 4) + 1) + ' of 5';
-    $('pick-tool').innerHTML = pickerHTML(TOOLS.filter(function(u){ return u.id !== 'finger'; }), '', function(u){ return TOOL_SVG[u.id]; },
-      function(u){ return '<small>' + u.does + '</small>'; });
-    drawPower();
-    $('night-row').hidden = !d.queens;
-    $('helper-row').hidden = d.queens < 2; $('helper').checked = !!d.helper;
-    $('btn-endless').hidden = d.queens < 3;
+    $('queen-what').textContent = 'Rematch, beaten ' + d.queens + (d.queens === 1 ? ' time' : ' times');
+    $('btn-endless').hidden = !has('endless');
     $('endless-what').textContent = d.endlessBest ? 'Best ' + fmt(d.endlessBest) : 'No timer, 3 lives';
-    $('diary-link').hidden = !hasDiary();
+    $('modes').hidden = !has('daily') && !has('rematch') && !has('endless');
+    /* Only the power-ups won so far in this game: the rest are on the path */
+    $('pu-h').hidden = $('pick-tool').hidden = $('pu-how').hidden = !list.length;
+    $('pick-tool').innerHTML = list.map(function(u){
+      return '<button type="button" aria-pressed="false">' + TOOL_SVG[u.id] + u.name + '<small>' + u.does + '</small></button>';
+    }).join('');
+    $('pu-how').textContent = 'In a level, tap a power-up in the bar at the bottom: ' + df.pu + ' seconds of power' + (isOpen(TOOLS[2]) ? ' (the spray has ' + df.puffs + ' puffs), ' : ', ') + (df.one ? 'one power-up a level.' : 'once every level.');
+    drawPower();
+    $('night-row').hidden = !has('night');
     $('night').checked = !!d.night;
+    $('btn-path').textContent = N > QUEEN_AT ? 'Path to the King' : 'Path to the Queen';
+    $('book-link').hidden = !got;
+    $('btn-book').textContent = 'Sticker book (' + got + '/' + BADGES.length + ')';
+    $('looks-link').hidden = !LOOKS.some(function(u){ return (u.stars || u.queens || u.king || u.gift) && lookOpen(u); });
+    $('diary-link').hidden = !hasDiary();
     var bits = [];
-    if (d.runScore && !d.runDone) bits.push('Game score so far ' + fmt(d.runScore) + ' (' + fmt(d.runHits) + ' hits)');
-    if (d.bestRun) bits.push('best game ' + fmt(d.bestRun));
-    if (d.best) bits.push('best level ' + fmt(d.best) + ' points');
-    if (bits.length) bits[0] = bits[0].charAt(0).toUpperCase() + bits[0].slice(1);
-    $('start-best').textContent = bits.length ? bits.join(', ') + '. ' + got + ' of ' + BADGES.length + ' stickers.' :
-      'Tap a cockroach to smash it. Score the goal in 60 seconds to pass each level. Cockroaches hide under furniture: tap it to scare them out.';
+    if (d.runScore && !d.runDone) bits.push('Game score so far ' + fmt(d.runScore));
+    if (d.bestRun && (d.runDone || d.bestRun > d.runScore)) bits.push((bits.length ? 'best' : 'Best') + ' game ' + fmt(d.bestRun));
+    $('start-best').textContent = bits.length ? bits.join(', ') + '.' :
+      fresh() ? 'Tap a cockroach to smash it. Score the goal in 60 seconds to pass each level. Cockroaches hide under furniture: tap it to scare them out.' : '';
     setScene(d.runDone ? 'kitchen' : lev.room);
     showOnly('start');
   }
   $('night').addEventListener('change', function(){ d.night = this.checked; keep(); showStart(); });
-  $('helper').addEventListener('change', function(){ d.helper = this.checked; keep(); });
   $('btn-endless').addEventListener('click', function(){ startRound('endless'); });
   $('btn-new').addEventListener('click', function(){       // two taps, so a slip can't wipe a game
     var b = this;
@@ -3441,17 +3413,21 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     newGame();
   });
 
+  function prizeOf(n){                           // what passing level n wins
+    var t = TOOLS.filter(function(u){ return u.lvl === n + 1; })[0];
+    return t ? t.name + ' power-up' : n === QUEEN_AT ? "The Queen's palace and the Gold slipper look" : GIFTS[n] ? GIFTS[n].name : '';
+  }
   function showPath(){
-    var L = d.runDone ? LEVELS.length + 1 : lv();
-    $('path-sub').textContent = (d.runDone ? 'You finished all 10 levels. ' : 'You are on level ' + lv() + '. ') +
-      'Reach each goal in 60 seconds to go up a level. Game score: ' + fmt(d.runScore) + ', ' + fmt(d.runHits) + ' hits.';
-    $('ladder').innerHTML = LADDER.map(function(u){
-      var cls = u.top ? 'top' : u.lvl < L ? 'done' : u.lvl === L ? 'now' : '';
-      if (u.top && L === QUEEN_AT) cls += ' now';
-      var g = goalOf(LEVELS[u.lvl - 1]), st = d.lvlStars[u.lvl];
-      return '<li class="' + cls + '"><b>' + u.lvl + '</b><span>' + u.name + (u.lvl < L ? ' ✓' : '') +
-        (st ? '<span class="stars">' + (u.top ? '♛♛♛'.slice(0, st) : starText(st)) + '</span>' : '') +
-        '<small>' + (g ? 'Goal ' + fmt(g) + '. ' : '') + (d.lvlHits[u.lvl] ? 'Most hits: ' + d.lvlHits[u.lvl] + '. ' : '') + u.note + (u.unlock ? ' Unlocks: ' + u.unlock + '.' : '') + '</small></span></li>';
+    var L = d.runDone ? LEVELS.length + 1 : lv(), N = span();
+    $('path-title').textContent = N > QUEEN_AT ? 'Path to the King' : 'Path to the Queen';
+    $('path-sub').textContent = (d.runDone ? 'You finished all ' + N + ' levels. ' : 'You are on level ' + lv() + ' of ' + N + '. ') +
+      'Reach each goal in 60 seconds to go up a level. Game score: ' + fmt(d.runScore) + '.';
+    $('ladder').innerHTML = LEVELS.slice(0, N).map(function(lev, i){
+      var n = i + 1, boss = lev.queen || lev.king, cls = (boss ? 'top ' : '') + (n < L ? 'done' : n === L ? 'now' : ''),
+          g = goalOf(lev), st = d.lvlStars[n], prize = prizeOf(n);
+      return '<li class="' + cls + '"><b>' + n + '</b><span>' + lev.name + (n < L ? ' ✓' : '') +
+        (st ? '<span class="stars">' + starText(st) + '</span>' : '') +
+        '<small>' + (g ? 'Goal ' + fmt(g) + '. ' : '') + (d.lvlHits[n] ? 'Most hits: ' + d.lvlHits[n] + '. ' : '') + howOf(lev) + (prize ? ' <em class="prize">Prize: ' + prize + '.</em>' : '') + '</small></span></li>';
     }).join('');
     showOnly('path');
   }
@@ -3469,23 +3445,16 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     qCamp = camp === true;
     var q = qLevel();
     state = state === 'play' ? state : 'idle';
-    $('qprep-title').textContent = (qCamp ? 'Level 10: ' : '') + queenName(q);
+    $('qprep-title').textContent = (qCamp ? 'Level ' + lv() + ': ' : '') + queenName(q);
     $('qprep-text').textContent = (q === 1 ? 'Smash ' + qGuards(q) + ' guards, then chase her down: ' + qHits(q) + ' hits in 90 seconds. She dashes and lays eggs. ' :
-      'She is back, stronger and faster: ' + qHits(q) + ' hits and ' + qGuards(q) + ' guards. ') + TRICKS;
-    $('peppers').innerHTML = '<p class="small">Add challenges for a better trophy. Each one is a pepper.</p>' + PEPPERS.map(function(p){
+      'She is back, stronger and faster: ' + qHits(q) + ' hits and ' + qGuards(q) + ' guards. ') + TRICKS + ' Beat her fast for 3 stars.';
+    /* Peppers come with the rematches (GIFTS): no extra choices on the first fights */
+    $('peppers').innerHTML = !has('rematch') ? '' : '<p class="small">Want it harder? Each challenge is a pepper. There is a sticker for winning with one, and another for all three.</p>' + PEPPERS.map(function(p){
       return '<label><input type="checkbox" data-id="' + p.id + '"' + (d.peppers[p.id] ? ' checked' : '') + '><span>&#127798; ' + p.name + '<small>' + p.how + '</small></span></label>';
     }).join('');
-    $('qprep-trophy').textContent = 'Trophy: 0 peppers Bronze, 1 Silver, 2 Gold, 3 Diamond.' + (d.trophy >= 0 ? ' Your best: ' + TROPHY[d.trophy][0] + '.' : '');
-    var fins = FINISHERS.filter(isOpen);
-    if (!fins.some(function(f){ return f.id === d.finisher; })) d.finisher = 'slipper';
-    $('pick-finish').innerHTML = d.queens ? '<h3 style="width:100%">Finishing move</h3>' + pickerHTML(FINISHERS, d.finisher, function(u){ return TOOL_SVG[u.id]; }) : '';
     showOnly('qprep');
   }
   $('peppers').addEventListener('change', function(e){ var id = e.target.getAttribute('data-id'); if (id){ d.peppers[id] = e.target.checked; keep(); } });
-  $('pick-finish').addEventListener('click', function(e){
-    var b = e.target.closest('button'); if (!b || b.disabled) return;
-    d.finisher = b.getAttribute('data-id'); keep(); showQprep(qCamp);
-  });
 
   function share(){ shareText(lastShare || 'Cockroach Smash: how many can you smash in a minute?'); }
   function shareText(text){
@@ -3499,22 +3468,9 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   playBtn.addEventListener('click', function(){ if (d.runDone) newGame(); else startRound('normal'); });
   $('btn-daily').addEventListener('click', function(){ startRound('daily'); });
   $('btn-queen').addEventListener('click', function(){ showQprep(false); });
-  function showPalace(){
-    var at = Math.min(d.palaceAt || 0, PALACE.length - 1), stars = d.palStars || {};
-    $('palace-sub').textContent = d.king ? 'Palace cleared! Replay any room, or fight the King again.' :
-      'A bonus world for Queen beaters: 4 rooms, then the Roach King. Your power-ups come with you.';
-    $('palace-list').innerHTML = PALACE.map(function(L, i){
-      var done = i < (d.palaceAt || 0), open = i <= at;
-      return '<li class="' + (done ? 'done' : i === at ? 'now' : 'locked') + '"><button type="button" class="linkbtn" data-i="' + i + '"' + (open ? '' : ' disabled') + '>' +
-        '<b>' + (i + 1) + '. ' + L.name + '</b></button><small>' + (L.king ? 'Boss fight' : 'Goal ' + fmt(goalOf(L))) + (stars[i] ? ' ' + starText(stars[i]) : '') + (open ? '' : ' (locked)') + '</small></li>';
-    }).join('');
-    palIdx = at;
-    $('btn-palace-go').textContent = PALACE[palIdx].king ? 'Fight the Roach King' : 'Play: ' + PALACE[palIdx].name;
-    showOnly('palace');
-  }
-  $('btn-palace').addEventListener('click', showPalace);
-  function allStars(){ var n = 0, k; for (k in d.lvlStars) n += d.lvlStars[k]; for (k in (d.palStars || {})) n += d.palStars[k]; return n; }
-  function lookOpen(u){ return u.stars ? allStars() >= u.stars : u.queens ? d.queens >= u.queens : u.king ? (d.king || 0) >= u.king : true; }
+
+  function allStars(){ var n = 0, k; for (k in d.lvlStars) n += d.lvlStars[k]; return n; }
+  function lookOpen(u){ return u.stars ? allStars() >= u.stars : u.queens ? d.queens >= u.queens : u.king ? (d.king || 0) >= u.king : u.gift ? has(u.gift) : true; }
   var LOOK_FACE = {
     classic:  '<span class="sw" style="background:radial-gradient(circle,#5a3a12 40%,#6b4a14 41% 55%,transparent 56%)"></span>',
     confetti: '<span class="sw" style="background:conic-gradient(#e5432b 0 20%,#f6c21c 0 40%,#4f9d2e 0 60%,#3c8fd0 0 80%,#9b4fd0 0)"></span>',
@@ -3525,13 +3481,14 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   };
   function lookPicker(kind){
     return LOOKS.filter(function(u){ return u.kind === kind; }).map(function(u){
-      var ok = lookOpen(u), need = u.stars ? u.stars + ' stars' : u.queens ? (u.queens === 1 ? 'Beat the Queen' : 'Beat ' + u.queens + ' Queens') : 'Beat the King';
+      var ok = lookOpen(u), need = u.stars ? u.stars + ' stars' : u.queens ? (u.queens === 1 ? 'Beat the Queen' : 'Beat ' + u.queens + ' Queens') : u.gift ? 'Pass level 13' : 'Beat the King';
       return '<button type="button" data-id="' + u.id + '" data-kind="' + kind + '" aria-pressed="' + (d.equip[kind] === u.id) + '"' + (ok ? '' : ' disabled') + '>' +
-        (kind === 'tool' ? TOOL_SVG[u.id] : LOOK_FACE[u.id]) + u.name + (ok ? '' : '<small>' + need + '</small>') + '</button>';
+        (kind === 'tool' || kind === 'finish' ? TOOL_SVG[u.id] : LOOK_FACE[u.id]) + u.name + (ok ? '' : '<small>' + need + '</small>') + '</button>';
     }).join('');
   }
   function showLooks(){
-    ['tool', 'splat', 'floor'].forEach(function(k){ $('looks-' + k).innerHTML = lookPicker(k); });
+    ['tool', 'splat', 'floor', 'finish'].forEach(function(k){ $('looks-' + k).innerHTML = lookPicker(k); });
+    $('looks-finish-h').hidden = $('looks-finish').hidden = !has('finish');   // finishing moves come with level 13
     showOnly('looks');
   }
   function drawTheme(){ $('theme').className = 'theme ' + (d.equip.floor || 'room'); }
@@ -3541,15 +3498,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     var b = e.target.closest('button[data-kind]'); if (!b || b.disabled) return;
     d.equip[b.getAttribute('data-kind')] = b.getAttribute('data-id'); keep(); drawTheme(); showLooks();
   });
-  $('btn-palace-back').addEventListener('click', showStart);
-  $('palace-list').addEventListener('click', function(e){
-    var b = e.target.closest('button'); if (!b || b.disabled) return;
-    palIdx = +b.getAttribute('data-i');
-    $('btn-palace-go').textContent = PALACE[palIdx].king ? 'Fight the Roach King' : 'Play: ' + PALACE[palIdx].name;
-  });
-  $('btn-palace-go').addEventListener('click', function(){
-    if (PALACE[palIdx].king){ kingFight = true; startRound('queen'); } else startRound('palace');
-  });
+
   $('btn-restart').addEventListener('click', newGame);
   $('btn-fight').addEventListener('click', function(){ kingFight = false; startRound('queen'); });
   $('btn-qback').addEventListener('click', showStart);
@@ -3656,7 +3605,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       }
       if (timeLeft <= 0){ timeLeft = 0; finish(); return; }
       drawClock();
-      tickSpecials(); tickLevel(); tickQueen(); tickShadow(dt); tickPower(); tickHelper(dt);
+      tickSpecials(); tickLevel(); tickQueen(); tickShadow(dt); tickPower();
     }
     var i, r;
     for (i = bugs.length - 1; i >= 0; i--){           // bugs that run out of time
@@ -3682,7 +3631,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     for (i = 0; i < bugs.length; i++) place(bugs[i]);
   }
 
-  if (/debug/.test(location.hash)) window.roachDebug = { earn: function(id){ earn(id); }, clipQ: function(){ return clipQ; }, diary: { add: addPage, finish: finishStory, show: showDiary, fresh: newStory, afterWin: afterWin }, endRound: function(){ finish(); }, movie: playMovie, d: d, start: startRound, menu: menu, music: function(){ return mus && { id: mus.t.id, i: mus.i, state: mus.ac.state, gain: mus.out.gain.value }; }, fading: function(){ return dying && { id: dying.t.id, gain: dying.out.gain.value }; }, tracks: TRACKS, bugs: function(){ return bugs; }, R: function(){ return R; }, clock: function(){ return clock; },
+  if (/debug/.test(location.hash)) window.roachDebug = { win: function(){ victory(R.queen); }, bugs: function(){ return bugs; }, hidden: hidden, round: function(){ return R; }, state: function(){ return state; }, earn: function(id){ earn(id); }, clipQ: function(){ return clipQ; }, diary: { add: addPage, finish: finishStory, show: showDiary, fresh: newStory, afterWin: afterWin }, endRound: function(){ finish(); }, movie: playMovie, d: d, start: startRound, menu: menu, music: function(){ return mus && { id: mus.t.id, i: mus.i, state: mus.ac.state, gain: mus.out.gain.value }; }, fading: function(){ return dying && { id: dying.t.id, gain: dying.out.gain.value }; }, tracks: TRACKS, bugs: function(){ return bugs; }, R: function(){ return R; }, clock: function(){ return clock; },
     render: function(id, secs){                  // test: play a tune into a silent buffer, report errors and loudness
       var t = trackOf(id), spb = 60 / t.bpm, ac = new OfflineAudioContext(1, 44100 * secs, 44100), out = ac.createGain(), errs = [];
       out.gain.value = MUSIC_MAX; out.connect(ac.destination); noiseBuf = null; jingleBuf = null;
