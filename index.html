@@ -1624,7 +1624,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function fresh(){ return d.level === 1 && !d.runScore; }        // nothing to continue
   function isOpen(u){ return lv() >= u.lvl || (mode === 'endless' && state === 'play' && !!R); }   // Endless comes after every power-up is earned, so it has them all
   var PU_SECS = 10;          // a power-up lasts this long, once per level
-  var DBL_SECS = 2;          // a double smash while a power-up is on adds this many seconds to it
+  var DBL_SECS = 2;          // a double smash while a power-up is on adds this many seconds to it (not to the cheese)
+  var CHEESE_SECS = 6;       // the cheese bait lasts this long at most, and double smashes don't extend it
   var SPRAY_PUFFS = 6;       // puffs in a can of bug spray (the difficulty changes it)
   var DIFFS = [              // spd: roach speed, goal: level goals, pu: power-up seconds, puffs: spray, qh/qg: extra Queen hits/guards, tele: Queen teleport gaps
     { id: 'easy',   name: 'Easy',       spd: 0.75, goal: 0.6, pu: 15, puffs: 8, qh: -3, qg: -4, tele: 1.5, how: 'Slower roaches, lower goals, longer power-ups', badge: 'qeasy' },
@@ -1640,8 +1641,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function goalOf(L){ return L && L.goal ? Math.max(50, Math.round(L.goal * DIFF().goal / 50) * 50) : 0; }
   function scaleL(L){ if (!L) return L; var c = {}; for (var k in L) c[k] = L[k]; c.goal = goalOf(L); return c; }
   function howOf(L){ return L.queen ? L.how.replace('12 guards', qGuards(1) + ' guards').replace('10 times', qHits(1) + ' times') : L.how; }
-  function puSecs(id){            // how long a power-up lasts; the cheese has its own time in Endless
-    if (id === 'cheese' && mode === 'endless') return ENDLESS_CHEESE;
+  function puSecs(id){            // how long a power-up lasts; the cheese is short on every difficulty, and has its own time in Endless
+    if (id === 'cheese') return mode === 'endless' ? ENDLESS_CHEESE : Math.min(CHEESE_SECS, DIFF().pu);
     return DIFF().pu;
   }
   function puNext(id){ return (R && R.pu && R.pu.bank && R.pu.bank[id]) || puSecs(id); }   // Endless: seconds saved up on a power-up by glowing roaches
@@ -1649,7 +1650,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (R && R.pu && R.pu.on && clock < R.pu.until) return TOOLS.filter(function(x){ return x.id === R.pu.on; })[0];
     return TOOLS[0];
   }
-  function puOn(id){ return !!(R && R.pu && R.pu.on === id && clock < R.pu.until); }
+  /* The cheese sits on the floor on its own clock (R.pu.cheeseUntil), so another power-up can be picked up and used while it is out. */
+  function puOn(id){
+    if (id === 'cheese') return !!(R && R.pu && clock < R.pu.cheeseUntil);
+    return !!(R && R.pu && R.pu.on === id && clock < R.pu.until);
+  }
   function powers(){ return TOOLS.filter(function(u){ return u.id !== 'finger' && isOpen(u); }); }
   function drawPower(){          // the bar at the bottom: power-ups to tap during a level
     var bar = $('powerbar'), list = powers(), playing = state === 'play' && R && R.pu;
@@ -1657,7 +1662,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     var seen = d.puSeen || {};
     bar.classList.toggle('many', list.length > 3);
     bar.innerHTML = '<span class="pbh">' + (playing ? 'Tap for ' + puSecs() + ' s' : 'Power-ups') + '</span>' + list.map(function(u){
-      var st = playing ? (R.pu.on === u.id ? 'on' : R.pu.used[u.id] ? 'used' : 'ready') : 'idle';
+      var st = playing ? (R.pu.on === u.id || (u.id === 'cheese' && puOn('cheese')) ? 'on' : R.pu.used[u.id] ? 'used' : 'ready') : 'idle';
       var usedTxt = u.id === 'cheese' && playing && cheeseCounting() ? '<b class="secs">' + R.row + '/' + CHEESE_ROW + '</b>' : 'Used';
       return '<button type="button" class="pu ' + st + (seen[u.id] ? '' : ' isnew') + '" data-id="' + u.id + '"' + (st === 'used' || st === 'idle' ? ' disabled' : '') +
         ' aria-label="' + u.name + ': ' + u.does + ', ' + puNext(u.id) + ' seconds"><i class="fill"></i>' + TOOL_SVG[u.id] +
@@ -1671,16 +1676,20 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       banner('Spray put down', R.pu.puffs + ' puffs left: tap the can to pick it up');
       drawPower(); return;
     }
-    if (R.pu.on && R.pu.on !== 'spray') R.pu.used[R.pu.on] = true;   // switching ends the one running (the can just gets put down)
-    R.pu.on = id;
     var secs = puNext(id);
     if (R.pu.bank) delete R.pu.bank[id];
-    if (id === 'spray'){
-      R.pu.until = Infinity;                     // the can runs on puffs, not seconds
-      var again = R.pu.puffs > 0;
-      if (!again) R.pu.puffs = DIFF().puffs;
-      if (again){ banner('Spray picked up', R.pu.puffs + ' puffs left'); snd('pu', id); puLook(id); drawPower(); return; }
-    } else { R.pu.until = clock + secs; R.pu.used[id] = true; }
+    if (id === 'cheese'){                        // the cheese goes down beside whatever is in your hand, and that keeps working
+      R.pu.cheeseUntil = clock + secs; R.pu.used[id] = true;
+    } else {
+      if (R.pu.on && R.pu.on !== 'spray') R.pu.used[R.pu.on] = true;   // switching ends the one running (the can just gets put down)
+      R.pu.on = id;
+      if (id === 'spray'){
+        R.pu.until = Infinity;                     // the can runs on puffs, not seconds
+        var again = R.pu.puffs > 0;
+        if (!again) R.pu.puffs = DIFF().puffs;
+        if (again){ banner('Spray picked up', R.pu.puffs + ' puffs left'); snd('pu', id); puLook(id); drawPower(); return; }
+      } else { R.pu.until = clock + secs; R.pu.used[id] = true; }
+    }
     R.puTook = R.puTook || {}; R.puTook[id] = 1;          // for the Queen's diary
     if (DIFF().one) powers().forEach(function(u){ if (u.id !== id) R.pu.used[u.id] = true; });   // Impossible: one power-up a level
     d.puSeen = d.puSeen || {};
@@ -1689,13 +1698,14 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     var u = TOOLS.filter(function(x){ return x.id === id; })[0];
     banner(u.name + '!', id === 'spray' ? DIFF().puffs + ' puffs. Tap the can again to stop' : u.does + ' for ' + secs + ' seconds');
     snd('pu', id);
-    puLook(id);
     if (id === 'cheese') dropCheese();
+    puLook(id === 'cheese' ? R.pu.on : id);
     drawPower();
   }
-  function puLook(id){            // a screen tint while a power-up runs
-    var t = $('putint'); t.className = 'putint' + (id ? ' ' + id : '');
-    if (id !== 'cheese' && R && R.cheese){
+  function puLook(id){            // a screen tint while a power-up runs (the cheese has its own, and both can show)
+    var t = $('putint'), ch = puOn('cheese');
+    t.className = 'putint' + (ch ? ' cheese' : '') + (id && id !== 'cheese' ? ' ' + id : '');
+    if (!ch && R && R.cheese){
       if (mode === 'endless') cheeseGone(R.cheese);
       R.cheese.el.remove(); R.cheese = null;
     }
@@ -1764,10 +1774,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (clock > R.glowAt){ R.glowAt = Infinity; makeBug('glow', { life: 6, speed: 1.5, pts: 25 }); banner('Glowing roach!', 'Smash it to recharge a power-up'); }
   }
   function recharge(x, y){
-    var back = powers().filter(function(u){ return R.pu.used[u.id] && R.pu.on !== u.id; }).pop(), msg;
+    var back = powers().filter(function(u){ return R.pu.used[u.id] && R.pu.on !== u.id && !(u.id === 'cheese' && puOn('cheese')); }).pop(), msg;
     if (back){ delete R.pu.used[back.id]; msg = back.name + ' recharged!'; }
     else if (R.pu.on === 'spray'){ R.pu.puffs += 2; msg = 'Spray +2 puffs!'; }
     else if (R.pu.on){ R.pu.until += 5; msg = 'Power-up +5 seconds!'; }
+    else if (puOn('cheese')){ R.pu.cheeseUntil += 5; msg = 'Power-up +5 seconds!'; }
     else { addPts(100); msg = '+100 points'; }
     popText(x, y - 40 * scale, msg, 'gold');
     drawPower();
@@ -1791,7 +1802,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function aimNow(){ var a = R.last, n = 0; for (var i = 0; i < a.length; i++) if (a[i]) n++; return a.length ? n / a.length : 1; }
   function mmss(t){ t = Math.floor(t); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
   function cheeseCounting(){     // is the run of hits toward an extra cheese being counted right now?
-    return mode === 'endless' && !!R && !!R.last && clock - R.t0 >= ENDLESS_FREE && !!R.pu.used.cheese && R.pu.on !== 'cheese' && !R.cheeseSpot;
+    return mode === 'endless' && !!R && !!R.last && clock - R.t0 >= ENDLESS_FREE && !!R.pu.used.cheese && !puOn('cheese') && !R.cheeseSpot;
   }
   function cheeseGone(c){        // the cheese is finished: remember the spot and the roaches still crowded round it
     var rad = 130 * scale;
@@ -1807,7 +1818,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       else R.pu.puffs = (R.pu.puffs > 0 || R.pu.on === 'spray' ? R.pu.puffs : DIFF().puffs) + 2;
       msg = 'Spray +2 puffs!';
     } else {
-      if (R.pu.on === u.id && clock < R.pu.until) R.pu.until += GLOW_SECS;
+      if (u.id === 'cheese' && puOn('cheese')) R.pu.cheeseUntil += GLOW_SECS;     // the cheese has its own clock
+      else if (R.pu.on === u.id && clock < R.pu.until) R.pu.until += GLOW_SECS;
       else if (R.pu.used[u.id]){ delete R.pu.used[u.id]; R.pu.bank[u.id] = GLOW_SECS; }
       else R.pu.bank[u.id] = puNext(u.id) + GLOW_SECS;
       msg = u.name + ' +' + GLOW_SECS + ' seconds!';
@@ -1865,8 +1877,14 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function drawLives(){ if (mode === 'endless' && R){ R.shownT = -1; R.aimKey = ''; tickEndless(); } }
   function tickPower(){           // count down the one running
     tickGlow();
-    if (!R || !R.pu || !R.pu.on) return;
-    var b = $('powerbar').querySelector('.pu.on'), left = R.pu.until - clock;
+    if (!R || !R.pu) return;
+    if (R.pu.cheeseUntil){                       // the cheese counts down on its own
+      var cb = $('powerbar').querySelector('.pu.on[data-id="cheese"]'), cl = R.pu.cheeseUntil - clock;
+      if (cl <= 0){ R.pu.cheeseUntil = 0; snd('thud'); puLook(R.pu.on); drawPower(); }
+      else if (cb){ cb.querySelector('.secs').textContent = Math.ceil(cl); cb.querySelector('.fill').style.height = Math.min(100, cl / puSecs('cheese') * 100) + '%'; }
+    }
+    if (!R.pu.on) return;
+    var b = $('powerbar').querySelector('.pu.on[data-id="' + R.pu.on + '"]'), left = R.pu.until - clock;
     if (left <= 0){ R.pu.on = null; snd('thud'); puLook(null); drawPower(); return; }
     if (b){ b.querySelector('.secs').textContent = R.pu.on === 'spray' ? R.pu.puffs : Math.ceil(left); b.querySelector('.fill').style.height = (R.pu.on === 'spray' ? R.pu.puffs / DIFF().puffs * 100 : Math.min(100, left / puSecs(R.pu.on) * 100)) + '%'; }
   }
@@ -2390,7 +2408,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   /* ---------- Rounds ---------- */
   var qCamp = false;           // is the next boss fight a level of the game (true) or a rematch (false)
   function newRound(m){
-    return { pu: { on: null, until: 0, used: {} }, mode: m, pts: 0, hits: 0, taps: 0, misses: 0, streak: 0, bestStreak: 0, mult: 1, golds: 0, ladies: 0, badges: [],
+    return { pu: { on: null, until: 0, cheeseUntil: 0, used: {} }, mode: m, pts: 0, hits: 0, taps: 0, misses: 0, streak: 0, bestStreak: 0, mult: 1, golds: 0, ladies: 0, badges: [],
              night: (m === 'normal') && d.night && has('night'), twist: '', peppers: {}, dbl: false, t0: clock,
              L: scaleL(m === 'normal' ? lvl() : null), camp: m === 'normal' || (m === 'queen' && qCamp),
              king: m === 'queen' && kingFight, marched: 0, escaped: 0 };
@@ -2748,7 +2766,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     var bonus = 50 * (n - 1) * R.mult; addPts(bonus); R.dbls = (R.dbls || 0) + 1;
     var msg = '+' + bonus + ' points';
     if (R.pu){
-      if (R.pu.on === 'spray'){ R.pu.puffs += 3; msg = 'Spray +3 puffs!'; }
+      if (puOn('cheese')){ /* the cheese already makes doubles easy: points only, no extra time for it or for the power-up in your hand */ }
+      else if (R.pu.on === 'spray'){ R.pu.puffs += 3; msg = 'Spray +3 puffs!'; }
       else if (R.pu.on && clock < R.pu.until){ R.pu.until += DBL_SECS; msg = 'Power-up +' + DBL_SECS + ' seconds!'; }
       else {
         var back = powers().filter(function(u){ return R.pu.used[u.id]; }).pop();   // the best one used comes back
@@ -2839,7 +2858,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   var lastShare = '';
   function stopPlay(){
     state = 'over';
-    if (R && R.pu) R.pu.on = null;
+    if (R && R.pu){ R.pu.on = null; R.pu.cheeseUntil = 0; }
     puLook(null);
     drawPower();
     clearBugs();
