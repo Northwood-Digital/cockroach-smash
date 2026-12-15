@@ -2,7 +2,7 @@
 var CACHE = 'cockroach-smash-v15';
 var FILES = ['./index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png',
   './videos/queen-arrives.mp4', './videos/kitchen-cleared.mp4',
-  './videos/trophy-silver.mp4', './videos/trophy-gold.mp4', './videos/trophy-diamond.mp4', './videos/perfect-parade.mp4', './videos/sticker-book.mp4'];
+  './videos/sticker-book.mp4'];
 
 self.addEventListener('install', function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(FILES); }).then(function(){ return self.skipWaiting(); }));
