@@ -149,6 +149,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 
   <section class="card" id="start">
     <h1>Cockroach Smash</h1>
+    <button class="feature" id="btn-endless" type="button"><span class="ftag">Featured</span><b>Endless mode</b><small>No clock. Smash until your aim slips.</small><small class="fbest" id="endless-what"></small></button>
     <p class="startlvl" id="start-lvl"></p>
     <div class="minibar"><span id="start-bar"></span></div>
     <p class="nextup" id="nextup"></p>
@@ -160,7 +161,6 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <div class="modes" id="modes" hidden>
       <button class="mode" id="btn-daily" type="button" hidden><b>Daily challenge</b><small id="daily-what"></small></button>
       <button class="mode queen" id="btn-queen" type="button" hidden><b id="queen-label">The Queen</b><small id="queen-what"></small></button>
-      <button class="mode endless" id="btn-endless" type="button" hidden><b>Endless</b><small id="endless-what"></small></button>
     </div>
     <h3 class="pick-h" id="pu-h" hidden>Your power-ups</h3>
     <div class="picker info" id="pick-tool" aria-label="Power-ups"></div>
@@ -522,6 +522,17 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .mode{flex:1 1 40%;max-width:180px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);line-height:1.15}
 .mode b{font-size:15px}.mode small{font-size:12px;font-weight:500}
 .mode.queen{background:#5b2a4a;color:var(--hazard)}
+.feature{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;max-width:340px;margin:0 auto 18px;padding:12px 14px 10px;
+  border:3px solid var(--ink);border-radius:10px;background:#2b1b3d;color:var(--hazard);line-height:1.15;box-shadow:0 4px 0 var(--ink);transition:transform .08s;animation:fglow 2.4s ease-in-out infinite}
+.feature b{font:400 26px/1 var(--display);letter-spacing:.05em;text-transform:uppercase}
+.feature small{font-size:13px;font-weight:600;color:var(--paper)}
+.feature .fbest{font-weight:500;opacity:.8}
+.feature .ftag{position:absolute;top:-10px;left:12px;background:var(--tomato);color:#fff;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:999px}
+.feature:hover{transform:translateY(-2px)}
+.feature:active{transform:translateY(2px);box-shadow:0 2px 0 var(--ink)}
+@keyframes fglow{50%{box-shadow:0 4px 0 var(--ink),0 0 22px rgba(229,67,43,.75)}}
+@media (prefers-reduced-motion:reduce){.feature{animation:none}}
+@media (max-height:430px){.feature{padding:6px 10px;margin-bottom:8px}.feature b{font-size:20px}}
 .mode:disabled{opacity:.55;cursor:default;border-style:dashed}
 .picker{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 8px}
 .picker button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:62px;padding:6px 6px 4px;border:2px solid var(--ink);border-radius:8px;
@@ -813,7 +824,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     11: { id: 'night',   icon: 'eye',   name: 'Night Infestation',  text: 'Faster roaches and new kinds. Switch it on from the start screen.' },
     12: { id: 'rematch', icon: 'fire',  name: 'Queen rematches',    text: 'Fight a stronger Queen any time from the start screen, and add peppers to make her harder.' },
     13: { id: 'finish',  icon: 'bolt',  name: 'Finishing moves',    text: 'Choose how you finish off the Queen. The Pan flip is waiting in Looks.' },
-    14: { id: 'endless', icon: 'clock', name: 'Endless mode',       text: 'No time limit: play for as long as your aim holds. It is on the start screen now.' },
+    /* 14 had Endless mode; it is open to everyone now, featured on the start screen */
     15: { id: 'disco',   icon: 'crown', name: 'Disco floor',        text: 'A new floor to smash on. Put it on in Looks.' }
   };
   /* Looks to collect: they change how things look, never how hard the game is */
@@ -3600,9 +3611,10 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     $('btn-queen').hidden = !has('rematch');
     $('queen-label').textContent = queenName(qLevel());
     $('queen-what').textContent = 'Rematch, beaten ' + d.queens + (d.queens === 1 ? ' time' : ' times');
-    $('btn-endless').hidden = !has('endless');
-    $('endless-what').textContent = d.endlessBest ? 'Best ' + fmt(d.endlessBest) : 'No time limit';
-    $('modes').hidden = !has('daily') && !has('rematch') && !has('endless');
+    /* Endless is featured at the top of the start card and open to everyone (Padre asked) */
+    $('endless-what').textContent = d.endlessBest ? 'Your best ' + fmt(d.endlessBest) : '';
+    $('endless-what').hidden = !d.endlessBest;
+    $('modes').hidden = !has('daily') && !has('rematch');
     /* Only the power-ups won so far in this game: the rest are on the path */
     $('pu-h').hidden = $('pick-tool').hidden = $('pu-how').hidden = !list.length;
     $('pick-tool').innerHTML = list.map(function(u){
