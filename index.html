@@ -149,6 +149,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 
   <section class="card" id="start">
     <h1>Cockroach Smash</h1>
+    <button class="feature" id="btn-endless" type="button"><span class="ftag">Featured</span><b>Endless mode</b><small>No clock. Smash until your aim slips.</small><small class="fbest" id="endless-what"></small></button>
     <p class="startlvl" id="start-lvl"></p>
     <div class="minibar"><span id="start-bar"></span></div>
     <p class="nextup" id="nextup"></p>
@@ -160,7 +161,6 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <div class="modes" id="modes" hidden>
       <button class="mode" id="btn-daily" type="button" hidden><b>Daily challenge</b><small id="daily-what"></small></button>
       <button class="mode queen" id="btn-queen" type="button" hidden><b id="queen-label">The Queen</b><small id="queen-what"></small></button>
-      <button class="mode endless" id="btn-endless" type="button" hidden><b>Endless</b><small id="endless-what"></small></button>
     </div>
     <h3 class="pick-h" id="pu-h" hidden>Your power-ups</h3>
     <div class="picker info" id="pick-tool" aria-label="Power-ups"></div>
@@ -485,6 +485,13 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .qbar i{display:block;height:12px;margin:5px 0 3px;border-radius:6px;background:#3a2a1d;overflow:hidden;border:2px solid #000}
 .qbar i span{display:block;height:100%;width:100%;background:linear-gradient(#d23,#911);transition:width .25s}
 .qbar small{font-size:13px;opacity:.85}
+.qbar.aim i span{background:linear-gradient(#7e5,#3a2)}
+.qbar.aim.low i span{background:linear-gradient(#f43,#b11)}
+.qbar.warn{animation:qwarn .5s ease-in-out infinite alternate}
+.qbar.warn small{color:#ffd21f;font-weight:700;opacity:1}
+@keyframes qwarn{to{opacity:.45}}
+.field.aimwarn{box-shadow:inset 0 0 0 8px var(--tomato);animation:aimwarn .5s ease-in-out infinite alternate}
+@keyframes aimwarn{to{box-shadow:inset 0 0 0 8px rgba(229,67,43,0)}}
 .qbar.heal i span{animation:qheal .6s}
 @keyframes qheal{0%,40%{background:linear-gradient(#7e5,#3a2);filter:brightness(1.6)}}
 
@@ -515,6 +522,17 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .mode{flex:1 1 40%;max-width:180px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);line-height:1.15}
 .mode b{font-size:15px}.mode small{font-size:12px;font-weight:500}
 .mode.queen{background:#5b2a4a;color:var(--hazard)}
+.feature{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;max-width:340px;margin:0 auto 18px;padding:12px 14px 10px;
+  border:3px solid var(--ink);border-radius:10px;background:#2b1b3d;color:var(--hazard);line-height:1.15;box-shadow:0 4px 0 var(--ink);transition:transform .08s;animation:fglow 2.4s ease-in-out infinite}
+.feature b{font:400 26px/1 var(--display);letter-spacing:.05em;text-transform:uppercase}
+.feature small{font-size:13px;font-weight:600;color:var(--paper)}
+.feature .fbest{font-weight:500;opacity:.8}
+.feature .ftag{position:absolute;top:-10px;left:12px;background:var(--tomato);color:#fff;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:999px}
+.feature:hover{transform:translateY(-2px)}
+.feature:active{transform:translateY(2px);box-shadow:0 2px 0 var(--ink)}
+@keyframes fglow{50%{box-shadow:0 4px 0 var(--ink),0 0 22px rgba(229,67,43,.75)}}
+@media (prefers-reduced-motion:reduce){.feature{animation:none}}
+@media (max-height:430px){.feature{padding:6px 10px;margin-bottom:8px}.feature b{font-size:20px}}
 .mode:disabled{opacity:.55;cursor:default;border-style:dashed}
 .picker{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 8px}
 .picker button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:62px;padding:6px 6px 4px;border:2px solid var(--ink);border-radius:8px;
@@ -806,7 +824,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     11: { id: 'night',   icon: 'eye',   name: 'Night Infestation',  text: 'Faster roaches and new kinds. Switch it on from the start screen.' },
     12: { id: 'rematch', icon: 'fire',  name: 'Queen rematches',    text: 'Fight a stronger Queen any time from the start screen, and add peppers to make her harder.' },
     13: { id: 'finish',  icon: 'bolt',  name: 'Finishing moves',    text: 'Choose how you finish off the Queen. The Pan flip is waiting in Looks.' },
-    14: { id: 'endless', icon: 'clock', name: 'Endless mode',       text: 'No timer and 3 lives. It is on the start screen now.' },
+    /* 14 had Endless mode; it is open to everyone now, featured on the start screen */
     15: { id: 'disco',   icon: 'crown', name: 'Disco floor',        text: 'A new floor to smash on. Put it on in Looks.' }
   };
   /* Looks to collect: they change how things look, never how hard the game is */
@@ -1604,7 +1622,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function lvl(){ return LEVELS[d.level - 1]; }
   function part(){ return (d.level - 1) / (span() - 1); }   // how far along the levels this game is
   function fresh(){ return d.level === 1 && !d.runScore; }        // nothing to continue
-  function isOpen(u){ return lv() >= u.lvl; }
+  function isOpen(u){ return lv() >= u.lvl || (mode === 'endless' && state === 'play' && !!R); }   // Endless comes after every power-up is earned, so it has them all
   var PU_SECS = 10;          // a power-up lasts this long, once per level
   var DBL_SECS = 2;          // a double smash while a power-up is on adds this many seconds to it (not to the cheese)
   var CHEESE_SECS = 6;       // the cheese bait lasts this long at most, and double smashes don't extend it
@@ -1623,7 +1641,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function goalOf(L){ return L && L.goal ? Math.max(50, Math.round(L.goal * DIFF().goal / 50) * 50) : 0; }
   function scaleL(L){ if (!L) return L; var c = {}; for (var k in L) c[k] = L[k]; c.goal = goalOf(L); return c; }
   function howOf(L){ return L.queen ? L.how.replace('12 guards', qGuards(1) + ' guards').replace('10 times', qHits(1) + ' times') : L.how; }
-  function puSecs(id){ return id === 'cheese' ? Math.min(CHEESE_SECS, DIFF().pu) : DIFF().pu; }   // how long a power-up lasts; the cheese is short on every difficulty
+  function puSecs(id){            // how long a power-up lasts; the cheese is short on every difficulty, and has its own time in Endless
+    if (id === 'cheese') return mode === 'endless' ? ENDLESS_CHEESE : Math.min(CHEESE_SECS, DIFF().pu);
+    return DIFF().pu;
+  }
+  function puNext(id){ return (R && R.pu && R.pu.bank && R.pu.bank[id]) || puSecs(id); }   // Endless: seconds saved up on a power-up by glowing roaches
   function tool(){             // the finger, unless a power-up is running
     if (R && R.pu && R.pu.on && clock < R.pu.until) return TOOLS.filter(function(x){ return x.id === R.pu.on; })[0];
     return TOOLS[0];
@@ -1641,9 +1663,10 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     bar.classList.toggle('many', list.length > 3);
     bar.innerHTML = '<span class="pbh">' + (playing ? 'Tap for ' + puSecs() + ' s' : 'Power-ups') + '</span>' + list.map(function(u){
       var st = playing ? (R.pu.on === u.id || (u.id === 'cheese' && puOn('cheese')) ? 'on' : R.pu.used[u.id] ? 'used' : 'ready') : 'idle';
+      var usedTxt = u.id === 'cheese' && playing && cheeseCounting() ? '<b class="secs">' + R.row + '/' + CHEESE_ROW + '</b>' : 'Used';
       return '<button type="button" class="pu ' + st + (seen[u.id] ? '' : ' isnew') + '" data-id="' + u.id + '"' + (st === 'used' || st === 'idle' ? ' disabled' : '') +
-        ' aria-label="' + u.name + ': ' + u.does + ', ' + puSecs(u.id) + ' seconds"><i class="fill"></i>' + TOOL_SVG[u.id] +
-        '<span>' + (st === 'used' ? 'Used' : (st === 'on' || (st === 'ready' && u.id === 'spray' && R.pu.puffs > 0)) ? (u.id === 'spray' ? '<b class="secs">' + R.pu.puffs + '</b> left' : '<b class="secs">' + puSecs(u.id) + '</b> s') : u.short) + '</span></button>';
+        ' aria-label="' + u.name + ': ' + u.does + ', ' + puNext(u.id) + ' seconds"><i class="fill"></i>' + TOOL_SVG[u.id] +
+        '<span>' + (st === 'used' ? usedTxt : (st === 'on' || (st === 'ready' && u.id === 'spray' && R.pu.puffs > 0)) ? (u.id === 'spray' ? '<b class="secs">' + R.pu.puffs + '</b> left' : '<b class="secs">' + puNext(u.id) + '</b> s') : u.short) + '</span></button>';
     }).join('');
   }
   function usePower(id){
@@ -1653,8 +1676,10 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       banner('Spray put down', R.pu.puffs + ' puffs left: tap the can to pick it up');
       drawPower(); return;
     }
+    var secs = puNext(id);
+    if (R.pu.bank) delete R.pu.bank[id];
     if (id === 'cheese'){                        // the cheese goes down beside whatever is in your hand, and that keeps working
-      R.pu.cheeseUntil = clock + puSecs(id); R.pu.used[id] = true;
+      R.pu.cheeseUntil = clock + secs; R.pu.used[id] = true;
     } else {
       if (R.pu.on && R.pu.on !== 'spray') R.pu.used[R.pu.on] = true;   // switching ends the one running (the can just gets put down)
       R.pu.on = id;
@@ -1663,7 +1688,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
         var again = R.pu.puffs > 0;
         if (!again) R.pu.puffs = DIFF().puffs;
         if (again){ banner('Spray picked up', R.pu.puffs + ' puffs left'); snd('pu', id); puLook(id); drawPower(); return; }
-      } else { R.pu.until = clock + puSecs(id); R.pu.used[id] = true; }
+      } else { R.pu.until = clock + secs; R.pu.used[id] = true; }
     }
     R.puTook = R.puTook || {}; R.puTook[id] = 1;          // for the Queen's diary
     if (DIFF().one) powers().forEach(function(u){ if (u.id !== id) R.pu.used[u.id] = true; });   // Impossible: one power-up a level
@@ -1671,7 +1696,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (id === 'spray' && !d.puSeen.spray){ var r1 = R; setTimeout(function(){ if (R === r1 && puOn('spray')) banner('Want your finger back?', 'Tap the spray can again to put it down. Your puffs are saved'); }, 3500); }
     d.puSeen[id] = 1; keep();
     var u = TOOLS.filter(function(x){ return x.id === id; })[0];
-    banner(u.name + '!', id === 'spray' ? DIFF().puffs + ' puffs. Tap the can again to stop' : u.does + ' for ' + puSecs(id) + ' seconds');
+    banner(u.name + '!', id === 'spray' ? DIFF().puffs + ' puffs. Tap the can again to stop' : u.does + ' for ' + secs + ' seconds');
     snd('pu', id);
     if (id === 'cheese') dropCheese();
     puLook(id === 'cheese' ? R.pu.on : id);
@@ -1680,7 +1705,10 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function puLook(id){            // a screen tint while a power-up runs (the cheese has its own, and both can show)
     var t = $('putint'), ch = puOn('cheese');
     t.className = 'putint' + (ch ? ' cheese' : '') + (id && id !== 'cheese' ? ' ' + id : '');
-    if (!ch && R && R.cheese){ R.cheese.el.remove(); R.cheese = null; }
+    if (!ch && R && R.cheese){
+      if (mode === 'endless') cheeseGone(R.cheese);
+      R.cheese.el.remove(); R.cheese = null;
+    }
   }
   function dropCheese(){           // a wedge of cheese on an open bit of floor
     if (R.cheese) R.cheese.el.remove();
@@ -1736,8 +1764,13 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     return false;
   }
   function tickGlow(){             // a glowing green roach turns up once a level: smash it to recharge a power-up
-    if (!R || !R.pu || !powers().length || mode === 'endless') return;
-    if (!R.glowAt) R.glowAt = clock + rnd(12, 35);
+    if (!R || !R.pu || !powers().length) return;
+    if (!R.glowAt) R.glowAt = clock + (mode === 'endless' ? every(GLOW_EVERY) : rnd(12, 35));
+    if (clock > R.glowAt && mode === 'endless'){           // Endless: one keeps turning up, and each is worth 5 seconds on a power-up
+      R.glowAt = clock + every(GLOW_EVERY); makeBug('glow', { life: 6, speed: 1.5, pts: 25 });
+      if (!R.glowTold){ R.glowTold = true; banner('Glowing roach!', '+' + GLOW_SECS + ' s on a power-up if you hit it'); }
+      return;
+    }
     if (clock > R.glowAt){ R.glowAt = Infinity; makeBug('glow', { life: 6, speed: 1.5, pts: 25 }); banner('Glowing roach!', 'Smash it to recharge a power-up'); }
   }
   function recharge(x, y){
@@ -1753,13 +1786,95 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 
   /* ---------- Endless mode ---------- */
   function escapeTime(){ return Math.max(3.2, 8 - R.hits * 0.04); }
-  function loseLife(r){
-    R.lives--;
-    popText(r.x, r.y - 20 * scale, 'Got away!', 'bad'); snd('lost'); streakLost();
-    drawLives();
-    if (R.lives <= 0) finish();
+  function gotAway(r){ popText(r.x, r.y - 20 * scale, 'Got away!', 'bad'); snd('lost'); streakLost(); }   // Endless: it only breaks the multiplier
+  /* Endless has no time limit and no lives. The first minute is free play. After it, the game stops when fewer than
+     20% of the last 20 taps were on target, or when no cockroach has been hit for 10 seconds. The bar at the top of the
+     floor shows the aim and flashes a warning near the end, and Stop ends a run and keeps its score.
+     After the free minute, 5 hits in a row earn another cheese; the count starts again only once that cheese is gone and
+     the roaches round it have moved off. A glowing roach turns up now and then: each one hit is 5 seconds on a power-up. */
+  var ENDLESS_FREE = 60, AIM_TAPS = 20, AIM_MIN = 0.2;
+  var AIM_WARN = 0.25;         // the warning flashes when the aim is this low (the game ends under AIM_MIN)
+  var IDLE_SECS = 10;          // no hit for this long after the free minute: the cockroaches got away
+  var ENDLESS_CHEESE = 8;      // the cheese lasts this long in Endless
+  var CHEESE_ROW = 5;          // hits in a row that earn an extra cheese
+  var GLOW_EVERY = [18, 30];   // seconds between glowing roaches in Endless
+  var GLOW_SECS = 5;           // what one is worth, on a power-up picked at random
+  function aimNow(){ var a = R.last, n = 0; for (var i = 0; i < a.length; i++) if (a[i]) n++; return a.length ? n / a.length : 1; }
+  function mmss(t){ t = Math.floor(t); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
+  function cheeseCounting(){     // is the run of hits toward an extra cheese being counted right now?
+    return mode === 'endless' && !!R && !!R.last && clock - R.t0 >= ENDLESS_FREE && !!R.pu.used.cheese && !puOn('cheese') && !R.cheeseSpot;
   }
-  function drawLives(){ if (mode === 'endless'){ timeEl.textContent = ['', '\u2665', '\u2665\u2665', '\u2665\u2665\u2665'][Math.max(0, R.lives)]; } }
+  function cheeseGone(c){        // the cheese is finished: remember the spot and the roaches still crowded round it
+    var rad = 130 * scale;
+    R.cheeseSpot = { x: c.x, y: c.y, at: clock, crowd: bugs.filter(function(r){ return r.kind !== 'lady' && Math.hypot(r.x - c.x, r.y - c.y) < rad; }) };
+    R.row = 0;
+  }
+  function boost(x, y){          // a glowing roach in Endless: 5 more seconds on a power-up picked at random
+    var list = powers(), u = list[Math.floor(Math.random() * list.length)], msg;
+    if (!u) return;
+    R.pu.bank = R.pu.bank || {};
+    if (u.id === 'spray'){                       // the can runs on puffs, so it gets 2 of those
+      if (R.pu.used.spray){ delete R.pu.used.spray; R.pu.puffs = 2; }
+      else R.pu.puffs = (R.pu.puffs > 0 || R.pu.on === 'spray' ? R.pu.puffs : DIFF().puffs) + 2;
+      msg = 'Spray +2 puffs!';
+    } else {
+      if (u.id === 'cheese' && puOn('cheese')) R.pu.cheeseUntil += GLOW_SECS;     // the cheese has its own clock
+      else if (R.pu.on === u.id && clock < R.pu.until) R.pu.until += GLOW_SECS;
+      else if (R.pu.used[u.id]){ delete R.pu.used[u.id]; R.pu.bank[u.id] = GLOW_SECS; }
+      else R.pu.bank[u.id] = puNext(u.id) + GLOW_SECS;
+      msg = u.name + ' +' + GLOW_SECS + ' seconds!';
+    }
+    popText(x, y - 40 * scale, msg, 'gold');
+    banner(msg);   // Endless: a glowing roach's bonus is announced like any power-up
+    drawPower();
+  }
+  function tapped(ok){                         // every tap in Endless: on target or not
+    if (mode !== 'endless' || !R || !R.last || state !== 'play') return;
+    R.last.push(!!ok); if (R.last.length > AIM_TAPS) R.last.shift();
+    if (cheeseCounting()){
+      R.row = ok ? (R.row || 0) + 1 : 0;
+      if (R.row >= CHEESE_ROW){
+        R.row = 0; delete R.pu.used.cheese;
+        banner('Extra cheese!', CHEESE_ROW + ' hits in a row. Tap the cheese'); snd('coin');
+      }
+      drawPower();
+    }
+    tickEndless();
+  }
+  function tickEndless(){
+    if (mode !== 'endless' || !R || !R.last || state !== 'play') return;
+    var t = clock - R.t0, free = t < ENDLESS_FREE, aim = aimNow(), full = R.last.length >= AIM_TAPS, pc = Math.round(aim * 100);
+    if (Math.floor(t) !== R.shownT){ R.shownT = Math.floor(t); timeEl.textContent = mmss(t); }
+    if (!free && !R.freeOver){ R.freeOver = true; R.row = 0; R.tipAt = clock + 3.5; banner('Free minute over', 'Aim under 20% ends the game'); drawPower(); }
+    if (R.tipAt && clock > R.tipAt){ R.tipAt = 0; banner('Cheese reward', CHEESE_ROW + ' hits in a row: an extra cheese'); }
+    var s = R.cheeseSpot;
+    if (s){                                      // wait for the roaches that were at the cheese to move off
+      var rad = 130 * scale;
+      s.crowd = s.crowd.filter(function(r){ return bugs.indexOf(r) >= 0 && Math.hypot(r.x - s.x, r.y - s.y) < rad; });
+      if (!s.crowd.length || clock - s.at > 8){ R.cheeseSpot = null; R.row = 0; drawPower(); }
+    }
+    var left = IDLE_SECS - (clock - Math.max(R.lastHit || 0, R.t0 + ENDLESS_FREE));    // seconds left to hit something
+    if (!free && left <= 0){ R.endWhy = 'away'; banner('The cockroaches got away!'); snd('lost'); finish(); return; }
+    var hurry = !free && left <= 5, low = full && aim <= AIM_WARN;
+    if (hurry && !R.hurried){ R.hurried = true; banner('Hit a cockroach!', 'Or they all get away in 5 seconds'); snd('lost'); }
+    if (!hurry) R.hurried = false;
+    if (low && !R.warned){ R.warned = true; banner('Warning!', 'Aim at ' + pc + '%. Under 20% ends the game'); snd('lost'); }
+    if (!low) R.warned = false;
+    var key = (free ? 'f' + Math.ceil(ENDLESS_FREE - t) : 'a') + '/' + pc + '/' + R.last.length + '/' + (hurry ? Math.ceil(left) : '') + (low ? 'w' : '');
+    if (key !== R.aimKey){
+      R.aimKey = key;
+      $('qhp').style.width = pc + '%';
+      $('qbar').classList.toggle('low', aim < 0.35);
+      $('qbar').classList.toggle('warn', low || hurry);
+      field.classList.toggle('aimwarn', low || hurry);
+      $('qinfo').textContent = hurry ? 'Hit a cockroach in ' + Math.ceil(left) + ' s or they get away!' :
+        low ? 'Warning! Aim at ' + pc + '%. ' + (free ? 'Free play: ' + Math.ceil(ENDLESS_FREE - t) + ' s' : 'Under 20% ends the game') :
+        (R.last.length ? pc + '% of your last ' + R.last.length + (R.last.length === 1 ? ' tap' : ' taps') + ' on target. ' : '') +
+        (free ? 'Free play: ' + Math.ceil(ENDLESS_FREE - t) + ' s' : 'Under 20% ends the game');
+    }
+    if (!free && full && aim < AIM_MIN){ R.endWhy = 'aim'; R.endAim = R.last.filter(function(x){ return x; }).length; finish(); }
+  }
+  function drawLives(){ if (mode === 'endless' && R){ R.shownT = -1; R.aimKey = ''; tickEndless(); } }
   function tickPower(){           // count down the one running
     tickGlow();
     if (!R || !R.pu) return;
@@ -2277,7 +2392,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     multEl.className = 'mult' + (m >= 4 ? ' x4' : m === 3 ? ' x3' : '');
   }
   function drawClock(){
-    if (mode === 'endless' && R && state === 'play'){ bar.style.transform = 'scaleX(1)'; return; }
+    if (mode === 'endless' && R){ bar.style.transform = 'scaleX(1)'; return; }   // Endless shows the time played, not a countdown
     var s = Math.ceil(timeLeft), low = state === 'play' && s <= 10;
     if (s !== shownTime){
       shownTime = s;
@@ -2316,14 +2431,15 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (R.L && R.L.twist) R.twist = R.L.twist;
     if (m === 'queen' && !R.king && has('rematch')) PEPPERS.forEach(function(p){ R.peppers[p.id] = !!d.peppers[p.id]; });
     roundLen = m === 'queen' ? QUEEN_ROUND : m === 'endless' ? 99999 : ROUND;
-    if (m === 'endless') R.lives = 3;
+    if (m === 'endless') R.last = [];           // the last 20 taps: on target or not
+    quitBtn.textContent = m === 'endless' ? 'Stop' : 'Quit';
     timeLeft = roundLen; shownTime = -1; slow = 1;
     state = 'play';
     clearMarks(); clearBugs();
     CARDS.forEach(function(c){ $(c).hidden = true; });
     quitBtn.hidden = false;
     setScene(scene());
-    field.classList.remove('dark', 'last10');
+    field.classList.remove('dark', 'last10', 'aimwarn');
     field.classList.toggle('night', R.night || !!(R.L && R.L.dusk));
     field.classList.toggle('lightsout', R.twist === 'dark' || !!R.peppers.dark);
     moveSpot(W / 2, H / 2);
@@ -2340,7 +2456,10 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (m === 'queen') queenStart();
     else {
       if (m === 'daily'){ var tw = TWISTS[dayNum() % TWISTS.length]; banner(tw.name, tw.how); }
-      else if (m === 'endless') banner('Endless', 'Smash each roach before it gets away. 3 lives');
+      else if (m === 'endless'){
+        banner('Endless', 'No time limit. Make every tap count');
+        $('qname').textContent = 'Your aim'; $('qbar').classList.add('aim'); $('qbar').hidden = false;
+      }
       else banner('Level ' + lv() + (DIFF().id === 'medium' ? '' : ' (' + DIFF().name + ')'), R.L.name + ': get ' + fmt(R.L.goal) + ' points');
       refill();
     }
@@ -2467,7 +2586,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     R.queen.pauseUntil = Infinity;
     R.queen.el.classList.add('shield');
     if (R.king) R.queen.el.classList.add('king');
-    $('qbar').hidden = false;
+    $('qbar').hidden = false; $('qbar').classList.remove('aim', 'low', 'warn');
     $('qname').textContent = bossName(q);
     drawQueen();
     banner(bossName(q), R.king ? 'Smash his guards first' : 'Smash her guards first');
@@ -2611,19 +2730,19 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       r.hp -= tool().dmg;
       r.el.classList.add('cracked');
       r.el.querySelector('.cracks').innerHTML = '<svg viewBox="0 0 100 100" style="width:100%;height:100%"><g stroke="#fff" stroke-width="3" fill="none">' + CRACK_SVG[3] + '</g></svg>';
-      snd('clang'); popText(r.x, r.y - 22 * scale, 'Crack!');
+      snd('clang'); popText(r.x, r.y - 22 * scale, 'Crack!'); R.lastHit = clock;
       r.a = Math.atan2(r.y - py, r.x - px) + rnd(-0.4, 0.4); r.startleUntil = clock + 0.6; r.pauseUntil = 0;
       return;
     }
     if (r.kind === 'egg'){
-      removeBug(r); R.hits++; streakUp();
+      removeBug(r); R.hits++; R.lastHit = clock; streakUp();
       var pe = 20 * R.mult * (puOn('hour') ? 2 : 1); addPts(pe); popText(r.x, r.y - 20, '+' + pe); snd('egg');
       return;
     }
     var special = !!SPECIAL[r.kind];
     var base = r.pts || PTS;
     if (r.kind === 'possum' && clock < r.deadUntil) base = 20;
-    R.hits++; d.total++;
+    R.hits++; d.total++; R.lastHit = clock;
     streakUp();
     var p = base * R.mult * (doubleOn() ? 2 : 1) * (puOn('hour') ? 2 : 1);
     addPts(p);
@@ -2631,7 +2750,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     snd('squish'); if (special) snd('coin');
     popText(r.x, r.y - 22 * scale, '+' + p, special ? 'gold' : '');
     if (r.kind === 'gold'){ R.golds++; earn('gold'); }
-    if (r.kind === 'glow') recharge(r.x, r.y);
+    if (r.kind === 'glow'){ if (mode === 'endless') boost(r.x, r.y); else recharge(r.x, r.y); }
     earn('first');
     if (R.hits >= 30 && mode !== 'queen') earn('thirty');
     if (R.hits >= 50 && mode !== 'queen') earn('fifty');
@@ -2704,7 +2823,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (hit && DIFF().dodge && !hit.still && (hit.kind === 'roach' || hit.kind === 'baby' || hit.kind === 'hopper') && Math.random() < DIFF().dodge * (mode === 'queen' ? 0.5 : 1)){   // Impossible: it saw you coming
       hit.a = Math.atan2(hit.y - py, hit.x - px) + rnd(-0.5, 0.5); hit.startleUntil = clock + 0.6;
       hit.x = clampX(hit.x + Math.cos(hit.a) * 40 * scale); hit.y = clampY(hit.y + Math.sin(hit.a) * 40 * scale); place(hit);
-      R.taps++; popText(px, py - 30, 'Dodged!'); miss(px, py, true); return;
+      R.taps++; popText(px, py - 30, 'Dodged!'); miss(px, py, true); tapped(false); return;
     }
     R.taps++;
     whack(px, py);
@@ -2716,10 +2835,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       });
       if (R.hits - before >= 2) doubleSmash(px, py, R.hits - before);
       if (puOn('pan')) shockwave(px, py);
+      tapped(hit.kind !== 'lady');
     }
     else if (flushOut(px, py)){}
     else if (onShadow(px, py)){ snd('squeak'); popText(px, py - 30, '?!'); }
-    else miss(px, py);
+    else { miss(px, py); tapped(false); }
   }
   function flushOut(px, py){                    // tap a piece of furniture: anything hiding under it runs out
     var c = coverAt(px, py); if (!c) return false;
@@ -2746,7 +2866,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (R && R.shadow && R.shadow.el){ R.shadow.el.remove(); R.shadow.el = null; }
     quitBtn.hidden = true;
     $('qbar').hidden = true;
-    field.classList.remove('flick', 'last10', 'lightsout');
+    field.classList.remove('flick', 'last10', 'lightsout', 'aimwarn');
     field.classList.add('dark');
     drawMult();
   }
@@ -2886,10 +3006,12 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     } else if (mode === 'endless'){
       record = p > (d.endlessBest || 0);
       d.endlessBest = Math.max(d.endlessBest || 0, p);
-      o.title = 'Endless: game over';
-      o.cells.push(['Best', fmt(d.endlessBest)]);
+      o.title = R.endWhy === 'aim' ? 'Endless: game over' : R.endWhy === 'away' ? 'The cockroaches got away!' : 'Endless: you stopped';
+      o.cells = [['Hits', R.hits], ['Accuracy', acc()], ['Time', mmss(clock - R.t0)], ['Best', fmt(d.endlessBest)]];
       o.rank = record ? 'New best!' : 'Your best: ' + fmt(d.endlessBest);
-      o.more = 'Three roaches got away. They get faster the more you smash.';
+      o.more = R.endWhy === 'aim' ? 'Only ' + R.endAim + ' of your last ' + AIM_TAPS + ' taps were on target. Under 20% ends the game, so make every tap count.' :
+        R.endWhy === 'away' ? 'No cockroach was hit for ' + IDLE_SECS + ' seconds, so they all got away. After the free minute, keep smashing.' :
+        'You played for ' + mmss(clock - R.t0) + '. There is no time limit: the game ends when your aim drops under 20%, or when you hit nothing for ' + IDLE_SECS + ' seconds.';
       o.rewards = false;
       o.again = 'Play again';
       o.onAgain = function(){ startRound('endless'); };
@@ -3454,7 +3576,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     makeBug('roach');                          // one wanders about under the dark
     quitBtn.hidden = true;
     $('qbar').hidden = true;
-    field.classList.remove('flick', 'last10', 'lightsout', 'night');
+    field.classList.remove('flick', 'last10', 'lightsout', 'night', 'aimwarn');
     field.classList.add('dark');
     showStart();
     drawScore(); drawMult(); drawClock(); drawLevel();
@@ -3509,9 +3631,10 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     $('btn-queen').hidden = !has('rematch');
     $('queen-label').textContent = queenName(qLevel());
     $('queen-what').textContent = 'Rematch, beaten ' + d.queens + (d.queens === 1 ? ' time' : ' times');
-    $('btn-endless').hidden = !has('endless');
-    $('endless-what').textContent = d.endlessBest ? 'Best ' + fmt(d.endlessBest) : 'No timer, 3 lives';
-    $('modes').hidden = !has('daily') && !has('rematch') && !has('endless');
+    /* Endless is featured at the top of the start card and open to everyone (Padre asked) */
+    $('endless-what').textContent = d.endlessBest ? 'Your best ' + fmt(d.endlessBest) : '';
+    $('endless-what').hidden = !d.endlessBest;
+    $('modes').hidden = !has('daily') && !has('rematch');
     /* Only the power-ups won so far in this game: the rest are on the path */
     $('pu-h').hidden = $('pick-tool').hidden = $('pu-how').hidden = !list.length;
     $('pick-tool').innerHTML = list.map(function(u){
@@ -3674,6 +3797,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   $('btn-share').addEventListener('click', share);
   lvlEl.addEventListener('click', function(){ if (state === 'idle' || state === 'over') showPath(); });
   function quit(){                             // leaving a level part way counts as not passing it
+    if (state === 'play' && mode === 'endless' && R){ paused = false; $('pause').hidden = true; return finish(); }   // Endless: Stop ends the run and keeps the score
     if (state === 'play' && R && R.camp && clock - R.t0 > 3){ failLevel(); keep(); }
     menu();
   }
@@ -3758,7 +3882,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       }
       if (timeLeft <= 0){ timeLeft = 0; finish(); return; }
       drawClock();
-      tickSpecials(); tickLevel(); tickQueen(); tickShadow(dt); tickPower();
+      tickSpecials(); tickLevel(); tickQueen(); tickShadow(dt); tickPower(); tickEndless();
     }
     var i, r;
     for (i = bugs.length - 1; i >= 0; i--){           // bugs that run out of time
@@ -3769,7 +3893,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
           removeBug(r);
         }
         else {
-          if (state === 'play' && mode === 'endless' && r.core){ removeBug(r, true); r.until = 0; loseLife(r); if (state === 'play') refill(); continue; }
+          if (state === 'play' && mode === 'endless' && r.core){ removeBug(r, true); r.until = 0; gotAway(r); refill(); continue; }
           removeBug(r, true), r.until = 0;
         }
       }
