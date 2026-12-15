@@ -1625,7 +1625,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function isOpen(u){ return lv() >= u.lvl || (mode === 'endless' && state === 'play' && !!R); }   // Endless comes after every power-up is earned, so it has them all
   var PU_SECS = 10;          // a power-up lasts this long, once per level
   var DBL_SECS = 2;          // a double smash while a power-up is on adds this many seconds to it (not to the cheese)
-  var CHEESE_SECS = 6;       // the cheese bait lasts this long at most, and double smashes don't extend it
+  var CHEESE_SECS = 6;       // the cheese bait lasts this long everywhere: every level, every difficulty and Endless. Double smashes don't extend it
   var SPRAY_PUFFS = 6;       // puffs in a can of bug spray (the difficulty changes it)
   var DIFFS = [              // spd: roach speed, goal: level goals, pu: power-up seconds, puffs: spray, qh/qg: extra Queen hits/guards, tele: Queen teleport gaps
     { id: 'easy',   name: 'Easy',       spd: 0.75, goal: 0.6, pu: 15, puffs: 8, qh: -3, qg: -4, tele: 1.5, how: 'Slower roaches, lower goals, longer power-ups', badge: 'qeasy' },
@@ -1641,10 +1641,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function goalOf(L){ return L && L.goal ? Math.max(50, Math.round(L.goal * DIFF().goal / 50) * 50) : 0; }
   function scaleL(L){ if (!L) return L; var c = {}; for (var k in L) c[k] = L[k]; c.goal = goalOf(L); return c; }
   function howOf(L){ return L.queen ? L.how.replace('12 guards', qGuards(1) + ' guards').replace('10 times', qHits(1) + ' times') : L.how; }
-  function puSecs(id){            // how long a power-up lasts; the cheese is short on every difficulty, and has its own time in Endless
-    if (id === 'cheese') return mode === 'endless' ? ENDLESS_CHEESE : Math.min(CHEESE_SECS, DIFF().pu);
-    return DIFF().pu;
-  }
+  function puSecs(id){ return id === 'cheese' ? CHEESE_SECS : DIFF().pu; }   // how long a power-up lasts; the cheese has one time everywhere
   function puNext(id){ return (R && R.pu && R.pu.bank && R.pu.bank[id]) || puSecs(id); }   // Endless: seconds saved up on a power-up by glowing roaches
   function tool(){             // the finger, unless a power-up is running
     if (R && R.pu && R.pu.on && clock < R.pu.until) return TOOLS.filter(function(x){ return x.id === R.pu.on; })[0];
@@ -1795,7 +1792,6 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   var ENDLESS_FREE = 60, AIM_TAPS = 20, AIM_MIN = 0.2;
   var AIM_WARN = 0.25;         // the warning flashes when the aim is this low (the game ends under AIM_MIN)
   var IDLE_SECS = 10;          // no hit for this long after the free minute: the cockroaches got away
-  var ENDLESS_CHEESE = 8;      // the cheese lasts this long in Endless
   var CHEESE_ROW = 5;          // hits in a row that earn an extra cheese
   var GLOW_EVERY = [18, 30];   // seconds between glowing roaches in Endless
   var GLOW_SECS = 5;           // what one is worth, on a power-up picked at random
