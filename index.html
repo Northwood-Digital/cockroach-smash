@@ -1623,7 +1623,6 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function part(){ return (d.level - 1) / (span() - 1); }   // how far along the levels this game is
   function fresh(){ return d.level === 1 && !d.runScore; }        // nothing to continue
   function isOpen(u){ return lv() >= u.lvl || (mode === 'endless' && state === 'play' && !!R); }   // Endless comes after every power-up is earned, so it has them all
-  var PU_NEWS_MS = 1000;     // Endless: a power-up won (extra cheese, glowing roach) is announced for this long
   var PU_SECS = 10;          // a power-up lasts this long, once per level
   var DBL_SECS = 2;          // a double smash while a power-up is on adds this many seconds to it
   var SPRAY_PUFFS = 6;       // puffs in a can of bug spray (the difficulty changes it)
@@ -1814,7 +1813,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       msg = u.name + ' +' + GLOW_SECS + ' seconds!';
     }
     popText(x, y - 40 * scale, msg, 'gold');
-    banner(msg, '', PU_NEWS_MS);
+    banner(msg);   // Endless: a glowing roach's bonus is announced like any power-up
     drawPower();
   }
   function tapped(ok){                         // every tap in Endless: on target or not
@@ -1824,7 +1823,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       R.row = ok ? (R.row || 0) + 1 : 0;
       if (R.row >= CHEESE_ROW){
         R.row = 0; delete R.pu.used.cheese;
-        banner('Extra cheese!', CHEESE_ROW + ' hits in a row. Tap the cheese', PU_NEWS_MS); snd('coin');
+        banner('Extra cheese!', CHEESE_ROW + ' hits in a row. Tap the cheese'); snd('coin');
       }
       drawPower();
     }
@@ -2287,12 +2286,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     for (var i = 0; i < marks.length; i++) marks[i].remove();
   }
   var bannerT = 0;
-  function banner(text, sub, ms){            // ms: how long it shows (Endless power-ups use PU_NEWS_MS)
+  function banner(text, sub){
     var b = $('banner');
     b.innerHTML = text + (sub ? '<small>' + sub + '</small>' : '');
-    b.style.animationDuration = ms ? ms + 'ms' : '';
     b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
-    clearTimeout(bannerT); bannerT = setTimeout(function(){ b.classList.remove('show'); }, ms ? ms + 50 : 1700);
+    clearTimeout(bannerT); bannerT = setTimeout(function(){ b.classList.remove('show'); }, 1700);
   }
   var toastEl = $('toast'), toastTimer = 0, toastQueue = [];
   function toast(html){
