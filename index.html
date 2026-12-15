@@ -76,7 +76,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   <button id="btn-quit" type="button" hidden>Quit</button>
 </header>
 <div class="clock" id="clock"><i id="clockbar"></i></div>
-<div class="volbar"><button type="button" id="btn-tune" aria-label="Next tune">♫ <span id="tune-name"></span> ›</button><input type="range" id="vol-music2" min="0" max="100" step="5" aria-label="Music volume"><button type="button" id="btn-gear" aria-label="Options (pauses the game)">⚙</button></div>
+<div class="volbar"><button type="button" id="btn-tune" aria-label="Next tune">♫ <span id="tune-name"></span> ›</button><input type="range" id="vol-music2" min="0" max="100" step="5" aria-label="Music volume"><button type="button" id="btn-pause" aria-label="Pause the game (P or Space)" title="Pause (P or Space)" hidden><svg viewBox="0 0 12 12" width="12" height="12" fill="currentColor" aria-hidden="true"><rect x="1.5" y="1" width="3.2" height="10" rx=".6"/><rect x="7.3" y="1" width="3.2" height="10" rx=".6"/></svg></button><button type="button" id="btn-gear" aria-label="Options (pauses the game)">⚙</button></div>
 
 <style>
 .field{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;cursor:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%2740%27%20height=%2740%27%20viewBox=%270%200%2040%2040%27%3E%3Cg%20fill=%27none%27%20stroke-linecap=%27round%27%3E%3Ccircle%20cx=%2720%27%20cy=%2720%27%20r=%2711%27%20stroke=%27%23000%27%20stroke-width=%275%27/%3E%3Cpath%20d=%27M20%202v10M20%2028v10M2%2020h10M28%2020h10%27%20stroke=%27%23000%27%20stroke-width=%276%27/%3E%3Ccircle%20cx=%2720%27%20cy=%2720%27%20r=%2711%27%20stroke=%27%23ffd21f%27%20stroke-width=%272.5%27/%3E%3Cpath%20d=%27M20%202v10M20%2028v10M2%2020h10M28%2020h10%27%20stroke=%27%23ffd21f%27%20stroke-width=%273%27/%3E%3C/g%3E%3Ccircle%20cx=%2720%27%20cy=%2720%27%20r=%273%27%20fill=%27%23e8352b%27%20stroke=%27%23000%27%20stroke-width=%271.5%27/%3E%3C/svg%3E") 20 20,crosshair;
@@ -154,6 +154,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <p class="nextup" id="nextup"></p>
     <div class="diff" id="diff" role="radiogroup" aria-label="Difficulty" hidden></div>
     <p class="diffhow" id="diff-how" hidden></p>
+    <p class="diffwon" id="diff-won" hidden>&#9819; Queen beaten &nbsp;&middot;&nbsp; &#9818; King beaten. Faded crowns are still to win.</p>
     <button class="play" id="btn-play" type="button">Play</button>
     <p class="newgame"><button class="linkbtn" id="btn-new" type="button" hidden>New game (back to level 1)</button></p>
     <div class="modes" id="modes" hidden>
@@ -211,6 +212,13 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <button class="play" id="btn-diary-close" type="button">Back</button>
     <p class="links"><button class="linkbtn" id="diary-share" type="button">Share this story</button></p>
     <div class="shelf" id="diary-shelf" hidden></div>
+  </section>
+
+  <section class="card" id="pause" hidden>
+    <h2>Paused</h2>
+    <p>The clock and the cockroaches are waiting.</p>
+    <button class="play" id="btn-resume" type="button">Resume</button>
+    <p class="small keys">On a keyboard, P or Space pauses and resumes.</p>
   </section>
 
   <section class="card" id="options" hidden>
@@ -430,7 +438,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .roach.queen.hurt svg{animation:hurt .25s}
 @keyframes hurt{30%{filter:brightness(3)}}
 .roach .crownon{position:absolute;left:50%;top:50%;width:34%;height:24%;pointer-events:none}
-.roach .weak{display:none;position:absolute;left:50%;top:50%;width:26%;height:26%;margin:-13% 0 0 -13%;border-radius:50%;
+.roach .weak{display:none;position:absolute;left:50%;top:50%;width:34%;height:34%;margin:-17% 0 0 -17%;border-radius:50%;
   border:3px solid #fff;box-shadow:0 0 12px 4px #ff3;animation:weak .6s infinite alternate}
 .roach.fury .weak{display:block}
 @keyframes weak{to{transform:scale(1.3);opacity:.6}}
@@ -477,6 +485,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .qbar i{display:block;height:12px;margin:5px 0 3px;border-radius:6px;background:#3a2a1d;overflow:hidden;border:2px solid #000}
 .qbar i span{display:block;height:100%;width:100%;background:linear-gradient(#d23,#911);transition:width .25s}
 .qbar small{font-size:13px;opacity:.85}
+.qbar.heal i span{animation:qheal .6s}
+@keyframes qheal{0%,40%{background:linear-gradient(#7e5,#3a2);filter:brightness(1.6)}}
 
 /* Cards */
 .card h3{margin:6px 0 6px;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
@@ -497,6 +507,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .diff button.god[aria-checked="true"]{background:#ffd84a;color:#2a0f3d}
 .godnew{color:#7a1010;font-size:13px}
 .diffhow{margin:2px 0 8px;font-size:12px;min-height:1em}
+.diff .won{display:block;font-size:15px;line-height:1;letter-spacing:3px;margin-top:2px}
+.diff .won i{font-style:normal;opacity:.2}
+.diff .won i.on{opacity:1}
+.diffwon{margin:-4px 0 8px;font-size:11px;opacity:.75}
+.newpu.firstwin small{display:block;opacity:.75;font-size:12px}
 .mode{flex:1 1 40%;max-width:180px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);line-height:1.15}
 .mode b{font-size:15px}.mode small{font-size:12px;font-weight:500}
 .mode.queen{background:#5b2a4a;color:var(--hazard)}
@@ -631,6 +646,9 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .volbar input{flex:1;min-width:60px;max-width:170px;height:18px;accent-color:var(--hazard)}
 .volbar button{background:none;border:0;color:var(--paper);font-weight:700;font-size:14px;padding:4px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48%}
 .volbar #btn-gear{font-size:20px;line-height:1;padding:2px 4px}
+.volbar #btn-pause{line-height:0;padding:4px 7px;border:2px solid var(--paper);border-radius:6px;overflow:visible}
+#pause .keys{margin:14px auto 0}
+@media (hover:none){#pause .keys{display:none}}
 .card .paused{display:none;font-weight:700;margin:-6px auto 10px}
 .card.ingame .paused{display:block}
 .vols{display:flex;flex-direction:column;gap:6px;margin:0 0 12px;font-weight:700;font-size:15px}
@@ -761,7 +779,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     { name: 'Armored roaches',  room: 'garage', goal: 550, bugs: [2, 3], at: [0, 12], spd: 1, armor: 0.45,
       how: 'In the garage some cockroaches wear a hard shell: hit them twice (the frying pan does it in one). Worth 25.' },
     { name: 'Marching lines',   room: 'diner',    goal: 400, bugs: [1], at: [0], spd: 1, march: true,
-      how: 'Fast lines of cockroaches march through the diner. They swerve, zigzag, turn back and sprint without warning. Each one that gets away costs 5 points and breaks your multiplier.' },
+      how: 'Lines of four cockroaches march through the diner and never go straight for long: they turn, back up and sprint without warning. Each one that gets away costs 5 points and breaks your multiplier.' },
     { name: 'The nest',         room: 'pantry',   goal: 750, bugs: [2, 3], at: [0, 14], spd: 1, eggs: true,
       how: 'Cockroaches lay eggs. Smash the eggs (20) before they hatch into babies.' },
     { name: 'Midnight gold',    room: 'dining',  goal: 700, bugs: [2, 3, 4], at: [0, 10, 25], spd: 1.05, twist: 'split', gold: 0.35, dusk: true,
@@ -772,7 +790,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     { name: 'The dusty attic',  room: 'attic',   goal: 800, bugs: [3, 4], at: [0, 15], spd: 1.1, flicker: true,
       how: 'Up in the attic the old lamp flickers. Keep smashing in the dark: hold one finger as a torch.' },
     { name: 'The rooftop',      room: 'roof',    goal: 700, bugs: [2], at: [0], spd: 1.15, march: true,
-      how: 'Lines of roaches march over the roof tiles, swerving and sprinting without warning. Every one that gets away costs 5 points.' },
+      how: 'Lines of four march over the roof tiles, turning, backing up and sprinting without warning. Every one that gets away costs 5 points.' },
     { name: 'The sewer',        room: 'sewer',   goal: 700, bugs: [3, 4], at: [0, 12], spd: 1.05, twist: 'dark',
       how: 'Pitch dark down in the sewer. Hold one finger as a torch and tap with another to smash.' },
     { name: 'Laundry day',      room: 'laundry', goal: 1100, bugs: [3, 4], at: [0, 15], spd: 1.1, eggs: true, armor: 0.35,
@@ -814,7 +832,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       bar = $('clockbar'), clockEl = $('clock'), statTime = $('stat-time'), statScore = $('stat-score'),
       startCard = $('start'), endCard = $('end'), playBtn = $('btn-play'), againBtn = $('btn-again'),
       quitBtn = $('btn-quit'), soundBtn = $('btn-sound'), tpl = $('roach-tpl'), spotEl = $('spot');
-  var CARDS = ['start', 'end', 'qprep', 'path', 'book', 'diary', 'options', 'looks'];
+  var CARDS = ['start', 'end', 'qprep', 'path', 'book', 'diary', 'options', 'looks', 'pause'];
 
   var splash = $('splash');
   if (splash) $('sp-run').appendChild(tpl.content.cloneNode(true));
@@ -1405,7 +1423,15 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (preview && $('options').hidden) preview = false;
     if (mus && !wantMusic()) stopMusic(MUSIC_FADE);
     else if (!mus && wantMusic()) startMusic();
-    if (mus) pump(mus, Infinity);
+    var hold = paused && !$('pause').hidden;   // paused with the Pause card: the tune waits too (Options keeps it playing so tunes can be tried)
+    if (mus && hold && !mus.hold){
+      mus.hold = mus.ac.currentTime;
+      try { mus.out.gain.setTargetAtTime(0.0001, mus.hold, 0.06); } catch (e) {}
+    } else if (mus && !hold && mus.hold){
+      mus.at += mus.ac.currentTime - mus.hold; mus.hold = 0;   // carry on from the same place in the tune
+      try { mus.out.gain.setTargetAtTime(MUSIC_MAX * musicVol, mus.ac.currentTime, 0.08); } catch (e) {}
+    }
+    if (mus && !mus.hold) pump(mus, Infinity);
     if (dying) pump(dying, dying.end);         // keeps playing while it fades
   }
   setInterval(musicTick, 120);
@@ -1580,6 +1606,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function fresh(){ return d.level === 1 && !d.runScore; }        // nothing to continue
   function isOpen(u){ return lv() >= u.lvl; }
   var PU_SECS = 10;          // a power-up lasts this long, once per level
+  var DBL_SECS = 2;          // a double smash while a power-up is on adds this many seconds to it
   var SPRAY_PUFFS = 6;       // puffs in a can of bug spray (the difficulty changes it)
   var DIFFS = [              // spd: roach speed, goal: level goals, pu: power-up seconds, puffs: spray, qh/qg: extra Queen hits/guards, tele: Queen teleport gaps
     { id: 'easy',   name: 'Easy',       spd: 0.75, goal: 0.6, pu: 15, puffs: 8, qh: -3, qg: -4, tele: 1.5, how: 'Slower roaches, lower goals, longer power-ups', badge: 'qeasy' },
@@ -1786,6 +1813,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     sideboard: [220, 56, '<rect x="2" y="-10" width="216" height="62" rx="4" fill="#5a3418" ' + K + '/><path d="M74 -10v62M146 -10v62" stroke="#3a1f0c" stroke-width="2"/><circle cx="60" cy="20" r="12" fill="#e9eef0" ' + K + '/><circle cx="160" cy="22" r="9" fill="#f2c14e" ' + K + '/>'],
     clock: [70, 70, '<circle cx="35" cy="35" r="31" fill="#7a4a28" ' + K + '/><circle cx="35" cy="35" r="22" fill="#f3ecd8" ' + K + '/><path d="M35 35V19M35 35l10 6" stroke="#22170f" stroke-width="3" stroke-linecap="round"/>'],
     throne: [160, 120, '<rect x="10" y="-10" width="140" height="80" rx="10" fill="#d4a017" ' + K + '/><rect x="36" y="20" width="88" height="70" rx="12" fill="#8a1c3a" ' + K + '/><g fill="#f6c21c" ' + K + '><circle cx="22" cy="10" r="10"/><circle cx="138" cy="10" r="10"/></g>'],
+    cans: [112, 92, '<circle cx="28" cy="30" r="24" fill="#c9ced6" ' + K + '/><circle cx="28" cy="30" r="15" fill="none" stroke="#8a919c" stroke-width="3"/><path d="M22 25l12 10" stroke="#8a919c" stroke-width="3" stroke-linecap="round"/>' +
+      '<circle cx="78" cy="24" r="20" fill="#d9a441" ' + K + '/><circle cx="78" cy="24" r="12" fill="none" stroke="#9a6b12" stroke-width="3"/>' +
+      '<rect x="42" y="54" width="64" height="32" rx="7" fill="#c9ced6" ' + K + '/><path d="M58 55v30h30v-30z" fill="#c0392b"/><path d="M58 70h30" stroke="#f3e6c4" stroke-width="4"/><rect x="42" y="54" width="64" height="32" rx="7" fill="none" ' + K + '/>'],
+    chest: [124, 88, '<rect x="5" y="6" width="114" height="76" rx="9" fill="#8a4f1d" ' + K + '/><path d="M5 30h114" stroke="#5f3410" stroke-width="3"/><path d="M30 7v74M94 7v74" stroke="#e0b43c" stroke-width="9"/><rect x="51" y="22" width="22" height="20" rx="4" fill="#e0b43c" ' + K + '/><circle cx="62" cy="32" r="3.5" fill="#5a3a12"/>'],
+    jars: [96, 70, '<circle cx="24" cy="26" r="20" fill="#9ec6c2" ' + K + '/><circle cx="24" cy="26" r="11" fill="#c0392b" ' + K + '/><circle cx="68" cy="40" r="24" fill="#b9d6a0" ' + K + '/><circle cx="68" cy="40" r="14" fill="#e0b43c" ' + K + '/>'],
     pillar: [80, 80, '<circle cx="40" cy="40" r="34" fill="#e0d6c2" ' + K + '/><circle cx="40" cy="40" r="22" fill="none" stroke="#b8ac94" stroke-width="4"/>'],
     runner: [120, 900, '<rect x="10" y="0" width="100" height="900" fill="#b0202e" stroke="#f2c14e" stroke-width="5"/><rect x="24" y="0" width="72" height="900" fill="none" stroke="#f2c14e" stroke-width="2" stroke-dasharray="10 8"/>']
   };
@@ -1804,8 +1836,10 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     roof:     [['pipes', 't', 0, -4], ['plant', 'tl', 16, 40], ['plant', 'br', 16, 16], ['crate', 'bl', 12, 12]],
     sewer:    [['pipes', 't', 0, -4], ['pipes', 'b', 0, -4, 180], ['drum', 'tl', 14, 40], ['drum', 'br', 14, 40], ['crate', 'tr', 12, 40]],
     laundry:  [['bathmat', 'c', 0, 40], ['washer', 'tl', 8, 0], ['washer', 'tr', 8, 0], ['sacks', 'br', 8, 6], ['boxes', 'bl', -20, -10]],
-    royal:    [['runner', 'c', 0, 0], ['throne', 't', 0, 96], ['pillar', 'tl', 14, 14], ['pillar', 'tr', 14, 14], ['pillar', 'bl', 14, 14], ['pillar', 'br', 14, 14]],
-    throne:   [['runner', 'c', 0, 0], ['throne', 't', 0, 96], ['pillar', 'tl', 14, 14], ['pillar', 'tr', 14, 14], ['pillar', 'bl', 14, 14], ['pillar', 'br', 14, 14]]
+    royal:    [['runner', 'c', 0, 0], ['throne', 't', 0, 96], ['pillar', 'tl', 14, 14], ['pillar', 'tr', 14, 14], ['pillar', 'bl', 14, 14], ['pillar', 'br', 14, 14],
+               ['chest', 'l', 6, -70], ['cans', 'r', 6, 70], ['boxes', 'r', -34, -110, 180], ['sacks', 'l', -40, 80], ['jars', 'l', 20, -170]],
+    throne:   [['runner', 'c', 0, 0], ['throne', 't', 0, 96], ['pillar', 'tl', 14, 14], ['pillar', 'tr', 14, 14], ['pillar', 'bl', 14, 14], ['pillar', 'br', 14, 14],
+               ['boxes', 'l', -34, -80], ['cans', 'r', 6, -110], ['crate', 'r', 8, 40], ['chest', 'l', 6, 90], ['jars', 'r', 22, 150]]
   };
   var FLAT = { mat: 1, rug: 1, bathmat: 1, runner: 1, grass: 1, pipes: 1 };   // flat on the floor: nothing hides under these
   var hides = [];
@@ -1957,24 +1991,34 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   }
 
   /* One 60th of a second of bug behaviour */
-  /* Marching lines. A line follows one path, each roach behind the one in front, and most lines do something you don't expect:
-     swerve to another row, zigzag, turn back the way they came, or dive out through the top or bottom.
-     Some also stop dead for a moment and then sprint. */
+  /* Marching lines. A line of four follows one path, each roach behind the one in front. The path is made up fresh for every line:
+     it comes in from any edge and keeps turning, by a random amount, after a random distance, until it leaves.
+     A line may also stop dead and then sprint, or suddenly back up for a moment before going on. */
   function marchLine(){
-    var m = 60 * scale, side = Math.random() < 0.5 ? 1 : -1, xin = side > 0 ? -m : W + m, xout = side > 0 ? W + m : -m,
-        y = rnd(H * 0.15, H * 0.85), y2 = y > H / 2 ? y - rnd(0.22, 0.4) * H : y + rnd(0.22, 0.4) * H,
-        X = function(f){ return side > 0 ? W * f : W * (1 - f); }, calm = DIFF().spd < 1, p = Math.random() - (calm ? 0.35 : 0), f, pts;   // Easy: half the lines go straight
-    if (p < 0.18) pts = [[xin, y], [xout, y]];                                                            // straight across
-    else if (p < 0.42){ f = rnd(0.2, 0.5); pts = [[xin, y], [X(f), y], [X(f + 0.22), y2], [xout, y2]]; }   // swerve to another row
-    else if (p < 0.62){                                                                                   // zigzag
-      var yz = y > H / 2 ? y - rnd(0.14, 0.22) * H : y + rnd(0.14, 0.22) * H;
-      pts = [[xin, y], [X(0.15), y], [X(0.35), yz], [X(0.55), y], [X(0.75), yz], [xout, y]];
+    var m = 60 * scale, pad = 45 * scale, calm = DIFF().spd < 1, e = Math.floor(rnd(0, 4)), x, y, a, len,
+        turns = Math.floor(calm ? rnd(1, 3.99) : rnd(3, 7.99)), inside = function(px, py){ return px > pad && px < W - pad && py > pad && py < H - pad; };
+    if (e < 2){ x = e ? W + m : -m; y = rnd(H * 0.12, H * 0.88); a = e ? Math.PI : 0; len = m + rnd(0.12, 0.4) * W; }   // from the left or right
+    else { x = rnd(W * 0.15, W * 0.85); y = e === 2 ? -m : H + m; a = e === 2 ? Math.PI / 2 : -Math.PI / 2; len = m + rnd(0.1, 0.3) * H; }   // from the top or bottom
+    var pts = [[x, y]];
+    x += Math.cos(a) * len; y += Math.sin(a) * len; pts.push([x, y]);
+    for (var t = 0; t < turns; t++){                     // each turn: a new heading and a new distance, kept inside the room
+      var na, nx, ny, ok = false;
+      for (var tries = 0; tries < 10 && !ok; tries++){
+        na = a + (Math.random() < 0.5 ? -1 : 1) * rnd(0.6, calm ? 1.3 : 2.7);
+        len = rnd(45, 170) * scale;         // short legs: they turn often
+        nx = x + Math.cos(na) * len; ny = y + Math.sin(na) * len; ok = inside(nx, ny);
+      }
+      if (!ok){ na = Math.atan2(H / 2 - y, W / 2 - x) + rnd(-0.5, 0.5); len = rnd(60, 140) * scale; nx = x + Math.cos(na) * len; ny = y + Math.sin(na) * len; }
+      a = na; x = nx; y = ny; pts.push([x, y]);
     }
-    else if (p < 0.8){ f = rnd(0.55, 0.8); pts = [[xin, y], [X(f), y], [X(f + 0.08), (y + y2) / 2], [X(f), y2], [xin, y2]]; }   // turn back
-    else { f = rnd(0.25, 0.55); pts = [[xin, y], [X(f), y], [X(f + rnd(0.1, 0.3)), y < H / 2 ? H + m : -m]]; }                  // dive out through the top or bottom
+    a += (Math.random() < 0.5 ? -1 : 1) * rnd(0.3, 1.4);  // one last turn, then straight out of the room
+    while (x > -m && x < W + m && y > -m && y < H + m){ x += Math.cos(a) * 20; y += Math.sin(a) * 20; }
+    pts.push([x, y]);
     var d = [0];
     for (var i = 1; i < pts.length; i++) d.push(d[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-    return { pts: pts, d: d, len: d[d.length - 1], haltAt: Math.random() < (calm ? 0.15 : 0.45) ? clock + rnd(0.9, 1.9) : 0 };
+    return { pts: pts, d: d, len: d[d.length - 1],
+             haltAt: Math.random() < (calm ? 0.15 : 0.45) ? clock + rnd(0.9, 3.2) : 0,     // stop dead, then sprint
+             backAt: !calm && Math.random() < 0.35 ? clock + rnd(1.2, 3.5) : 0, backFor: rnd(0.35, 0.7) };   // back up for a moment
   }
   function along(L, s){                        // the spot s pixels along a line's path
     var p = L.pts, i = 1;
@@ -1982,8 +2026,9 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     var a = p[i - 1], b = p[i], t = (s - L.d[i - 1]) / (L.d[i] - L.d[i - 1]);
     return { x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t, a: Math.atan2(b[1] - a[1], b[0] - a[0]) };
   }
-  function surge(L){                           // stop dead, then sprint
-    var t = clock - L.haltAt;
+  function surge(L){                           // how fast the line goes right now: 1 normal, under 0 backing up
+    var t = clock - L.haltAt, b = clock - L.backAt;
+    if (L.backAt && b >= 0 && b < L.backFor) return -1.1;
     return !L.haltAt || t < 0 || t > 1 ? 1 : t < 0.3 ? 0.1 : 1.6;
   }
   function stepBug(r){
@@ -2002,10 +2047,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     r.n++;
     var v = speedOf(r) * slow;
     if (r.line){                                 // marching: follow the line's path
-      r.s += v / 60 * surge(r.line);
-      var q = along(r.line, r.s);
+      var pace = surge(r.line);
+      r.s += v / 60 * pace;
+      var q = along(r.line, r.s), qa = q.a + (pace < 0 ? Math.PI : 0);   // backing up: they turn round and run the other way
       r.x = q.x; r.y = q.y;
-      r.a += Math.atan2(Math.sin(q.a - r.a), Math.cos(q.a - r.a)) * 0.3;
+      r.a += Math.atan2(Math.sin(qa - r.a), Math.cos(qa - r.a)) * 0.35;
     } else if (r.straight){
       r.x += Math.cos(r.a) * v / 60; r.y += Math.sin(r.a) * v / 60;
     } else {
@@ -2361,8 +2407,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     }
     if (L.march){                                         // lines of roaches cross the floor
       if (clock > R.nextMarch){
-        var lines = R.hits >= 15 && Math.random() < 0.45 ? 2 : 1, k = R.hits >= 25 ? 5 : 4, gap = 64 * scale,
-            sp = (DIFF().spd < 1 ? 1.2 : 1.4) + Math.min(0.9, R.hits * 0.025);
+        var lines = R.hits >= 15 && Math.random() < 0.45 ? 2 : 1, k = 4, gap = 64 * scale,   // always lines of four
+            sp = (DIFF().spd < 1 ? 1.2 : 1.5) + Math.min(0.9, R.hits * 0.025);
         for (var ln = 0; ln < lines; ln++){                  // later on, two lines at once
           var line = marchLine(), v1 = sp * rnd(0.97, 1.05);
           for (i = 0; i < k; i++){
@@ -2465,6 +2511,23 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       snd('thud');
     }
   }
+  /* The furious Queen (and King). FURY_HEAL: which misses give her a hit back, FURY_TELE: which make her vanish to another spot
+     ('all' = also taps on her body outside the glow, 'floor' = only taps that hit nothing). FURY_CAP: how far she can heal back,
+     as a share of her full life above the 4 hits she turns furious at. WEAK: radius of the glowing spot.
+     Bot wins on Medium: 6 of 8 before this rule, 4 of 8 with these values, 0 of 8 with FURY_HEAL 'all'. */
+  var FURY_HEAL = 'floor', FURY_TELE = 'all', FURY_CAP = 0.2, WEAK = 44;
+  function queenMiss(px, py, heal){            // furious: every miss sends her off to another spot and gives her a hit back
+    var q = R.q, Q = R.queen;
+    if (mode !== 'queen' || !q || !Q || q.stage !== 3) return;
+    var cap = Math.min(q.max - 1, 4 + Math.ceil(q.max * FURY_CAP));   // she can't heal all the way back
+    if (heal && q.hp < cap){
+      q.hp++; drawQueen();
+      popText(Q.gone ? px : Q.x, (Q.gone ? py : Q.y) - 70 * scale, '+1 life!', 'bad');
+      var bar = $('qbar'); bar.classList.remove('heal'); void bar.offsetWidth; bar.classList.add('heal');
+      snd('egg');
+    }
+    if (!q.tele && (heal === 'floor' || FURY_TELE === 'all')) q.nextTele = 0;   // she vanishes at once
+  }
   function babies(x, y, n){
     for (var i = 0; i < n; i++){
       if (bugs.filter(function(r){ return r.kind === 'baby'; }).length >= 6) return;
@@ -2474,10 +2537,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function hitQueen(Q, px, py){
     var q = R.q;
     if (q.stage === 1){ snd('clang'); popText(px, py - 30, 'Clang!', 'bad'); return; }
-    if (q.stage === 3 && Math.hypot(px - Q.x, py - Q.y) > 34 * scale * Q.size / 2.6){   // furious: only the glowing spot hurts
+    if (q.stage === 3 && Math.hypot(px - Q.x, py - Q.y) > WEAK * scale * Q.size / 2.6){   // furious: only the glowing spot hurts
       snd('clang'); popText(px, py - 30, 'Hit the glow!', 'bad');
       Q.a = Math.atan2(Q.y - py, Q.x - px) + rnd(-0.5, 0.5); Q.startleUntil = clock + 0.6; Q.pauseUntil = 0;
       streakLost();
+      queenMiss(px, py, FURY_HEAL === 'all');
       return;
     }
     var dmg = tool().dmg;
@@ -2509,7 +2573,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       Q.speed *= 1.6;
       Q.el.classList.add('fury');
       babies(Q.x, Q.y, 3);
-      banner("She's furious!", 'Hit the glowing spot');
+      banner((R.king ? "He's" : "She's") + ' furious!', 'Hit the glow. A miss heals ' + (R.king ? 'him' : 'her') + '!');
       snd('roar');
     }
     drawQueen();
@@ -2567,7 +2631,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     var msg = '+' + bonus + ' points';
     if (R.pu){
       if (R.pu.on === 'spray'){ R.pu.puffs += 3; msg = 'Spray +3 puffs!'; }
-      else if (R.pu.on && clock < R.pu.until){ R.pu.until += puSecs(); msg = 'Power-up +' + puSecs() + ' seconds!'; }
+      else if (R.pu.on && clock < R.pu.until){ R.pu.until += DBL_SECS; msg = 'Power-up +' + DBL_SECS + ' seconds!'; }
       else {
         var back = powers().filter(function(u){ return R.pu.used[u.id]; }).pop();   // the best one used comes back
         if (back){ delete R.pu.used[back.id]; msg = back.name + ' is back!'; }
@@ -2587,6 +2651,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     streakLost();
     if (DIFF().missPts && R.pts > 0 && !(dodged && DIFF().dodgeFree)){ R.pts = Math.max(0, R.pts - DIFF().missPts); drawScore(); popText(px, py - 30, '-' + DIFF().missPts, 'bad'); }
     if (mode === 'queen' && R.peppers.nomiss){ timeLeft -= 3; popText(px, py - 30, '-3s', 'bad'); }
+    if (!dodged) queenMiss(px, py, 'floor');
     for (var i = 0; i < bugs.length; i++){   // a near miss makes it bolt
       var r = bugs[i];
       if (r.straight || r.kind === 'egg' || r.pauseUntil === Infinity) continue;
@@ -2676,14 +2741,20 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   /* The end card shows ONE reward big: a new power-up first, then something new on the start screen, then a diary page,
      then a sticker. Anything else won in the same round goes in a short "Also" line under the score. */
   function showEnd(o){
-    var pu = R && R.unlocked && TOOLS.filter(function(u){ return u.name === R.unlocked; })[0], won = [];
+    var pu = R && R.unlocked && TOOLS.filter(function(u){ return u.name === R.unlocked; })[0], won = [], fb = null;
+    if (o.first){                               // first win over the Queen or King on this difficulty: the headline
+      var fd = o.first.diff, who = o.first.king ? 'The Roach King' : 'The Queen';
+      fb = !o.first.king && fd.badge && R.badges.filter(function(x){ return x.id === fd.badge; })[0];
+      won.push({ cls: 'newpu sticker firstwin', short: '', html: medal(o.first.king ? 'crown' : 'queen') + '<div><b>' + who + ' beaten on ' + fd.name + '!</b>Your first win over ' +
+        (o.first.king ? 'him' : 'her') + ' on this difficulty.' + (fb ? ' New sticker: ' + fb.name + '.' : '') + '<small>It now shows on the difficulty buttons on the start screen.</small></div>' });
+    }
     if (pu) won.push({ cls: 'newpu', short: 'power-up: ' + pu.name, html: TOOL_SVG[pu.id] + '<div><b>New power-up: ' + pu.name + '!</b>' + (pu.id === 'spray' ?
       'In a level, tap the can in the bar at the bottom: it holds ' + DIFF().puffs + ' puffs. Every tap on the floor sprays a cloud, and roaches in it choke and drop. Tap the can again to put it down and smash with your finger; your puffs are saved. A full can every level.' :
       pu.does + '. In a level, tap it in the bar at the bottom of the screen for ' + puSecs() + ' seconds of power. It comes back every level.') + '</div>' });
     if (o.gift) won.push({ cls: 'newpu gift', short: o.gift.name, html: '<span class="gi">' + ICON[o.gift.icon] + '</span><div><b>New: ' + o.gift.name + '!</b>' + o.gift.text + '</div>' });
     if (o.diary) won.push({ cls: 'newpu newpage', short: '<button class="linkbtn" type="button" data-act="diary">a diary page</button>',
       html: '<span class="scroll" aria-hidden="true">&#128220;</span><div><b>The Queen dropped a diary page!</b><small>See what she wrote about you</small></div><button class="linkbtn" type="button" data-act="diary">Read it</button>' });
-    var st = R ? R.badges.slice() : [], b0 = !won.length && st.shift();   // stickers: one is the headline only when nothing bigger was won
+    var st = (R ? R.badges.slice() : []).filter(function(x){ return x !== fb; }), b0 = !won.length && st.shift();   // stickers: one is the headline only when nothing bigger was won
     if (b0) won.push({ cls: 'newpu sticker', html: medal(b0.icon) + '<div><b>New sticker: ' + b0.name + '</b>' + b0.how + '</div>' });
     var head = $('end-head'), also = $('end-also'), stars = $('end-stars'), rest = won.slice(1).map(function(w){ return w.short; });
     if (st.length) rest.push(st.length === 1 ? 'sticker: ' + st[0].name : st.length + (b0 ? ' more stickers' : ' new stickers'));
@@ -2854,6 +2925,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     var q = R.q, used = Math.round(QUEEN_ROUND - timeLeft), pc = 0;
     PEPPERS.forEach(function(p){ if (R.peppers[p.id]) pc++; });
     var stars = used <= 45 ? 3 : used <= 65 ? 2 : 1, n = d.level, gift = null;   // the faster the win, the more stars
+    var bt = beat()[R.king ? 'k' : 'q'], first = !bt[DIFF().id] && { king: !!R.king, diff: DIFF() };   // first win over this boss on this difficulty
+    if (first) bt[DIFF().id] = Date.now();
     if (R.king){ d.king = (d.king || 0) + 1; earn('king'); }
     else {
       if (!d.queens && d.equip.tool === 'slipper') d.equip.tool = 'golden';   // first win: put on the gold slipper
@@ -2874,7 +2947,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       if (n >= LEVELS.length) d.runDone = true; else d.level = n + 1;
     }
     keep();
-    R.win = { used: used, stars: stars, pc: pc, lvl: q.lvl, bonus: bonus, gift: gift, n: n };
+    R.win = { used: used, stars: stars, pc: pc, lvl: q.lvl, bonus: bonus, gift: gift, n: n, first: first };
     var qx = Q.x, qy = Q.y;
     removeBug(Q); R.queen = null;
     $('qbar').hidden = true;
@@ -3126,7 +3199,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   });
   function showNote(then){                       // rematch wins: a short note, not part of a story
     var pg = $('diary-page');
-    pg.innerHTML = '<b>A note under the throne</b>' + pickOne(NOTES) + '<span class="sig">- Her Majesty, the Queen</span>';
+    d.noteNo = (d.noteNo || 0) + 1; keep();          // her notes go in order, so the same one never comes twice running
+    pg.innerHTML = '<b>A note under the throne</b>' + NOTES[(d.noteNo - 1) % NOTES.length] + '<span class="sig">- Her Majesty, the Queen</span>';
     pg.className = 'page new';
     $('diary-title').textContent = 'A royal note';
     $('diary-sub').textContent = 'Start a new game from level 1 for a new story.';
@@ -3154,15 +3228,36 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     else after();
   }
   $('v-skip').addEventListener('click', endVictory);
-  var KING_PAGE = 'So. You beat my wife AND me. I am writing this from inside the toaster, which is where kings go to think. ' +
-    'Fine: the house is yours. But know this, giant: we will be back next summer, when you leave the biscuit tin open. We always are.';
-  function kingLetter(){           // the last page of the story, in the diary
-    var pg = $('diary-page');
-    pg.innerHTML = '<b>A letter from the King</b>' + KING_PAGE + '<span class="sig">- His Majesty, the Roach King</span>';
+  /* Letters from the King: a new one for every win over him, in order, so his side of the story moves on.
+     In a game with a story, a P.S. picks up that story's secret. After the last letter they come round again from the second. */
+  var KING_LETTERS = [
+    'So. You beat my wife AND me. I am writing this from inside the toaster, which is where kings go to think. ' +
+      'Fine: the house is yours. But know this, giant: we will be back next summer, when you leave the biscuit tin open. We always are.',
+    'You again. I had only just got the toaster the way I like it. The Queen says I need a hobby, so I have started collecting crumbs by colour. The orange ones are yours. I mean mine. They are mine now.',
+    'Three times! My guards have stopped saluting me. They salute the slipper instead. I have moved the royal court into the biscuit tin. It is roomy, and the walls are delicious.',
+    'I have been training. Forty laps round the plughole every morning. The Queen times me with a grain of rice. She says I am getting slower. She is not a kind coach.',
+    'A proposal, giant. You keep upstairs, we keep under the fridge, and nobody mentions the frying pan ever again. I have signed this treaty with all six feet.',
+    'You did not sign the treaty. Rude. I showed it to the Queen and she laughed for a whole minute, which for a cockroach is most of an afternoon.',
+    'I have written a book about our battles. It is called "Flat Again: A King\'s Story". The children love it. All 9,000 of them. Kevin has read it twice.',
+    'I will be honest with you, giant. I look forward to our fights. It is very quiet in the toaster. Same time next week? Bring the slipper. Not the pan.'
+  ];
+  var KING_PS = {            // the King's word on each Queen's story
+    crown: 'About that gold ring. The Queen wants it back for our anniversary. Leave it by the sink and nobody gets nibbled.',
+    party: 'I was against the party from the start. I said: send a card. Nobody listens to a king.',
+    tunnel: 'Derek has come out of the slipper. He says it was the best holiday of his life, and he wants the other slipper too.',
+    sparkles: 'She still keeps the lid of that jam jar. She calls it her first crown. Do not tell her I told you.',
+    wedding: 'Yes, I am still grumpy about the cake. It had three layers. THREE.',
+    spy: 'The fridge sends its regards. It says the light really does go off when you shut the door. It checked.'
+  };
+  function kingText(n){ return n <= 1 ? KING_LETTERS[0] : KING_LETTERS[1 + (n - 2) % (KING_LETTERS.length - 1)]; }
+  function kingLetter(){           // after every win over the King: his next letter, in the diary
+    var pg = $('diary-page'), n = d.king || 1, st = R.camp && d.story, ps = st && KING_PS[st.id];
+    pg.innerHTML = '<b>' + (n === 1 ? 'A letter from the King' : 'Letter ' + n + ' from the King') + '</b>' + kingText(n) +
+      (ps ? '<br><br>P.S. ' + ps : '') + '<span class="sig">- His Majesty, the Roach King</span>';
     pg.className = 'page new';
     $('diary-title').textContent = 'A letter from the palace';
     $('diary-shelf').hidden = true;
-    $('diary-sub').textContent = 'The last page of the story. You cleared the palace!';
+    $('diary-sub').textContent = n === 1 ? 'The last page of the story. You cleared the palace!' : 'He writes a new letter every time you beat him.';
     $('diary-prev').parentNode.hidden = true;
     $('btn-diary-close').textContent = 'Keep going';
     dv.done = showKingWin;
@@ -3177,7 +3272,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       cells: [['Time', w.used + 's'], ['Hits', camp ? fmt(d.runHits) : R.hits], ['Accuracy', acc()]],
       rank: (camp ? 'You beat all ' + LEVELS.length + ' levels. Best game score: ' + fmt(d.bestRun) + bonusLine(w.bonus, true) : 'King beaten ' + d.king + (d.king === 1 ? ' time.' : ' times.')),
       more: starHint(w.stars, 'him') + (camp ? ' Start a new game for a new story, or fight him again.' : ''),
-      gift: w.gift, rewards: false, restart: camp ? 'done' : false,
+      gift: w.gift, first: w.first, rewards: false, restart: camp ? 'done' : false,
       again: 'Fight the King again', onAgain: function(){ qCamp = false; kingFight = true; startRound('queen'); }
     });
   }
@@ -3191,7 +3286,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       cells: cells,
       rank: starHint(w.stars, 'her') + (camp ? bonusLine(w.bonus) : ''),
       more: camp ? 'Next, level ' + (w.n + 1) + ': ' + nx.name + '. ' + howOf(nx) : 'She will be back, stronger: ' + queenName(w.lvl + 1) + '.',
-      gift: w.gift, rewards: camp ? undefined : false,
+      gift: w.gift, first: w.first, rewards: camp ? undefined : false,
       again: camp ? 'Play level ' + (w.n + 1) : 'Fight ' + queenName(w.lvl + 1),
       onAgain: camp ? function(){ startRound('normal'); } : function(){ showQprep(false); }
     });
@@ -3347,6 +3442,18 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     drawScore(); drawMult(); drawClock(); drawLevel();
   }
 
+  /* Which difficulties the Queen (q) and the King (k) have been beaten on. The first win on each is the headline of that end card,
+     and the difficulty picker on the start card shows them. Older saves: worked out once from the stickers and records they have. */
+  function beat(){
+    if (!d.beat){
+      var cur = DIFF().id, bb = d.bestBy || {};
+      d.beat = { q: {}, k: {} };
+      DIFFS.forEach(function(x){ if (x.badge && d.badges[x.badge]) d.beat.q[x.id] = d.badges[x.badge]; });
+      if (d.badges.queen && (!Object.keys(d.beat.q).length || (cur === 'medium' ? d.qBest : (bb.medium || {}).qBest) > 0)) d.beat.q.medium = d.badges.queen;
+      if (d.king) d.beat.k[cur] = d.badges.king || Date.now();   // the King's difficulty was not recorded before: the one in use
+    }
+    return d.beat;
+  }
   function setDiff(id){            // each difficulty keeps its own records
     if (id === 'god') d.godNew = false;
     var old = DIFF().id; if (old === id) return;
@@ -3358,8 +3465,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   }
   $('diff').addEventListener('click', function(e){ var b = e.target.closest('button'); if (b){ snd('egg'); setDiff(b.getAttribute('data-id')); } });
   function showStart(){
-    var df = DIFF();
-    $('diff').innerHTML = DIFFS.filter(function(x){ return !x.locked || d.badges.qimp; }).map(function(x){ return '<button type="button" role="radio" class="' + x.id + '" data-id="' + x.id + '" aria-checked="' + (x === df) + '">' + x.name + '</button>'; }).join('');
+    var df = DIFF(), bt = beat(), marks = d.queens > 0 || (d.king || 0) > 0;   // crowns on the picker once a boss has been beaten
+    $('diff').innerHTML = DIFFS.filter(function(x){ return !x.locked || d.badges.qimp; }).map(function(x){ return '<button type="button" role="radio" class="' + x.id + '" data-id="' + x.id + '" aria-checked="' + (x === df) + '"' +
+      (marks ? ' aria-label="' + x.name + '. Queen ' + (bt.q[x.id] ? 'beaten' : 'not beaten yet') + '. King ' + (bt.k[x.id] ? 'beaten' : 'not beaten yet') + '."' : '') + '>' + x.name +
+      (marks ? '<small class="won"><i' + (bt.q[x.id] ? ' class="on"' : '') + '>&#9819;</i><i' + (bt.k[x.id] ? ' class="on"' : '') + '>&#9818;</i></small>' : '') + '</button>'; }).join('');
+    $('diff-won').hidden = !marks;
     $('diff-how').textContent = df.how + '.';
     if (d.godNew){ $('diff-how').innerHTML = '<b class="godnew">God mode unlocked! You beat the Queen on Impossible. God mode is twice as hard: dare to try?</b>'; }
     $('diff').hidden = $('diff-how').hidden = !(d.rounds > 0 || d.top > 0 || d.old.diff);   // a first-time player just sees Play
@@ -3446,7 +3556,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     }).join('');
     showOnly('book');
   }
-  var TRICKS = 'She teleports: watch for her shadow. Halfway through, her shield comes back with 5 more guards. When she is furious, only the glowing spot hurts her.';
+  var TRICKS = 'She teleports: watch for her shadow. Halfway through, her shield comes back with 5 more guards. When she is furious, only the glowing spot hurts her. Miss it and she vanishes to another spot, and a tap that hits nothing gives her a hit back.';
   function showQprep(camp){
     qCamp = camp === true;
     var q = qLevel();
@@ -3521,6 +3631,16 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     showOnly('options');
   }
   $('btn-gear').addEventListener('click', function(){ if ($('options').hidden) openOptions(); });
+  /* Pause: the pause button in the bar under the scores, or P or Space on a keyboard. Everything stops, the music too. */
+  function setPause(on){
+    if (on){
+      if (state !== 'play' || paused) return;
+      paused = true; showOnly('pause');
+      try { $('btn-resume').focus({ preventScroll: true }); } catch (err) {}
+    } else if (paused && !$('pause').hidden){ paused = false; $('pause').hidden = true; }
+  }
+  $('btn-pause').addEventListener('click', function(){ setPause(true); });
+  $('btn-resume').addEventListener('click', function(){ setPause(false); });
   $('btn-options-close').addEventListener('click', function(){
     if (paused){ paused = false; $('options').hidden = true; }
     else showStart();
@@ -3588,6 +3708,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
     if (splash){ if (e.key !== 'Tab') hideSplash(e); return; }   // first key just clears the splash
     var k = (e.key || '').toLowerCase();
+    if ((k === 'p' || k === ' ' || e.code === 'Space') && state === 'play' && $('options').hidden){   // pause and resume
+      e.preventDefault();
+      setPause(!paused);
+      return;
+    }
     if (k === 'escape' && state === 'play') quit();
     else if (k === 's'){
       if (state === 'play') quit();
@@ -3595,12 +3720,16 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       else if (state === 'over' && !againBtn.disabled) againBtn.click();
     }
   });
+  document.addEventListener('keyup', function(e){   // Space must not also press whichever button has the focus
+    if ((e.key === ' ' || e.code === 'Space') && (state === 'play') && $('options').hidden) e.preventDefault();
+  });
 
   /* ---------- Main loop ---------- */
   var last = 0, owed = 0;
   function frame(ts){
     requestAnimationFrame(frame);
-    if (paused){ last = ts; return; }            // Options opened during a level: everything stops
+    if ($('btn-pause').hidden !== quitBtn.hidden) $('btn-pause').hidden = quitBtn.hidden;   // the pause button shows during a level
+    if (paused){ last = ts; return; }            // paused, or Options opened during a level: everything stops
     var dt = Math.min(0.1, (ts - last) / 1000 || 0);   // a hidden tab pauses the game
     last = ts;
     clock += dt;
