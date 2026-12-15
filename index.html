@@ -76,7 +76,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   <button id="btn-quit" type="button" hidden>Quit</button>
 </header>
 <div class="clock" id="clock"><i id="clockbar"></i></div>
-<div class="volbar"><button type="button" id="btn-tune" aria-label="Next tune">♫ <span id="tune-name"></span> ›</button><input type="range" id="vol-music2" min="0" max="100" step="5" aria-label="Music volume"><button type="button" id="btn-gear" aria-label="Options (pauses the game)">⚙</button></div>
+<div class="volbar"><button type="button" id="btn-tune" aria-label="Next tune">♫ <span id="tune-name"></span> ›</button><input type="range" id="vol-music2" min="0" max="100" step="5" aria-label="Music volume"><button type="button" id="btn-pause" aria-label="Pause the game (P or Space)" title="Pause (P or Space)" hidden><svg viewBox="0 0 12 12" width="12" height="12" fill="currentColor" aria-hidden="true"><rect x="1.5" y="1" width="3.2" height="10" rx=".6"/><rect x="7.3" y="1" width="3.2" height="10" rx=".6"/></svg></button><button type="button" id="btn-gear" aria-label="Options (pauses the game)">⚙</button></div>
 
 <style>
 .field{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;cursor:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%2740%27%20height=%2740%27%20viewBox=%270%200%2040%2040%27%3E%3Cg%20fill=%27none%27%20stroke-linecap=%27round%27%3E%3Ccircle%20cx=%2720%27%20cy=%2720%27%20r=%2711%27%20stroke=%27%23000%27%20stroke-width=%275%27/%3E%3Cpath%20d=%27M20%202v10M20%2028v10M2%2020h10M28%2020h10%27%20stroke=%27%23000%27%20stroke-width=%276%27/%3E%3Ccircle%20cx=%2720%27%20cy=%2720%27%20r=%2711%27%20stroke=%27%23ffd21f%27%20stroke-width=%272.5%27/%3E%3Cpath%20d=%27M20%202v10M20%2028v10M2%2020h10M28%2020h10%27%20stroke=%27%23ffd21f%27%20stroke-width=%273%27/%3E%3C/g%3E%3Ccircle%20cx=%2720%27%20cy=%2720%27%20r=%273%27%20fill=%27%23e8352b%27%20stroke=%27%23000%27%20stroke-width=%271.5%27/%3E%3C/svg%3E") 20 20,crosshair;
@@ -211,6 +211,13 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <button class="play" id="btn-diary-close" type="button">Back</button>
     <p class="links"><button class="linkbtn" id="diary-share" type="button">Share this story</button></p>
     <div class="shelf" id="diary-shelf" hidden></div>
+  </section>
+
+  <section class="card" id="pause" hidden>
+    <h2>Paused</h2>
+    <p>The clock and the cockroaches are waiting.</p>
+    <button class="play" id="btn-resume" type="button">Resume</button>
+    <p class="small keys">On a keyboard, P or Space pauses and resumes.</p>
   </section>
 
   <section class="card" id="options" hidden>
@@ -631,6 +638,9 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .volbar input{flex:1;min-width:60px;max-width:170px;height:18px;accent-color:var(--hazard)}
 .volbar button{background:none;border:0;color:var(--paper);font-weight:700;font-size:14px;padding:4px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48%}
 .volbar #btn-gear{font-size:20px;line-height:1;padding:2px 4px}
+.volbar #btn-pause{line-height:0;padding:4px 7px;border:2px solid var(--paper);border-radius:6px;overflow:visible}
+#pause .keys{margin:14px auto 0}
+@media (hover:none){#pause .keys{display:none}}
 .card .paused{display:none;font-weight:700;margin:-6px auto 10px}
 .card.ingame .paused{display:block}
 .vols{display:flex;flex-direction:column;gap:6px;margin:0 0 12px;font-weight:700;font-size:15px}
@@ -761,7 +771,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     { name: 'Armored roaches',  room: 'garage', goal: 550, bugs: [2, 3], at: [0, 12], spd: 1, armor: 0.45,
       how: 'In the garage some cockroaches wear a hard shell: hit them twice (the frying pan does it in one). Worth 25.' },
     { name: 'Marching lines',   room: 'diner',    goal: 400, bugs: [1], at: [0], spd: 1, march: true,
-      how: 'Fast lines of cockroaches march through the diner. They swerve, zigzag, turn back and sprint without warning. Each one that gets away costs 5 points and breaks your multiplier.' },
+      how: 'Lines of four cockroaches march through the diner and never go straight for long: they turn, back up and sprint without warning. Each one that gets away costs 5 points and breaks your multiplier.' },
     { name: 'The nest',         room: 'pantry',   goal: 750, bugs: [2, 3], at: [0, 14], spd: 1, eggs: true,
       how: 'Cockroaches lay eggs. Smash the eggs (20) before they hatch into babies.' },
     { name: 'Midnight gold',    room: 'dining',  goal: 700, bugs: [2, 3, 4], at: [0, 10, 25], spd: 1.05, twist: 'split', gold: 0.35, dusk: true,
@@ -772,7 +782,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     { name: 'The dusty attic',  room: 'attic',   goal: 800, bugs: [3, 4], at: [0, 15], spd: 1.1, flicker: true,
       how: 'Up in the attic the old lamp flickers. Keep smashing in the dark: hold one finger as a torch.' },
     { name: 'The rooftop',      room: 'roof',    goal: 700, bugs: [2], at: [0], spd: 1.15, march: true,
-      how: 'Lines of roaches march over the roof tiles, swerving and sprinting without warning. Every one that gets away costs 5 points.' },
+      how: 'Lines of four march over the roof tiles, turning, backing up and sprinting without warning. Every one that gets away costs 5 points.' },
     { name: 'The sewer',        room: 'sewer',   goal: 700, bugs: [3, 4], at: [0, 12], spd: 1.05, twist: 'dark',
       how: 'Pitch dark down in the sewer. Hold one finger as a torch and tap with another to smash.' },
     { name: 'Laundry day',      room: 'laundry', goal: 1100, bugs: [3, 4], at: [0, 15], spd: 1.1, eggs: true, armor: 0.35,
@@ -814,7 +824,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       bar = $('clockbar'), clockEl = $('clock'), statTime = $('stat-time'), statScore = $('stat-score'),
       startCard = $('start'), endCard = $('end'), playBtn = $('btn-play'), againBtn = $('btn-again'),
       quitBtn = $('btn-quit'), soundBtn = $('btn-sound'), tpl = $('roach-tpl'), spotEl = $('spot');
-  var CARDS = ['start', 'end', 'qprep', 'path', 'book', 'diary', 'options', 'looks'];
+  var CARDS = ['start', 'end', 'qprep', 'path', 'book', 'diary', 'options', 'looks', 'pause'];
 
   var splash = $('splash');
   if (splash) $('sp-run').appendChild(tpl.content.cloneNode(true));
@@ -1405,7 +1415,15 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (preview && $('options').hidden) preview = false;
     if (mus && !wantMusic()) stopMusic(MUSIC_FADE);
     else if (!mus && wantMusic()) startMusic();
-    if (mus) pump(mus, Infinity);
+    var hold = paused && !$('pause').hidden;   // paused with the Pause card: the tune waits too (Options keeps it playing so tunes can be tried)
+    if (mus && hold && !mus.hold){
+      mus.hold = mus.ac.currentTime;
+      try { mus.out.gain.setTargetAtTime(0.0001, mus.hold, 0.06); } catch (e) {}
+    } else if (mus && !hold && mus.hold){
+      mus.at += mus.ac.currentTime - mus.hold; mus.hold = 0;   // carry on from the same place in the tune
+      try { mus.out.gain.setTargetAtTime(MUSIC_MAX * musicVol, mus.ac.currentTime, 0.08); } catch (e) {}
+    }
+    if (mus && !mus.hold) pump(mus, Infinity);
     if (dying) pump(dying, dying.end);         // keeps playing while it fades
   }
   setInterval(musicTick, 120);
@@ -1580,6 +1598,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function fresh(){ return d.level === 1 && !d.runScore; }        // nothing to continue
   function isOpen(u){ return lv() >= u.lvl; }
   var PU_SECS = 10;          // a power-up lasts this long, once per level
+  var DBL_SECS = 2;          // a double smash while a power-up is on adds this many seconds to it
   var SPRAY_PUFFS = 6;       // puffs in a can of bug spray (the difficulty changes it)
   var DIFFS = [              // spd: roach speed, goal: level goals, pu: power-up seconds, puffs: spray, qh/qg: extra Queen hits/guards, tele: Queen teleport gaps
     { id: 'easy',   name: 'Easy',       spd: 0.75, goal: 0.6, pu: 15, puffs: 8, qh: -3, qg: -4, tele: 1.5, how: 'Slower roaches, lower goals, longer power-ups', badge: 'qeasy' },
@@ -1957,24 +1976,34 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   }
 
   /* One 60th of a second of bug behaviour */
-  /* Marching lines. A line follows one path, each roach behind the one in front, and most lines do something you don't expect:
-     swerve to another row, zigzag, turn back the way they came, or dive out through the top or bottom.
-     Some also stop dead for a moment and then sprint. */
+  /* Marching lines. A line of four follows one path, each roach behind the one in front. The path is made up fresh for every line:
+     it comes in from any edge and keeps turning, by a random amount, after a random distance, until it leaves.
+     A line may also stop dead and then sprint, or suddenly back up for a moment before going on. */
   function marchLine(){
-    var m = 60 * scale, side = Math.random() < 0.5 ? 1 : -1, xin = side > 0 ? -m : W + m, xout = side > 0 ? W + m : -m,
-        y = rnd(H * 0.15, H * 0.85), y2 = y > H / 2 ? y - rnd(0.22, 0.4) * H : y + rnd(0.22, 0.4) * H,
-        X = function(f){ return side > 0 ? W * f : W * (1 - f); }, calm = DIFF().spd < 1, p = Math.random() - (calm ? 0.35 : 0), f, pts;   // Easy: half the lines go straight
-    if (p < 0.18) pts = [[xin, y], [xout, y]];                                                            // straight across
-    else if (p < 0.42){ f = rnd(0.2, 0.5); pts = [[xin, y], [X(f), y], [X(f + 0.22), y2], [xout, y2]]; }   // swerve to another row
-    else if (p < 0.62){                                                                                   // zigzag
-      var yz = y > H / 2 ? y - rnd(0.14, 0.22) * H : y + rnd(0.14, 0.22) * H;
-      pts = [[xin, y], [X(0.15), y], [X(0.35), yz], [X(0.55), y], [X(0.75), yz], [xout, y]];
+    var m = 60 * scale, pad = 45 * scale, calm = DIFF().spd < 1, e = Math.floor(rnd(0, 4)), x, y, a, len,
+        turns = Math.floor(calm ? rnd(1, 3.99) : rnd(3, 7.99)), inside = function(px, py){ return px > pad && px < W - pad && py > pad && py < H - pad; };
+    if (e < 2){ x = e ? W + m : -m; y = rnd(H * 0.12, H * 0.88); a = e ? Math.PI : 0; len = m + rnd(0.12, 0.4) * W; }   // from the left or right
+    else { x = rnd(W * 0.15, W * 0.85); y = e === 2 ? -m : H + m; a = e === 2 ? Math.PI / 2 : -Math.PI / 2; len = m + rnd(0.1, 0.3) * H; }   // from the top or bottom
+    var pts = [[x, y]];
+    x += Math.cos(a) * len; y += Math.sin(a) * len; pts.push([x, y]);
+    for (var t = 0; t < turns; t++){                     // each turn: a new heading and a new distance, kept inside the room
+      var na, nx, ny, ok = false;
+      for (var tries = 0; tries < 10 && !ok; tries++){
+        na = a + (Math.random() < 0.5 ? -1 : 1) * rnd(0.6, calm ? 1.3 : 2.7);
+        len = rnd(45, 170) * scale;         // short legs: they turn often
+        nx = x + Math.cos(na) * len; ny = y + Math.sin(na) * len; ok = inside(nx, ny);
+      }
+      if (!ok){ na = Math.atan2(H / 2 - y, W / 2 - x) + rnd(-0.5, 0.5); len = rnd(60, 140) * scale; nx = x + Math.cos(na) * len; ny = y + Math.sin(na) * len; }
+      a = na; x = nx; y = ny; pts.push([x, y]);
     }
-    else if (p < 0.8){ f = rnd(0.55, 0.8); pts = [[xin, y], [X(f), y], [X(f + 0.08), (y + y2) / 2], [X(f), y2], [xin, y2]]; }   // turn back
-    else { f = rnd(0.25, 0.55); pts = [[xin, y], [X(f), y], [X(f + rnd(0.1, 0.3)), y < H / 2 ? H + m : -m]]; }                  // dive out through the top or bottom
+    a += (Math.random() < 0.5 ? -1 : 1) * rnd(0.3, 1.4);  // one last turn, then straight out of the room
+    while (x > -m && x < W + m && y > -m && y < H + m){ x += Math.cos(a) * 20; y += Math.sin(a) * 20; }
+    pts.push([x, y]);
     var d = [0];
     for (var i = 1; i < pts.length; i++) d.push(d[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-    return { pts: pts, d: d, len: d[d.length - 1], haltAt: Math.random() < (calm ? 0.15 : 0.45) ? clock + rnd(0.9, 1.9) : 0 };
+    return { pts: pts, d: d, len: d[d.length - 1],
+             haltAt: Math.random() < (calm ? 0.15 : 0.45) ? clock + rnd(0.9, 3.2) : 0,     // stop dead, then sprint
+             backAt: !calm && Math.random() < 0.35 ? clock + rnd(1.2, 3.5) : 0, backFor: rnd(0.35, 0.7) };   // back up for a moment
   }
   function along(L, s){                        // the spot s pixels along a line's path
     var p = L.pts, i = 1;
@@ -1982,8 +2011,9 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     var a = p[i - 1], b = p[i], t = (s - L.d[i - 1]) / (L.d[i] - L.d[i - 1]);
     return { x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t, a: Math.atan2(b[1] - a[1], b[0] - a[0]) };
   }
-  function surge(L){                           // stop dead, then sprint
-    var t = clock - L.haltAt;
+  function surge(L){                           // how fast the line goes right now: 1 normal, under 0 backing up
+    var t = clock - L.haltAt, b = clock - L.backAt;
+    if (L.backAt && b >= 0 && b < L.backFor) return -1.1;
     return !L.haltAt || t < 0 || t > 1 ? 1 : t < 0.3 ? 0.1 : 1.6;
   }
   function stepBug(r){
@@ -2002,10 +2032,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     r.n++;
     var v = speedOf(r) * slow;
     if (r.line){                                 // marching: follow the line's path
-      r.s += v / 60 * surge(r.line);
-      var q = along(r.line, r.s);
+      var pace = surge(r.line);
+      r.s += v / 60 * pace;
+      var q = along(r.line, r.s), qa = q.a + (pace < 0 ? Math.PI : 0);   // backing up: they turn round and run the other way
       r.x = q.x; r.y = q.y;
-      r.a += Math.atan2(Math.sin(q.a - r.a), Math.cos(q.a - r.a)) * 0.3;
+      r.a += Math.atan2(Math.sin(qa - r.a), Math.cos(qa - r.a)) * 0.35;
     } else if (r.straight){
       r.x += Math.cos(r.a) * v / 60; r.y += Math.sin(r.a) * v / 60;
     } else {
@@ -2361,8 +2392,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     }
     if (L.march){                                         // lines of roaches cross the floor
       if (clock > R.nextMarch){
-        var lines = R.hits >= 15 && Math.random() < 0.45 ? 2 : 1, k = R.hits >= 25 ? 5 : 4, gap = 64 * scale,
-            sp = (DIFF().spd < 1 ? 1.2 : 1.4) + Math.min(0.9, R.hits * 0.025);
+        var lines = R.hits >= 15 && Math.random() < 0.45 ? 2 : 1, k = 4, gap = 64 * scale,   // always lines of four
+            sp = (DIFF().spd < 1 ? 1.2 : 1.5) + Math.min(0.9, R.hits * 0.025);
         for (var ln = 0; ln < lines; ln++){                  // later on, two lines at once
           var line = marchLine(), v1 = sp * rnd(0.97, 1.05);
           for (i = 0; i < k; i++){
@@ -2567,7 +2598,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     var msg = '+' + bonus + ' points';
     if (R.pu){
       if (R.pu.on === 'spray'){ R.pu.puffs += 3; msg = 'Spray +3 puffs!'; }
-      else if (R.pu.on && clock < R.pu.until){ R.pu.until += puSecs(); msg = 'Power-up +' + puSecs() + ' seconds!'; }
+      else if (R.pu.on && clock < R.pu.until){ R.pu.until += DBL_SECS; msg = 'Power-up +' + DBL_SECS + ' seconds!'; }
       else {
         var back = powers().filter(function(u){ return R.pu.used[u.id]; }).pop();   // the best one used comes back
         if (back){ delete R.pu.used[back.id]; msg = back.name + ' is back!'; }
@@ -3521,6 +3552,16 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     showOnly('options');
   }
   $('btn-gear').addEventListener('click', function(){ if ($('options').hidden) openOptions(); });
+  /* Pause: the pause button in the bar under the scores, or P or Space on a keyboard. Everything stops, the music too. */
+  function setPause(on){
+    if (on){
+      if (state !== 'play' || paused) return;
+      paused = true; showOnly('pause');
+      try { $('btn-resume').focus({ preventScroll: true }); } catch (err) {}
+    } else if (paused && !$('pause').hidden){ paused = false; $('pause').hidden = true; }
+  }
+  $('btn-pause').addEventListener('click', function(){ setPause(true); });
+  $('btn-resume').addEventListener('click', function(){ setPause(false); });
   $('btn-options-close').addEventListener('click', function(){
     if (paused){ paused = false; $('options').hidden = true; }
     else showStart();
@@ -3588,6 +3629,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
     if (splash){ if (e.key !== 'Tab') hideSplash(e); return; }   // first key just clears the splash
     var k = (e.key || '').toLowerCase();
+    if ((k === 'p' || k === ' ' || e.code === 'Space') && state === 'play' && $('options').hidden){   // pause and resume
+      e.preventDefault();
+      setPause(!paused);
+      return;
+    }
     if (k === 'escape' && state === 'play') quit();
     else if (k === 's'){
       if (state === 'play') quit();
@@ -3595,12 +3641,16 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       else if (state === 'over' && !againBtn.disabled) againBtn.click();
     }
   });
+  document.addEventListener('keyup', function(e){   // Space must not also press whichever button has the focus
+    if ((e.key === ' ' || e.code === 'Space') && (state === 'play') && $('options').hidden) e.preventDefault();
+  });
 
   /* ---------- Main loop ---------- */
   var last = 0, owed = 0;
   function frame(ts){
     requestAnimationFrame(frame);
-    if (paused){ last = ts; return; }            // Options opened during a level: everything stops
+    if ($('btn-pause').hidden !== quitBtn.hidden) $('btn-pause').hidden = quitBtn.hidden;   // the pause button shows during a level
+    if (paused){ last = ts; return; }            // paused, or Options opened during a level: everything stops
     var dt = Math.min(0.1, (ts - last) / 1000 || 0);   // a hidden tab pauses the game
     last = ts;
     clock += dt;
