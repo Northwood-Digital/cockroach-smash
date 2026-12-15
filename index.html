@@ -772,7 +772,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     { name: 'Armored roaches',  room: 'garage', goal: 550, bugs: [2, 3], at: [0, 12], spd: 1, armor: 0.45, unlock: 'Frying pan',
       how: 'In the garage some cockroaches wear a hard shell: hit them twice (the frying pan does it in one). Worth 25.' },
     { name: 'Marching lines',   room: 'diner',    goal: 400, bugs: [1], at: [0], spd: 1, march: true, unlock: 'Diner',
-      how: 'Fast lines of cockroaches march across the diner. Each one that gets away costs 5 points and breaks your multiplier.' },
+      how: 'Fast lines of cockroaches march through the diner. They swerve, zigzag, turn back and sprint without warning. Each one that gets away costs 5 points and breaks your multiplier.' },
     { name: 'The nest',         room: 'pantry',   goal: 750, bugs: [2, 3], at: [0, 14], spd: 1, eggs: true, unlock: 'Cheese bait',
       how: 'Cockroaches lay eggs. Smash the eggs (20) before they hatch into babies.' },
     { name: 'Midnight gold',    room: 'dining',  goal: 700, bugs: [2, 3, 4], at: [0, 10, 25], spd: 1.05, twist: 'split', gold: 0.35, dusk: true,
@@ -785,7 +785,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     { name: 'The dusty attic',  room: 'attic',   goal: 650, bugs: [3, 4], at: [0, 15], spd: 1.1, flicker: true,
       how: 'Up in the attic the old lamp flickers. Keep smashing in the dark: hold one finger as a torch.' },
     { name: 'The rooftop',      room: 'roof',    goal: 650, bugs: [2], at: [0], spd: 1.15, march: true,
-      how: 'Lines of roaches march over the roof tiles. Every one that gets away costs 5 points.' },
+      how: 'Lines of roaches march over the roof tiles, swerving and sprinting without warning. Every one that gets away costs 5 points.' },
     { name: 'The sewer',        room: 'sewer',   goal: 450, bugs: [3, 4], at: [0, 12], spd: 1.05, twist: 'dark',
       how: 'Pitch dark down in the sewer. Hold one finger as a torch and tap with another to smash.' },
     { name: 'Laundry day',      room: 'laundry', goal: 850, bugs: [3, 4], at: [0, 15], spd: 1.1, eggs: true, armor: 0.35,
@@ -1355,33 +1355,55 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       src.connect(hp); hp.connect(g); g.connect(out); src.start(t);
     }
   }
-  function musicTick(){
-    if (!mus) return;
-    var ac = mus.ac, t = mus.t, spb = 60 / t.bpm;
+  /* Music plays only while a level is being played. It fades out when the level ends and comes back in at the next one.
+     In Options on the menu, picking a tune plays it as a preview until Options closes. */
+  var MUSIC_FADE = 1.6, dying = null, preview = false;
+  function wantMusic(){
+    return musicOn && !clipOn && !splash && (state === 'play' || (preview && !$('options').hidden));
+  }
+  function pump(m, until){                     // line up the notes of the next 0.4 s
+    var ac = m.ac, t = m.t, spb = 60 / t.bpm;
     if (ac.state !== 'running') return;
     while (true){
-      var e = t.ev[mus.i], when = mus.at + e.t * spb;
-      if (when < ac.currentTime - 1){ mus.at += ac.currentTime + 0.1 - when; when = ac.currentTime + 0.1; }   // woke up after a long sleep: carry on from here
-      if (when > ac.currentTime + 0.4) break;
-      if (when >= ac.currentTime - 0.05) try { mNote(ac, mus.out, e, when, spb, t.style); } catch (err) {}
-      mus.i++;
-      if (mus.i >= t.ev.length){ mus.i = 0; mus.at += t.beats * spb; }
+      var e = t.ev[m.i], when = m.at + e.t * spb;
+      if (when < ac.currentTime - 1){ m.at += ac.currentTime + 0.1 - when; when = ac.currentTime + 0.1; }   // woke up after a long sleep: carry on from here
+      if (when > ac.currentTime + 0.4 || when > until) break;
+      if (when >= ac.currentTime - 0.05) try { mNote(ac, m.out, e, when, spb, t.style); } catch (err) {}
+      m.i++;
+      if (m.i >= t.ev.length){ m.i = 0; m.at += t.beats * spb; }
     }
   }
+  function musicTick(){
+    if (preview && $('options').hidden) preview = false;
+    if (mus && !wantMusic()) stopMusic(MUSIC_FADE);
+    else if (!mus && wantMusic()) startMusic();
+    if (mus) pump(mus, Infinity);
+    if (dying) pump(dying, dying.end);         // keeps playing while it fades
+  }
   setInterval(musicTick, 120);
-  function stopMusic(){
+  function hush(m, tc, ms){
+    try { m.out.gain.setTargetAtTime(0.0001, m.ac.currentTime, tc); } catch (e) {}
+    setTimeout(function(){ try { m.out.disconnect(); } catch (e) {} if (dying === m) dying = null; }, ms);
+  }
+  function stopMusic(fade){                    // fade: seconds to fade out over (between levels); none = stop at once
     if (!mus) return;
     var m = mus; mus = null;
-    try { m.out.gain.setTargetAtTime(0.0001, m.ac.currentTime, 0.15); setTimeout(function(){ m.out.disconnect(); }, 900); } catch (e) {}
+    if (fade){
+      if (dying) hush(dying, 0.05, 400);
+      dying = m; m.end = m.ac.currentTime + fade;
+      hush(m, fade / 4, fade * 1000 + 300);
+    } else hush(m, 0.15, 900);
   }
   function startMusic(){                       // needs a tap or key first (phones only allow sound after one)
-    if (!musicOn){ stopMusic(); return; }
+    if (!wantMusic()){ stopMusic(); return; }
     var ac = ctx(); if (!ac) return;
     if (mus && mus.t.id === trackId) return;
     stopMusic();
-    var out = ac.createGain(); out.gain.value = MUSIC_MAX * musicVol; out.connect(ac.destination);
+    if (dying){ hush(dying, 0.05, 400); dying.end = 0; }   // a new level began before the fade finished
+    var out = ac.createGain(); out.gain.value = 0.0001; out.connect(ac.destination);
+    out.gain.setTargetAtTime(MUSIC_MAX * musicVol, ac.currentTime, 0.12);   // comes in softly
     mus = { ac: ac, t: trackOf(trackId), i: 0, at: ac.currentTime + 0.15, out: out };
-    musicTick();
+    pump(mus, Infinity);
   }
   document.addEventListener('pointerdown', function(){ if (musicOn && !splash && !clipOn){ if (!mus) startMusic(); else ctx(); } }, true);
   document.addEventListener('keydown', function(){ if (musicOn && !splash && !clipOn && !mus) startMusic(); }, true);
@@ -1410,7 +1432,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     var b = document.createElement('button');
     b.type = 'button'; b.dataset.id = t.id;
     b.innerHTML = '<b>' + t.name + '</b><small>' + t.tag + '</small>';
-    b.addEventListener('click', function(){ trackId = t.id; save('roachTrack', t.id); setSound(!muted, true); });
+    b.addEventListener('click', function(){ trackId = t.id; save('roachTrack', t.id); preview = true; setSound(!muted, true); });
     $('opt-tracks').appendChild(b);
   });
   $('vol-sfx').value = Math.round(sfxVol * 100); $('vol-music').value = Math.round(musicVol * 100);
@@ -1421,10 +1443,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   $('vol-music').addEventListener('input', function(){
     musicVol = this.value / 100; save('roachMusicVol', String(musicVol)); $('vol-music2').value = this.value;
     if (!musicOn && musicVol > 0) setSound(!muted, true);   // moving the slider up turns the music on
+    if (!$('options').hidden){ preview = true; startMusic(); }   // hear the new volume
     if (mus) try { mus.out.gain.setTargetAtTime(MUSIC_MAX * musicVol, mus.ac.currentTime, 0.05); } catch (e) {}
   });
   $('opt-sfx').addEventListener('change', function(){ setSound(this.checked, musicOn); if (this.checked) snd('thud'); });
-  $('opt-music').addEventListener('change', function(){ setSound(!muted, this.checked); });
+  $('opt-music').addEventListener('change', function(){ preview = this.checked; setSound(!muted, this.checked); });
 
 
   /* ---------- What there is to unlock ---------- */
@@ -1943,6 +1966,35 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   }
 
   /* One 60th of a second of bug behaviour */
+  /* Marching lines. A line follows one path, each roach behind the one in front, and most lines do something you don't expect:
+     swerve to another row, zigzag, turn back the way they came, or dive out through the top or bottom.
+     Some also stop dead for a moment and then sprint. */
+  function marchLine(){
+    var m = 60 * scale, side = Math.random() < 0.5 ? 1 : -1, xin = side > 0 ? -m : W + m, xout = side > 0 ? W + m : -m,
+        y = rnd(H * 0.15, H * 0.85), y2 = y > H / 2 ? y - rnd(0.22, 0.4) * H : y + rnd(0.22, 0.4) * H,
+        X = function(f){ return side > 0 ? W * f : W * (1 - f); }, calm = DIFF().spd < 1, p = Math.random() - (calm ? 0.35 : 0), f, pts;   // Easy: half the lines go straight
+    if (p < 0.18) pts = [[xin, y], [xout, y]];                                                            // straight across
+    else if (p < 0.42){ f = rnd(0.2, 0.5); pts = [[xin, y], [X(f), y], [X(f + 0.22), y2], [xout, y2]]; }   // swerve to another row
+    else if (p < 0.62){                                                                                   // zigzag
+      var yz = y > H / 2 ? y - rnd(0.14, 0.22) * H : y + rnd(0.14, 0.22) * H;
+      pts = [[xin, y], [X(0.15), y], [X(0.35), yz], [X(0.55), y], [X(0.75), yz], [xout, y]];
+    }
+    else if (p < 0.8){ f = rnd(0.55, 0.8); pts = [[xin, y], [X(f), y], [X(f + 0.08), (y + y2) / 2], [X(f), y2], [xin, y2]]; }   // turn back
+    else { f = rnd(0.25, 0.55); pts = [[xin, y], [X(f), y], [X(f + rnd(0.1, 0.3)), y < H / 2 ? H + m : -m]]; }                  // dive out through the top or bottom
+    var d = [0];
+    for (var i = 1; i < pts.length; i++) d.push(d[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    return { pts: pts, d: d, len: d[d.length - 1], haltAt: Math.random() < (calm ? 0.15 : 0.45) ? clock + rnd(0.9, 1.9) : 0 };
+  }
+  function along(L, s){                        // the spot s pixels along a line's path
+    var p = L.pts, i = 1;
+    while (i < p.length - 1 && s > L.d[i]) i++;
+    var a = p[i - 1], b = p[i], t = (s - L.d[i - 1]) / (L.d[i] - L.d[i - 1]);
+    return { x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t, a: Math.atan2(b[1] - a[1], b[0] - a[0]) };
+  }
+  function surge(L){                           // stop dead, then sprint
+    var t = clock - L.haltAt;
+    return !L.haltAt || t < 0 || t > 1 ? 1 : t < 0.3 ? 0.1 : 1.6;
+  }
   function stepBug(r){
     if (r.kind === 'egg') return;
     if (r.sprayAt && sprayed(r)) return;
@@ -1958,7 +2010,12 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (still) return;
     r.n++;
     var v = speedOf(r) * slow;
-    if (r.straight){
+    if (r.line){                                 // marching: follow the line's path
+      r.s += v / 60 * surge(r.line);
+      var q = along(r.line, r.s);
+      r.x = q.x; r.y = q.y;
+      r.a += Math.atan2(Math.sin(q.a - r.a), Math.cos(q.a - r.a)) * 0.3;
+    } else if (r.straight){
       r.x += Math.cos(r.a) * v / 60; r.y += Math.sin(r.a) * v / 60;
     } else {
       var startled = clock < r.startleUntil;
@@ -2316,19 +2373,22 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (L.march){                                         // lines of roaches cross the floor
       if (clock > R.nextMarch){
         var lines = R.hits >= 15 && Math.random() < 0.45 ? 2 : 1, k = R.hits >= 25 ? 5 : 4, gap = 64 * scale,
-            sp = 1.15 + Math.min(0.9, R.hits * 0.02), y0 = rnd(H * 0.15, H * 0.85);
-        for (var ln = 0; ln < lines; ln++){                  // later on, two lines at once from opposite sides
-          var dir = ln ? -dir : (Math.random() < 0.5 ? 1 : -1), y = ln ? (y0 > H / 2 ? y0 - H * 0.35 : y0 + H * 0.35) : y0;
-          for (i = 0; i < k; i++) makeBug('parade', { straight: true, x: dir > 0 ? -50 - i * gap : W + 50 + i * gap, y: y, a: dir > 0 ? 0 : Math.PI, speed: sp * rnd(0.95, 1.1) });
+            sp = (DIFF().spd < 1 ? 1.2 : 1.4) + Math.min(0.9, R.hits * 0.025);
+        for (var ln = 0; ln < lines; ln++){                  // later on, two lines at once
+          var line = marchLine(), v1 = sp * rnd(0.97, 1.05);
+          for (i = 0; i < k; i++){
+            var q0 = along(line, -i * gap), pb = makeBug('parade', { straight: true, x: q0.x, y: q0.y, a: q0.a, speed: v1 });
+            pb.line = line; pb.s = -i * gap;
+          }
         }
-        R.nextMarch = clock + rnd(2.2, 3);
+        R.nextMarch = clock + rnd(2, 2.8);
       }
       for (i = bugs.length - 1; i >= 0; i--){
         r = bugs[i];
-        if (r.kind === 'parade' && ((Math.cos(r.a) > 0 && r.x > W + 70) || (Math.cos(r.a) < 0 && r.x < -70))){
+        if (r.kind === 'parade' && r.line && r.s > r.line.len){
           removeBug(r); R.escaped++;
           R.pts = Math.max(0, R.pts - 5); drawScore(true);
-          popText(Math.cos(r.a) > 0 ? W - 60 : 60, r.y, '-5 Got away!', 'bad');
+          popText(Math.max(60, Math.min(W - 60, r.x)), Math.max(40, Math.min(H - 40, r.y)), '-5 Got away!', 'bad');
           streakLost();
         }
       }
@@ -3622,7 +3682,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     for (i = 0; i < bugs.length; i++) place(bugs[i]);
   }
 
-  if (/debug/.test(location.hash)) window.roachDebug = { earn: function(id){ earn(id); }, clipQ: function(){ return clipQ; }, diary: { add: addPage, finish: finishStory, show: showDiary, fresh: newStory, afterWin: afterWin }, endRound: function(){ finish(); }, movie: playMovie, d: d, start: startRound, menu: menu, music: function(){ return mus && { id: mus.t.id, i: mus.i, state: mus.ac.state }; }, tracks: TRACKS, bugs: function(){ return bugs; }, R: function(){ return R; }, clock: function(){ return clock; },
+  if (/debug/.test(location.hash)) window.roachDebug = { earn: function(id){ earn(id); }, clipQ: function(){ return clipQ; }, diary: { add: addPage, finish: finishStory, show: showDiary, fresh: newStory, afterWin: afterWin }, endRound: function(){ finish(); }, movie: playMovie, d: d, start: startRound, menu: menu, music: function(){ return mus && { id: mus.t.id, i: mus.i, state: mus.ac.state, gain: mus.out.gain.value }; }, fading: function(){ return dying && { id: dying.t.id, gain: dying.out.gain.value }; }, tracks: TRACKS, bugs: function(){ return bugs; }, R: function(){ return R; }, clock: function(){ return clock; },
     render: function(id, secs){                  // test: play a tune into a silent buffer, report errors and loudness
       var t = trackOf(id), spb = 60 / t.bpm, ac = new OfflineAudioContext(1, 44100 * secs, 44100), out = ac.createGain(), errs = [];
       out.gain.value = MUSIC_MAX; out.connect(ac.destination); noiseBuf = null; jingleBuf = null;
