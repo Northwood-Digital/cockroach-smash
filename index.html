@@ -1355,33 +1355,55 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       src.connect(hp); hp.connect(g); g.connect(out); src.start(t);
     }
   }
-  function musicTick(){
-    if (!mus) return;
-    var ac = mus.ac, t = mus.t, spb = 60 / t.bpm;
+  /* Music plays only while a level is being played. It fades out when the level ends and comes back in at the next one.
+     In Options on the menu, picking a tune plays it as a preview until Options closes. */
+  var MUSIC_FADE = 1.6, dying = null, preview = false;
+  function wantMusic(){
+    return musicOn && !clipOn && !splash && (state === 'play' || (preview && !$('options').hidden));
+  }
+  function pump(m, until){                     // line up the notes of the next 0.4 s
+    var ac = m.ac, t = m.t, spb = 60 / t.bpm;
     if (ac.state !== 'running') return;
     while (true){
-      var e = t.ev[mus.i], when = mus.at + e.t * spb;
-      if (when < ac.currentTime - 1){ mus.at += ac.currentTime + 0.1 - when; when = ac.currentTime + 0.1; }   // woke up after a long sleep: carry on from here
-      if (when > ac.currentTime + 0.4) break;
-      if (when >= ac.currentTime - 0.05) try { mNote(ac, mus.out, e, when, spb, t.style); } catch (err) {}
-      mus.i++;
-      if (mus.i >= t.ev.length){ mus.i = 0; mus.at += t.beats * spb; }
+      var e = t.ev[m.i], when = m.at + e.t * spb;
+      if (when < ac.currentTime - 1){ m.at += ac.currentTime + 0.1 - when; when = ac.currentTime + 0.1; }   // woke up after a long sleep: carry on from here
+      if (when > ac.currentTime + 0.4 || when > until) break;
+      if (when >= ac.currentTime - 0.05) try { mNote(ac, m.out, e, when, spb, t.style); } catch (err) {}
+      m.i++;
+      if (m.i >= t.ev.length){ m.i = 0; m.at += t.beats * spb; }
     }
   }
+  function musicTick(){
+    if (preview && $('options').hidden) preview = false;
+    if (mus && !wantMusic()) stopMusic(MUSIC_FADE);
+    else if (!mus && wantMusic()) startMusic();
+    if (mus) pump(mus, Infinity);
+    if (dying) pump(dying, dying.end);         // keeps playing while it fades
+  }
   setInterval(musicTick, 120);
-  function stopMusic(){
+  function hush(m, tc, ms){
+    try { m.out.gain.setTargetAtTime(0.0001, m.ac.currentTime, tc); } catch (e) {}
+    setTimeout(function(){ try { m.out.disconnect(); } catch (e) {} if (dying === m) dying = null; }, ms);
+  }
+  function stopMusic(fade){                    // fade: seconds to fade out over (between levels); none = stop at once
     if (!mus) return;
     var m = mus; mus = null;
-    try { m.out.gain.setTargetAtTime(0.0001, m.ac.currentTime, 0.15); setTimeout(function(){ m.out.disconnect(); }, 900); } catch (e) {}
+    if (fade){
+      if (dying) hush(dying, 0.05, 400);
+      dying = m; m.end = m.ac.currentTime + fade;
+      hush(m, fade / 4, fade * 1000 + 300);
+    } else hush(m, 0.15, 900);
   }
   function startMusic(){                       // needs a tap or key first (phones only allow sound after one)
-    if (!musicOn){ stopMusic(); return; }
+    if (!wantMusic()){ stopMusic(); return; }
     var ac = ctx(); if (!ac) return;
     if (mus && mus.t.id === trackId) return;
     stopMusic();
-    var out = ac.createGain(); out.gain.value = MUSIC_MAX * musicVol; out.connect(ac.destination);
+    if (dying){ hush(dying, 0.05, 400); dying.end = 0; }   // a new level began before the fade finished
+    var out = ac.createGain(); out.gain.value = 0.0001; out.connect(ac.destination);
+    out.gain.setTargetAtTime(MUSIC_MAX * musicVol, ac.currentTime, 0.12);   // comes in softly
     mus = { ac: ac, t: trackOf(trackId), i: 0, at: ac.currentTime + 0.15, out: out };
-    musicTick();
+    pump(mus, Infinity);
   }
   document.addEventListener('pointerdown', function(){ if (musicOn && !splash && !clipOn){ if (!mus) startMusic(); else ctx(); } }, true);
   document.addEventListener('keydown', function(){ if (musicOn && !splash && !clipOn && !mus) startMusic(); }, true);
@@ -1410,7 +1432,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     var b = document.createElement('button');
     b.type = 'button'; b.dataset.id = t.id;
     b.innerHTML = '<b>' + t.name + '</b><small>' + t.tag + '</small>';
-    b.addEventListener('click', function(){ trackId = t.id; save('roachTrack', t.id); setSound(!muted, true); });
+    b.addEventListener('click', function(){ trackId = t.id; save('roachTrack', t.id); preview = true; setSound(!muted, true); });
     $('opt-tracks').appendChild(b);
   });
   $('vol-sfx').value = Math.round(sfxVol * 100); $('vol-music').value = Math.round(musicVol * 100);
@@ -1421,10 +1443,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   $('vol-music').addEventListener('input', function(){
     musicVol = this.value / 100; save('roachMusicVol', String(musicVol)); $('vol-music2').value = this.value;
     if (!musicOn && musicVol > 0) setSound(!muted, true);   // moving the slider up turns the music on
+    if (!$('options').hidden){ preview = true; startMusic(); }   // hear the new volume
     if (mus) try { mus.out.gain.setTargetAtTime(MUSIC_MAX * musicVol, mus.ac.currentTime, 0.05); } catch (e) {}
   });
   $('opt-sfx').addEventListener('change', function(){ setSound(this.checked, musicOn); if (this.checked) snd('thud'); });
-  $('opt-music').addEventListener('change', function(){ setSound(!muted, this.checked); });
+  $('opt-music').addEventListener('change', function(){ preview = this.checked; setSound(!muted, this.checked); });
 
 
   /* ---------- What there is to unlock ---------- */
@@ -3616,7 +3639,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     for (i = 0; i < bugs.length; i++) place(bugs[i]);
   }
 
-  if (/debug/.test(location.hash)) window.roachDebug = { diary: { add: addPage, finish: finishStory, show: showDiary, fresh: newStory, afterWin: afterWin }, endRound: function(){ finish(); }, movie: playMovie, d: d, start: startRound, menu: menu, music: function(){ return mus && { id: mus.t.id, i: mus.i, state: mus.ac.state }; }, tracks: TRACKS, bugs: function(){ return bugs; }, R: function(){ return R; }, clock: function(){ return clock; },
+  if (/debug/.test(location.hash)) window.roachDebug = { diary: { add: addPage, finish: finishStory, show: showDiary, fresh: newStory, afterWin: afterWin }, endRound: function(){ finish(); }, movie: playMovie, d: d, start: startRound, menu: menu, music: function(){ return mus && { id: mus.t.id, i: mus.i, state: mus.ac.state, gain: mus.out.gain.value }; }, fading: function(){ return dying && { id: dying.t.id, gain: dying.out.gain.value }; }, tracks: TRACKS, bugs: function(){ return bugs; }, R: function(){ return R; }, clock: function(){ return clock; },
     render: function(id, secs){                  // test: play a tune into a silent buffer, report errors and loudness
       var t = trackOf(id), spb = 60 / t.bpm, ac = new OfflineAudioContext(1, 44100 * secs, 44100), out = ac.createGain(), errs = [];
       out.gain.value = MUSIC_MAX; out.connect(ac.destination); noiseBuf = null; jingleBuf = null;
