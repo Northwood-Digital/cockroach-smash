@@ -37,7 +37,7 @@ The game gets its own icon, opens full screen and works without internet.
   - Level 11: Night Infestation (faster roaches and new kinds).
   - Level 12: Queen rematches against a stronger Queen each time, with peppers (optional handicaps; winning with one, or with all three, earns a sticker).
   - Level 13: finishing moves, picked in Looks.
-  - Level 14: Endless mode (no timer and 3 lives; each roach must be smashed before it gets away, and they get faster).
+  - Level 14: Endless mode (no time limit and no lives; the roaches get faster). The first 60 seconds are free play (`ENDLESS_FREE`). After that the game stops when fewer than 20% (`AIM_MIN`) of the last 20 taps (`AIM_TAPS`) hit a roach. A "Your aim" bar shows the running share, and the Stop button ends a run and keeps its score.
   - Level 15 (the King): the Disco floor.
 - **One reward per end card.** The card shows the biggest thing won in that round (a power-up, then something new on the start screen, then a diary page, then a sticker); anything else goes in a short "Also" line.
 - **Looks** (from the start screen, once the first one is won): slipper looks, splat styles, floor themes and finishing moves, unlocked by stars and wins. Looks never change difficulty.
