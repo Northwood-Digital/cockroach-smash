@@ -154,6 +154,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <p class="nextup" id="nextup"></p>
     <div class="diff" id="diff" role="radiogroup" aria-label="Difficulty" hidden></div>
     <p class="diffhow" id="diff-how" hidden></p>
+    <p class="diffwon" id="diff-won" hidden>&#9819; Queen beaten &nbsp;&middot;&nbsp; &#9818; King beaten. Faded crowns are still to win.</p>
     <button class="play" id="btn-play" type="button">Play</button>
     <p class="newgame"><button class="linkbtn" id="btn-new" type="button" hidden>New game (back to level 1)</button></p>
     <div class="modes" id="modes" hidden>
@@ -506,6 +507,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .diff button.god[aria-checked="true"]{background:#ffd84a;color:#2a0f3d}
 .godnew{color:#7a1010;font-size:13px}
 .diffhow{margin:2px 0 8px;font-size:12px;min-height:1em}
+.diff .won{display:block;font-size:15px;line-height:1;letter-spacing:3px;margin-top:2px}
+.diff .won i{font-style:normal;opacity:.2}
+.diff .won i.on{opacity:1}
+.diffwon{margin:-4px 0 8px;font-size:11px;opacity:.75}
+.newpu.firstwin small{display:block;opacity:.75;font-size:12px}
 .mode{flex:1 1 40%;max-width:180px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);line-height:1.15}
 .mode b{font-size:15px}.mode small{font-size:12px;font-weight:500}
 .mode.queen{background:#5b2a4a;color:var(--hazard)}
@@ -2735,14 +2741,20 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   /* The end card shows ONE reward big: a new power-up first, then something new on the start screen, then a diary page,
      then a sticker. Anything else won in the same round goes in a short "Also" line under the score. */
   function showEnd(o){
-    var pu = R && R.unlocked && TOOLS.filter(function(u){ return u.name === R.unlocked; })[0], won = [];
+    var pu = R && R.unlocked && TOOLS.filter(function(u){ return u.name === R.unlocked; })[0], won = [], fb = null;
+    if (o.first){                               // first win over the Queen or King on this difficulty: the headline
+      var fd = o.first.diff, who = o.first.king ? 'The Roach King' : 'The Queen';
+      fb = !o.first.king && fd.badge && R.badges.filter(function(x){ return x.id === fd.badge; })[0];
+      won.push({ cls: 'newpu sticker firstwin', short: '', html: medal(o.first.king ? 'crown' : 'queen') + '<div><b>' + who + ' beaten on ' + fd.name + '!</b>Your first win over ' +
+        (o.first.king ? 'him' : 'her') + ' on this difficulty.' + (fb ? ' New sticker: ' + fb.name + '.' : '') + '<small>It now shows on the difficulty buttons on the start screen.</small></div>' });
+    }
     if (pu) won.push({ cls: 'newpu', short: 'power-up: ' + pu.name, html: TOOL_SVG[pu.id] + '<div><b>New power-up: ' + pu.name + '!</b>' + (pu.id === 'spray' ?
       'In a level, tap the can in the bar at the bottom: it holds ' + DIFF().puffs + ' puffs. Every tap on the floor sprays a cloud, and roaches in it choke and drop. Tap the can again to put it down and smash with your finger; your puffs are saved. A full can every level.' :
       pu.does + '. In a level, tap it in the bar at the bottom of the screen for ' + puSecs() + ' seconds of power. It comes back every level.') + '</div>' });
     if (o.gift) won.push({ cls: 'newpu gift', short: o.gift.name, html: '<span class="gi">' + ICON[o.gift.icon] + '</span><div><b>New: ' + o.gift.name + '!</b>' + o.gift.text + '</div>' });
     if (o.diary) won.push({ cls: 'newpu newpage', short: '<button class="linkbtn" type="button" data-act="diary">a diary page</button>',
       html: '<span class="scroll" aria-hidden="true">&#128220;</span><div><b>The Queen dropped a diary page!</b><small>See what she wrote about you</small></div><button class="linkbtn" type="button" data-act="diary">Read it</button>' });
-    var st = R ? R.badges.slice() : [], b0 = !won.length && st.shift();   // stickers: one is the headline only when nothing bigger was won
+    var st = (R ? R.badges.slice() : []).filter(function(x){ return x !== fb; }), b0 = !won.length && st.shift();   // stickers: one is the headline only when nothing bigger was won
     if (b0) won.push({ cls: 'newpu sticker', html: medal(b0.icon) + '<div><b>New sticker: ' + b0.name + '</b>' + b0.how + '</div>' });
     var head = $('end-head'), also = $('end-also'), stars = $('end-stars'), rest = won.slice(1).map(function(w){ return w.short; });
     if (st.length) rest.push(st.length === 1 ? 'sticker: ' + st[0].name : st.length + (b0 ? ' more stickers' : ' new stickers'));
@@ -2913,6 +2925,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     var q = R.q, used = Math.round(QUEEN_ROUND - timeLeft), pc = 0;
     PEPPERS.forEach(function(p){ if (R.peppers[p.id]) pc++; });
     var stars = used <= 45 ? 3 : used <= 65 ? 2 : 1, n = d.level, gift = null;   // the faster the win, the more stars
+    var bt = beat()[R.king ? 'k' : 'q'], first = !bt[DIFF().id] && { king: !!R.king, diff: DIFF() };   // first win over this boss on this difficulty
+    if (first) bt[DIFF().id] = Date.now();
     if (R.king){ d.king = (d.king || 0) + 1; earn('king'); }
     else {
       if (!d.queens && d.equip.tool === 'slipper') d.equip.tool = 'golden';   // first win: put on the gold slipper
@@ -2933,7 +2947,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       if (n >= LEVELS.length) d.runDone = true; else d.level = n + 1;
     }
     keep();
-    R.win = { used: used, stars: stars, pc: pc, lvl: q.lvl, bonus: bonus, gift: gift, n: n };
+    R.win = { used: used, stars: stars, pc: pc, lvl: q.lvl, bonus: bonus, gift: gift, n: n, first: first };
     var qx = Q.x, qy = Q.y;
     removeBug(Q); R.queen = null;
     $('qbar').hidden = true;
@@ -3258,7 +3272,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       cells: [['Time', w.used + 's'], ['Hits', camp ? fmt(d.runHits) : R.hits], ['Accuracy', acc()]],
       rank: (camp ? 'You beat all ' + LEVELS.length + ' levels. Best game score: ' + fmt(d.bestRun) + bonusLine(w.bonus, true) : 'King beaten ' + d.king + (d.king === 1 ? ' time.' : ' times.')),
       more: starHint(w.stars, 'him') + (camp ? ' Start a new game for a new story, or fight him again.' : ''),
-      gift: w.gift, rewards: false, restart: camp ? 'done' : false,
+      gift: w.gift, first: w.first, rewards: false, restart: camp ? 'done' : false,
       again: 'Fight the King again', onAgain: function(){ qCamp = false; kingFight = true; startRound('queen'); }
     });
   }
@@ -3272,7 +3286,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       cells: cells,
       rank: starHint(w.stars, 'her') + (camp ? bonusLine(w.bonus) : ''),
       more: camp ? 'Next, level ' + (w.n + 1) + ': ' + nx.name + '. ' + howOf(nx) : 'She will be back, stronger: ' + queenName(w.lvl + 1) + '.',
-      gift: w.gift, rewards: camp ? undefined : false,
+      gift: w.gift, first: w.first, rewards: camp ? undefined : false,
       again: camp ? 'Play level ' + (w.n + 1) : 'Fight ' + queenName(w.lvl + 1),
       onAgain: camp ? function(){ startRound('normal'); } : function(){ showQprep(false); }
     });
@@ -3428,6 +3442,18 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     drawScore(); drawMult(); drawClock(); drawLevel();
   }
 
+  /* Which difficulties the Queen (q) and the King (k) have been beaten on. The first win on each is the headline of that end card,
+     and the difficulty picker on the start card shows them. Older saves: worked out once from the stickers and records they have. */
+  function beat(){
+    if (!d.beat){
+      var cur = DIFF().id, bb = d.bestBy || {};
+      d.beat = { q: {}, k: {} };
+      DIFFS.forEach(function(x){ if (x.badge && d.badges[x.badge]) d.beat.q[x.id] = d.badges[x.badge]; });
+      if (d.badges.queen && (!Object.keys(d.beat.q).length || (cur === 'medium' ? d.qBest : (bb.medium || {}).qBest) > 0)) d.beat.q.medium = d.badges.queen;
+      if (d.king) d.beat.k[cur] = d.badges.king || Date.now();   // the King's difficulty was not recorded before: the one in use
+    }
+    return d.beat;
+  }
   function setDiff(id){            // each difficulty keeps its own records
     if (id === 'god') d.godNew = false;
     var old = DIFF().id; if (old === id) return;
@@ -3439,8 +3465,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   }
   $('diff').addEventListener('click', function(e){ var b = e.target.closest('button'); if (b){ snd('egg'); setDiff(b.getAttribute('data-id')); } });
   function showStart(){
-    var df = DIFF();
-    $('diff').innerHTML = DIFFS.filter(function(x){ return !x.locked || d.badges.qimp; }).map(function(x){ return '<button type="button" role="radio" class="' + x.id + '" data-id="' + x.id + '" aria-checked="' + (x === df) + '">' + x.name + '</button>'; }).join('');
+    var df = DIFF(), bt = beat(), marks = d.queens > 0 || (d.king || 0) > 0;   // crowns on the picker once a boss has been beaten
+    $('diff').innerHTML = DIFFS.filter(function(x){ return !x.locked || d.badges.qimp; }).map(function(x){ return '<button type="button" role="radio" class="' + x.id + '" data-id="' + x.id + '" aria-checked="' + (x === df) + '"' +
+      (marks ? ' aria-label="' + x.name + '. Queen ' + (bt.q[x.id] ? 'beaten' : 'not beaten yet') + '. King ' + (bt.k[x.id] ? 'beaten' : 'not beaten yet') + '."' : '') + '>' + x.name +
+      (marks ? '<small class="won"><i' + (bt.q[x.id] ? ' class="on"' : '') + '>&#9819;</i><i' + (bt.k[x.id] ? ' class="on"' : '') + '>&#9818;</i></small>' : '') + '</button>'; }).join('');
+    $('diff-won').hidden = !marks;
     $('diff-how').textContent = df.how + '.';
     if (d.godNew){ $('diff-how').innerHTML = '<b class="godnew">God mode unlocked! You beat the Queen on Impossible. God mode is twice as hard: dare to try?</b>'; }
     $('diff').hidden = $('diff-how').hidden = !(d.rounds > 0 || d.top > 0 || d.old.diff);   // a first-time player just sees Play
