@@ -1624,7 +1624,12 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function part(){ return (d.level - 1) / (span() - 1); }   // how far along the levels this game is
   function fresh(){ return d.level === 1 && !d.runScore; }        // nothing to continue
   function isOpen(u){ return lv() >= u.lvl || (mode === 'endless' && state === 'play' && !!R); }   // Endless comes after every power-up is earned, so it has them all
-  var WAVE_HITS = 12, ENDLESS_WAVES = 5;   // Endless: one more roach on the floor every 12 hits, up to 5 (the HUD shows it as the wave)
+  /* Endless speeds up like Tetris: every SPEED_HITS hits is a new speed level, with no top, so a run always ends in the end */
+  var SPEED_HITS = 10;       // hits per speed level
+  var SPEED_UP = 0.1;        // from level 4, each level makes the roaches this much faster than the usual top speed (level 13 is twice as fast)
+  var ESCAPE_KEEP = 0.93;    // each level a roach gets away this much sooner (8 s at level 1)
+  var ESCAPE_MIN = 1;        // but never sooner than this, in seconds
+  var ENDLESS_ROACHES = 5;   // roaches on the floor at once: one more each level, up to this
   var PU_SECS = 10;          // a power-up lasts this long, once per level
   var DBL_SECS = 2;          // a double smash while a power-up is on adds this many seconds to it (not to the cheese)
   var CHEESE_SECS = 6;       // the cheese bait lasts this long at most, and double smashes don't extend it
@@ -1787,7 +1792,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   }
 
   /* ---------- Endless mode ---------- */
-  function escapeTime(){ return Math.max(3.2, 8 - R.hits * 0.04); }
+  function speedLevel(){ return 1 + Math.floor((R ? R.hits : 0) / SPEED_HITS); }   // Endless
+  function escapeTime(){ return Math.max(ESCAPE_MIN, 8 * Math.pow(ESCAPE_KEEP, speedLevel() - 1)); }
   function gotAway(r){ popText(r.x, r.y - 20 * scale, 'Got away!', 'bad'); snd('lost'); streakLost(); }   // Endless: it only breaks the multiplier
   /* Endless has no time limit and no lives. The first minute is free play. After it, the game stops when fewer than
      20% of the last 20 taps were on target, or when no cockroach has been hit for 10 seconds. The bar at the top of the
@@ -2108,6 +2114,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 
   function baseSpeed(){
     if (state !== 'play' && state !== 'victory') return BASE * 0.7 * scale;
+    if (mode === 'endless' && R) return Math.min(TOP, BASE + R.hits * STEP_UP) * (1 + Math.max(0, speedLevel() - 3) * SPEED_UP) * scale * DIFF().spd;   // Endless: the usual ramp to TOP, then 10% more each level from level 4, with no top
     var L = R && R.L, up = L && L.slowUp ? STEP_UP / 2 : STEP_UP;
     return Math.min(TOP, BASE + (R ? R.hits : 0) * up) * scale * (L ? L.spd : 1) * (mode === 'queen' ? Math.min(DIFF().qcap || 1.12, Math.sqrt(DIFF().spd)) : DIFF().spd);   // the Queen's guards speed up less: she is hard enough
   }
@@ -2360,12 +2367,12 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   /* ---------- Level and stickers ---------- */
   var lvlEl = $('lvl');
   function drawLevel(up){
-    if (mode === 'endless' && R && state !== 'idle'){        // Endless has no levels: the box shows the wave (how many roaches at once) instead
-      var wv = wanted(), top = wv >= ENDLESS_WAVES;
-      if (R.waveShown && wv > R.waveShown) up = true;
-      R.waveShown = wv;
-      $('lvl-label').textContent = 'Wave'; $('lvl-n').textContent = wv;
-      $('lvl-bar').style.width = (top ? 100 : Math.round(R.hits % WAVE_HITS / WAVE_HITS * 100)) + '%';
+    if (mode === 'endless' && R && state !== 'idle'){        // Endless has no levels: the box shows the speed level instead, like Tetris
+      var sl = speedLevel();
+      if (R.speedShown && sl > R.speedShown) up = true;
+      R.speedShown = sl;
+      $('lvl-label').textContent = 'Speed'; $('lvl-n').textContent = sl;
+      $('lvl-bar').style.width = Math.round(R.hits % SPEED_HITS / SPEED_HITS * 100) + '%';
       if (up){ lvlEl.classList.remove('up'); void lvlEl.offsetWidth; lvlEl.classList.add('up'); }
       return;
     }
@@ -2483,7 +2490,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 
   function wanted(){
     if (mode === 'queen') return R.q.stage === 1 ? Math.min(5, 2 + R.q.lvl) : 0;
-    if (mode === 'endless') return Math.min(ENDLESS_WAVES, 1 + Math.floor(R.hits / WAVE_HITS));
+    if (mode === 'endless') return Math.min(ENDLESS_ROACHES, speedLevel());
     if (R.L){ var k = 0; for (var i = 0; i < R.L.at.length; i++) if (R.hits >= R.L.at[i]) k = i; return R.L.bugs[k]; }
     return R.hits >= THIRD_AT ? 3 : R.hits >= SECOND_AT ? 2 : 1;
   }
