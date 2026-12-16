@@ -168,7 +168,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <div class="night" id="night-row" hidden><label><input type="checkbox" id="night"> Night Infestation <small>faster roaches and new kinds</small></label></div>
     <p class="links"><button class="linkbtn" id="btn-path" type="button">Path to the Queen</button><span id="book-link" hidden> · <button class="linkbtn" id="btn-book" type="button">Sticker book</button></span><span id="looks-link" hidden> · <button class="linkbtn" id="btn-looks" type="button">Looks</button></span> · <button class="linkbtn" id="btn-options" type="button">Options</button><span id="diary-link" hidden> · <button class="linkbtn" id="btn-diary" type="button">Queen's diary</button></span></p>
     <p class="note" id="start-best"></p>
-    <p class="keys">Keyboard: S starts and quits.</p>
+    <p class="keys">Keyboard: S starts and quits. 1 to 5 use the power-ups. P or Space pauses.</p>
   </section>
 
   <section class="card" id="end" hidden aria-live="polite">
@@ -218,7 +218,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <h2>Paused</h2>
     <p>The clock and the cockroaches are waiting.</p>
     <button class="play" id="btn-resume" type="button">Resume</button>
-    <p class="small keys">On a keyboard, P or Space pauses and resumes.</p>
+    <p class="small keys">On a keyboard, P or Space pauses and resumes. Keys 1 to 5 use the power-ups.</p>
   </section>
 
   <section class="card" id="options" hidden>
@@ -648,6 +648,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .pu span{position:relative}
 .pu .fill{position:absolute;left:0;bottom:0;width:100%;background:var(--hazard);opacity:.35;height:0}
 .pu.ready{animation:puglow 1.2s ease-in-out infinite alternate}
+.pu .key{display:none;position:absolute;top:1px;left:2px;min-width:12px;padding:0 2px;border-radius:3px;background:var(--paper);color:var(--ink);font:700 9px/12px system-ui,sans-serif;text-align:center}
+@media (hover:hover) and (pointer:fine){.pu .key{display:block}}
 .pu.isnew::after{content:"NEW";position:absolute;top:1px;right:2px;padding:0 3px;border-radius:3px;background:var(--tomato);color:#fff;font-size:9px}
 @keyframes puglow{to{box-shadow:0 0 12px 3px rgba(255,210,31,.75)}}
 .pu.on{background:var(--hazard);color:var(--ink);border-color:#fff}
@@ -1658,11 +1660,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (!list.length){ bar.innerHTML = '<span class="hint">Pass level 1 to earn your first power-up: the Slipper</span>'; return; }
     var seen = d.puSeen || {};
     bar.classList.toggle('many', list.length > 3);
-    bar.innerHTML = '<span class="pbh">' + (playing ? 'Tap for ' + puSecs() + ' s' : 'Power-ups') + '</span>' + list.map(function(u){
+    bar.innerHTML = '<span class="pbh">' + (playing ? 'Tap for ' + puSecs() + ' s' : 'Power-ups') + '</span>' + list.map(function(u, n){   // n + 1 is its number key
       var st = playing ? (R.pu.on === u.id || (u.id === 'cheese' && puOn('cheese')) ? 'on' : R.pu.used[u.id] ? 'used' : 'ready') : 'idle';
       var usedTxt = u.id === 'cheese' && playing && cheeseCounting() ? '<b class="secs">' + R.row + '/' + CHEESE_ROW + '</b>' : 'Used';
       return '<button type="button" class="pu ' + st + (seen[u.id] ? '' : ' isnew') + '" data-id="' + u.id + '"' + (st === 'used' || st === 'idle' ? ' disabled' : '') +
-        ' aria-label="' + u.name + ': ' + u.does + ', ' + puNext(u.id) + ' seconds"><i class="fill"></i>' + TOOL_SVG[u.id] +
+        ' aria-label="' + u.name + ': ' + u.does + ', ' + puNext(u.id) + ' seconds" aria-keyshortcuts="' + (n + 1) + '"><i class="fill"></i><b class="key" aria-hidden="true">' + (n + 1) + '</b>' + TOOL_SVG[u.id] +
         '<span>' + (st === 'used' ? usedTxt : (st === 'on' || (st === 'ready' && u.id === 'spray' && R.pu.puffs > 0)) ? (u.id === 'spray' ? '<b class="secs">' + R.pu.puffs + '</b> left' : '<b class="secs">' + puNext(u.id) + '</b> s') : u.short) + '</span></button>';
     }).join('');
   }
@@ -3849,6 +3851,12 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if ((k === 'p' || k === ' ' || e.code === 'Space') && state === 'play' && $('options').hidden){   // pause and resume
       e.preventDefault();
       setPause(!paused);
+      return;
+    }
+    var num = /^(Digit|Numpad)[1-9]$/.test(e.code || '') ? +e.code.slice(-1) : /^[1-9]$/.test(k) ? +k : 0;   // 1 to 5: the power-ups, in the order of the bar
+    if (num && state === 'play' && !paused && $('options').hidden){
+      var pw = powers()[num - 1];
+      if (pw){ e.preventDefault(); usePower(pw.id); }
       return;
     }
     if (k === 'escape' && state === 'play') quit();
