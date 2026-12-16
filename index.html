@@ -168,7 +168,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <div class="night" id="night-row" hidden><label><input type="checkbox" id="night"> Night Infestation <small>faster roaches and new kinds</small></label></div>
     <p class="links"><button class="linkbtn" id="btn-path" type="button">Path to the Queen</button><span id="book-link" hidden> · <button class="linkbtn" id="btn-book" type="button">Sticker book</button></span><span id="looks-link" hidden> · <button class="linkbtn" id="btn-looks" type="button">Looks</button></span> · <button class="linkbtn" id="btn-options" type="button">Options</button><span id="diary-link" hidden> · <button class="linkbtn" id="btn-diary" type="button">Queen's diary</button></span></p>
     <p class="note" id="start-best"></p>
-    <p class="keys">Keyboard: S starts and quits. 1 to 5 use the power-ups. P or Space pauses.</p>
+    <p class="keys">Keyboard: S starts and quits. 1 to 5 use the power-ups. Esc, P or Space pauses.</p>
   </section>
 
   <section class="card" id="end" hidden aria-live="polite">
@@ -218,7 +218,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <h2>Paused</h2>
     <p>The clock and the cockroaches are waiting.</p>
     <button class="play" id="btn-resume" type="button">Resume</button>
-    <p class="small keys">On a keyboard, P or Space pauses and resumes. Keys 1 to 5 use the power-ups.</p>
+    <p class="links"><button class="linkbtn" id="btn-pause-opt" type="button">Options</button> · <button class="linkbtn" id="btn-pause-quit" type="button">Quit</button></p>
+    <p class="small keys">On a keyboard, Esc, P or Space pauses and resumes. Keys 1 to 5 use the power-ups.</p>
   </section>
 
   <section class="card" id="options" hidden>
@@ -3775,11 +3776,14 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (on){
       if (state !== 'play' || paused) return;
       paused = true; showOnly('pause');
+      $('btn-pause-quit').textContent = mode === 'endless' ? 'Stop and keep the score' : 'Quit';
       try { $('btn-resume').focus({ preventScroll: true }); } catch (err) {}
     } else if (paused && !$('pause').hidden){ paused = false; $('pause').hidden = true; }
   }
   $('btn-pause').addEventListener('click', function(){ setPause(true); });
   $('btn-resume').addEventListener('click', function(){ setPause(false); });
+  $('btn-pause-opt').addEventListener('click', function(){ openOptions(); });   // the game stays paused; Resume in Options goes back to the game
+  $('btn-pause-quit').addEventListener('click', function(){ quit(); });
   $('btn-options-close').addEventListener('click', function(){
     if (paused){ paused = false; $('options').hidden = true; }
     else showStart();
@@ -3859,8 +3863,13 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       if (pw){ e.preventDefault(); usePower(pw.id); }
       return;
     }
-    if (k === 'escape' && state === 'play') quit();
-    else if (k === 's'){
+    if (k === 'escape' && state === 'play'){     // Esc opens the menu (the pause card); Esc again goes back to the game
+      e.preventDefault();
+      if (!$('options').hidden){ if (paused){ paused = false; $('options').hidden = true; } }
+      else setPause(!paused);
+      return;
+    }
+    if (k === 's'){
       if (state === 'play') quit();
       else if (state === 'idle' && !$('start').hidden) playBtn.click();
       else if (state === 'over' && !againBtn.disabled) againBtn.click();
