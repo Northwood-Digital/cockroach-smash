@@ -218,7 +218,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <h2>Paused</h2>
     <p>The clock and the cockroaches are waiting.</p>
     <button class="play" id="btn-resume" type="button">Resume</button>
-    <p class="links"><button class="linkbtn" id="btn-pause-opt" type="button">Options</button> · <button class="linkbtn" id="btn-pause-quit" type="button">Quit</button></p>
+    <p class="links"><span id="pause-endless" hidden><button class="linkbtn" id="btn-pause-again" type="button">Start over</button> · </span><button class="linkbtn" id="btn-pause-menu" type="button">Main menu</button> · <button class="linkbtn" id="btn-pause-opt" type="button">Options</button></p>
     <p class="small keys">On a keyboard, Esc, P or Space pauses and resumes. Keys 1 to 5 use the power-ups.</p>
   </section>
 
@@ -1670,7 +1670,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     }).join('');
   }
   function usePower(id){
-    if (state !== 'play' || paused || !R || !R.pu || R.pu.used[id]) return;
+    if (state !== 'play' || paused || heldFor > 0 || !R || !R.pu || R.pu.used[id]) return;
     if (id === 'spray' && R.pu.on === 'spray'){   // tap the can again: put it down, keep the puffs left
       R.pu.on = null; puLook(null); snd('thud');
       banner('Spray put down', R.pu.puffs + ' puffs left: tap the can to pick it up');
@@ -1781,6 +1781,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     else if (puOn('cheese')){ R.pu.cheeseUntil += 5; msg = 'Power-up +5 seconds!'; }
     else { addPts(100); msg = '+100 points'; }
     popText(x, y - 40 * scale, msg, 'gold');
+    if (msg !== '+100 points') puNews(msg, 'Glowing roach bonus');
     drawPower();
   }
 
@@ -1824,7 +1825,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       msg = u.name + ' +' + GLOW_SECS + ' seconds!';
     }
     popText(x, y - 40 * scale, msg, 'gold');
-    banner(msg);   // Endless: a glowing roach's bonus is announced like any power-up
+    puNews(msg, 'Glowing roach bonus');   // Endless: a glowing roach's bonus is announced like any power-up won
     drawPower();
   }
   function tapped(ok){                         // every tap in Endless: on target or not
@@ -1834,7 +1835,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       R.row = ok ? (R.row || 0) + 1 : 0;
       if (R.row >= CHEESE_ROW){
         R.row = 0; delete R.pu.used.cheese;
-        banner('Extra cheese!', CHEESE_ROW + ' hits in a row. Tap the cheese'); snd('coin');
+        puNews('Extra cheese!', CHEESE_ROW + ' hits in a row. Tap the cheese'); snd('coin');
       }
       drawPower();
     }
@@ -2303,11 +2304,17 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     for (var i = 0; i < marks.length; i++) marks[i].remove();
   }
   var bannerT = 0;
+  var NEWS_SECS = 1.7;       // how long a banner shows; a power-up won during play also stops the game this long
+  var heldFor = 0;           // seconds the game stays stopped for a power-up announcement
   function banner(text, sub){
     var b = $('banner');
     b.innerHTML = text + (sub ? '<small>' + sub + '</small>' : '');
     b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
-    clearTimeout(bannerT); bannerT = setTimeout(function(){ b.classList.remove('show'); }, 1700);
+    clearTimeout(bannerT); bannerT = setTimeout(function(){ b.classList.remove('show'); }, NEWS_SECS * 1000);
+  }
+  function puNews(text, sub){       // a power-up won during play: announce it and stop the game while the banner shows
+    banner(text, sub);
+    if (state === 'play') heldFor = NEWS_SECS;
   }
   var toastEl = $('toast'), toastTimer = 0, toastQueue = [];
   function toast(html){
@@ -2416,6 +2423,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function goldEvery(){ return every(GOLD_EVERY) * (R.L && R.L.gold ? R.L.gold : 1); }
 
   function startRound(m){
+    heldFor = 0;
     paused = false;
     audio();                                   // sound is allowed from this click on
     if (m === 'normal' && lvl().queen){
@@ -2775,7 +2783,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       drawPower();
     }
     R.doubles = (R.doubles || 0) + 1;
-    banner(n >= 3 ? 'Triple smash!' : 'Double smash!', msg);
+    (back ? puNews : banner)(n >= 3 ? 'Triple smash!' : 'Double smash!', msg);   // a power-up coming back stops the game while it is announced
     popText(px, py - 50 * scale, '+' + bonus, 'gold');
     snd('coin');
     earn('double');
@@ -2802,7 +2810,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   }
 
   function press(e, cx, cy, type, how){         // how: 'light' = this finger only lights (a miss doesn't count), 'keep' = don't move the light
-    if (state !== 'play' || paused) return;
+    if (state !== 'play' || paused || heldFor > 0) return;
     e.preventDefault();
     var box = field.getBoundingClientRect(), px = cx - box.left, py = cy - box.top;
     if (how !== 'keep') moveSpot(px, py);
@@ -2856,7 +2864,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   /* ---------- End of a round ---------- */
   var lastShare = '';
   function stopPlay(){
-    state = 'over';
+    state = 'over'; heldFor = 0;
     if (R && R.pu){ R.pu.on = null; R.pu.cheeseUntil = 0; }
     puLook(null);
     drawPower();
@@ -3776,14 +3784,21 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (on){
       if (state !== 'play' || paused) return;
       paused = true; showOnly('pause');
-      $('btn-pause-quit').textContent = mode === 'endless' ? 'Stop and keep the score' : 'Quit';
+      $('pause-endless').hidden = mode !== 'endless';   // Endless can be started over from here
       try { $('btn-resume').focus({ preventScroll: true }); } catch (err) {}
     } else if (paused && !$('pause').hidden){ paused = false; $('pause').hidden = true; }
   }
   $('btn-pause').addEventListener('click', function(){ setPause(true); });
   $('btn-resume').addEventListener('click', function(){ setPause(false); });
   $('btn-pause-opt').addEventListener('click', function(){ openOptions(); });   // the game stays paused; Resume in Options goes back to the game
-  $('btn-pause-quit').addEventListener('click', function(){ quit(); });
+  function keepEndlessBest(){       // leaving an Endless run from the menu still keeps its score as the best if it beats it
+    if (mode === 'endless' && R && R.pts > (d.endlessBest || 0)){ d.endlessBest = R.pts; keep(); }
+  }
+  $('btn-pause-again').addEventListener('click', function(){ keepEndlessBest(); startRound('endless'); });
+  $('btn-pause-menu').addEventListener('click', function(){   // the start screen; leaving a level part way counts as not passing it, as Quit does
+    if (mode === 'endless'){ keepEndlessBest(); stopPlay(); menu(); }
+    else quit();
+  });
   $('btn-options-close').addEventListener('click', function(){
     if (paused){ paused = false; $('options').hidden = true; }
     else showStart();
@@ -3885,6 +3900,10 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     requestAnimationFrame(frame);
     if ($('btn-pause').hidden !== quitBtn.hidden) $('btn-pause').hidden = quitBtn.hidden;   // the pause button shows during a level
     if (paused){ last = ts; return; }            // paused, or Options opened during a level: everything stops
+    if (heldFor > 0){                            // a power-up announcement: everything stops until the banner goes
+      heldFor = state === 'play' ? heldFor - Math.min(0.1, (ts - last) / 1000 || 0) : 0;
+      last = ts; return;
+    }
     var dt = Math.min(0.1, (ts - last) / 1000 || 0);   // a hidden tab pauses the game
     last = ts;
     clock += dt;
