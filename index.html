@@ -2385,7 +2385,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     $('hits').textContent = R ? R.hits : 0;
     var goal = R && R.L && state === 'play';                 // in a level the Best box shows the goal
     $('best-label').textContent = goal ? 'Goal' : 'Best';
-    bestEl.textContent = goal ? fmt(R.L.goal) : fmt(Math.max(d.best, R && (mode === 'normal') ? R.pts : 0));
+    var best = mode === 'endless' && R ? Math.max(d.endlessBest || 0, R.pts) : Math.max(d.best, R && (mode === 'normal') ? R.pts : 0);   // Endless has its own best
+    bestEl.textContent = goal ? fmt(R.L.goal) : fmt(best);
     $('stat-best').classList.toggle('met', !!goal && R.pts >= R.L.goal);
     drawLevel();
     $('crownmark').hidden = !d.queens;
