@@ -1735,7 +1735,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     for (k = 0; k < 6; k++){ var b = document.createElement('i'); b.style.setProperty('--dx', rnd(-0.5, 0.5).toFixed(2)); b.style.setProperty('--dy', rnd(-0.5, 0.5).toFixed(2)); b.style.animationDelay = (k * 0.03) + 's'; el.appendChild(b); }
     field.appendChild(el); setTimeout(function(){ el.remove(); }, 1450);
     snd('hiss');
-    var n = 0, coughed = false;
+    var n = 0, coughed = false, id = R.puffN = (R.puffN || 0) + 1;
     bugs.forEach(function(r){
       if (r.kind === 'lady' || r.kind === 'egg' || r.gone || r.sprayAt) return;   // spray gets under furniture too
       if (Math.hypot(r.x - px, r.y - py) > rad + 18 * scale * r.size) return;
@@ -1743,7 +1743,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
         if (R.q && R.q.stage === 1) return;      // her shield keeps the spray off
         r.sprayAt = clock; r.el.classList.add('sprayed'); popText(r.x, r.y - 40 * scale, 'Cough!'); coughed = true; return;
       }
-      r.sprayAt = clock; r.until = 0; r.seek = null; r.pauseUntil = 0; r.startleUntil = 0; r.el.classList.add('sprayed'); n++;
+      r.sprayAt = clock; r.until = 0; r.seek = null; r.pauseUntil = 0; r.startleUntil = 0; r.puff = id; r.el.classList.add('sprayed'); n++;
     });
     if (n) popText(px, py - 30 * scale, n > 1 ? n + ' choking!' : 'Choking!');
     aimed(n > 0 || coughed);                     // for accuracy one puff is one tap, on target if it caught anything, however many
@@ -2751,8 +2751,10 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     var special = !!SPECIAL[r.kind];
     var base = r.pts || PTS;
     if (r.kind === 'possum' && clock < r.deadUntil) base = 20;
-    R.hits++; d.total++; R.lastHit = clock;
-    streakUp();
+    var one = !r.puff || !(R.puffHit = R.puffHit || {})[r.puff];   // one puff of spray is one hit, however many roaches it kills
+    if (r.puff) R.puffHit[r.puff] = 1;
+    d.total++; R.lastHit = clock;
+    if (one){ R.hits++; streakUp(); }
     var p = base * R.mult * (doubleOn() ? 2 : 1) * (puOn('hour') ? 2 : 1);
     addPts(p);
     stain(r.x, r.y, r.size < 1 ? 0.7 : 1, r.kind === 'disco');
