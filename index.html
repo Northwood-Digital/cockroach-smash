@@ -184,7 +184,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <div class="rewards" id="end-rewards"></div>
     <button class="play" id="btn-again" type="button">Play again</button>
     <p class="restart" id="restart-row" hidden><button class="linkbtn" id="btn-restart" type="button">Start the game again from level 1</button></p>
-    <p class="links"><button class="linkbtn" id="btn-menu" type="button">Menu</button> · <button class="linkbtn" id="btn-share" type="button">Share score</button></p>
+    <p class="links"><button class="linkbtn" id="btn-menu" type="button">Menu</button> · <button class="linkbtn" id="btn-share" type="button">Share score</button><span id="reset-wrap" hidden> · <button class="linkbtn" id="btn-reset-best" type="button">Reset best</button></span></p>
     <p class="tip" id="tip-row" hidden>Free to play, no ads. Enjoying it? <a id="tip-link" target="_blank" rel="noopener">&#9749; Buy the maker a coffee</a></p>
   </section>
 
@@ -2938,6 +2938,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     $('tip-row').hidden = !TIP_URL;
     if (TIP_URL) $('tip-link').href = TIP_URL;
     $('restart-row').hidden = !o.restart;
+    $('reset-wrap').hidden = !(mode === 'endless' && d.endlessBest);   // Endless: wipe the best (two taps)
+    $('btn-reset-best').textContent = 'Reset best'; $('btn-reset-best').removeAttribute('data-sure');
     $('btn-restart').textContent = o.restart === 'done' ? 'New game from level 1' : 'Start the game again from level 1';
     againBtn.textContent = o.again || 'Play again';
     againBtn.onclick = o.onAgain;
@@ -3815,6 +3817,16 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   $('btn-book-close').addEventListener('click', showStart);
   $('btn-menu').addEventListener('click', menu);
   $('btn-share').addEventListener('click', share);
+  $('btn-reset-best').addEventListener('click', function(){   // two taps, so a slip can't wipe the Endless best
+    var b = this;
+    if (!b.getAttribute('data-sure')){ b.setAttribute('data-sure', '1'); b.textContent = 'Sure? Tap again to reset'; return; }
+    d.endlessBest = 0; keep();
+    $('reset-wrap').hidden = true;
+    $('end-rank').textContent = 'Endless best reset to 0';
+    var cells = $('end-break').children, last = cells[cells.length - 1];
+    if (last && last.querySelector('b')) last.querySelector('b').textContent = '0';
+    drawScore();
+  });
   lvlEl.addEventListener('click', function(){ if (state === 'idle' || state === 'over') showPath(); });
   function quit(){                             // leaving a level part way counts as not passing it
     if (state === 'play' && mode === 'endless' && R){ paused = false; $('pause').hidden = true; return finish(); }   // Endless: Stop ends the run and keeps the score
