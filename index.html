@@ -2415,7 +2415,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   /* ---------- Rounds ---------- */
   var qCamp = false;           // is the next boss fight a level of the game (true) or a rematch (false)
   function newRound(m){
-    return { pu: { on: null, until: 0, cheeseUntil: 0, used: {} }, mode: m, pts: 0, hits: 0, taps: 0, misses: 0, streak: 0, bestStreak: 0, mult: 1, golds: 0, ladies: 0, badges: [],
+    return { pu: { on: null, until: 0, cheeseUntil: 0, used: {} }, mode: m, pts: 0, hits: 0, taps: 0, shots: 0, onTarget: 0, misses: 0, streak: 0, bestStreak: 0, mult: 1, golds: 0, ladies: 0, badges: [],
              night: (m === 'normal') && d.night && has('night'), twist: '', peppers: {}, dbl: false, t0: clock,
              L: scaleL(m === 'normal' ? lvl() : null), camp: m === 'normal' || (m === 'queen' && qCamp),
              king: m === 'queen' && kingFight, marched: 0, escaped: 0 };
@@ -2831,7 +2831,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     if (hit && DIFF().dodge && !hit.still && (hit.kind === 'roach' || hit.kind === 'baby' || hit.kind === 'hopper') && Math.random() < DIFF().dodge * (mode === 'queen' ? 0.5 : 1)){   // Impossible: it saw you coming
       hit.a = Math.atan2(hit.y - py, hit.x - px) + rnd(-0.5, 0.5); hit.startleUntil = clock + 0.6;
       hit.x = clampX(hit.x + Math.cos(hit.a) * 40 * scale); hit.y = clampY(hit.y + Math.sin(hit.a) * 40 * scale); place(hit);
-      R.taps++; popText(px, py - 30, 'Dodged!'); miss(px, py, true); tapped(false); return;
+      R.taps++; popText(px, py - 30, 'Dodged!'); miss(px, py, true); aimed(false); return;
     }
     R.taps++;
     whack(px, py);
@@ -2843,11 +2843,11 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       });
       if (R.hits - before >= 2) doubleSmash(px, py, R.hits - before);
       if (puOn('pan')) shockwave(px, py);
-      tapped(hit.kind !== 'lady');
+      aimed(hit.kind !== 'lady');
     }
     else if (flushOut(px, py)){}
     else if (onShadow(px, py)){ snd('squeak'); popText(px, py - 30, '?!'); }
-    else { miss(px, py); tapped(false); }
+    else { miss(px, py); aimed(false); }
   }
   function flushOut(px, py){                    // tap a piece of furniture: anything hiding under it runs out
     var c = coverAt(px, py); if (!c) return false;
@@ -2879,7 +2879,12 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     drawMult();
   }
   function cell(label, val){ return '<div>' + label + '<b>' + val + '</b></div>'; }
-  function acc(){ return R.taps ? Math.round(R.hits / R.taps * 100) + '%' : '-'; }
+  /* Accuracy: the share of taps that landed on a cockroach (a ladybird, a dodge or the bare floor is off target).
+     Taps on furniture or the Queen's shadow and puffs of spray don't count either way, and nor do the extra roaches of a
+     double smash or the ones the spray kills, so it can't go above 100% or be pushed up by them. Endless's aim bar counts the same taps. */
+  function aimed(ok){ R.shots++; if (ok) R.onTarget++; tapped(ok); }
+  function accN(){ return R.shots ? Math.round(R.onTarget / R.shots * 100) : 0; }
+  function acc(){ return R.shots ? accN() + '%' : '-'; }
   function rewardsBox(){
     return '<div class="xp"><span>Game score ' + fmt(d.runScore) + '</span><span>Level ' + lv() + ' of ' + span() + '</span></div>' +
       '<div class="bar"><span style="width:0"></span></div>';
@@ -3042,7 +3047,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       lastShare = "I scored " + fmt(p) + " in today's Cockroach Smash daily challenge (" + tw.name + '). Beat that!';
       snd('chime', record);
     }
-    if (R.taps && R.hits >= 20 && R.hits / R.taps >= 0.9) earn('sharp');
+    if (R.shots && R.hits >= 20 && accN() >= 90) earn('sharp');
     if (d.rounds >= 10) earn('reg');
     keep();
     o.big = p;
@@ -3237,15 +3242,15 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   }
   /* What the Queen thinks of how you played this level */
   function playNote(n){
-    var t = R.taps ? Math.round(R.hits / R.taps * 100) : 0, tries = ((d.tries || {})[n] || 0) + 1, hr = new Date().getHours(), took = R.puTook || {}, c = [];
+    var t = accN(), tries = ((d.tries || {})[n] || 0) + 1, hr = new Date().getHours(), took = R.puTook || {}, c = [];
     var used = (d.story && d.story.psUsed) || [], k = 0;
     function add(cond, s){ k++; if (cond && used.indexOf(k) < 0) c.push([k, s]); }   // each kind of P.S. once per story
     add(tries >= 2, 'It took you ' + tries + ' tries to get through the {room}. I counted. HA!');
     add(tries >= 4, 'You failed the {room} ' + (tries - 1) + ' times before you passed. My guards made up a song about it.');
     add(tries === 1 && n > 1 && d.passStreak >= 3, 'You have not failed a single level this game. Not one. Do you ever sleep?');
     add(starsFor(R.pts, R.L.goal) >= 3, 'Three stars in the {room}? Show-off.');
-    add(R.taps >= 15 && t >= 85, 'You hit ' + t + '% of your smashes. Do you ever miss?? Please miss sometimes.');
-    add(R.taps >= 15 && t < 55, 'You missed ' + R.misses + ' times. My guards were laughing at you. Quietly. From under the furniture.');
+    add(R.shots >= 15 && t >= 85, 'You hit ' + t + '% of your smashes. Do you ever miss?? Please miss sometimes.');
+    add(R.shots >= 15 && t < 55, 'You missed ' + R.misses + ' times. My guards were laughing at you. Quietly. From under the furniture.');
     add(R.ladies > 0, 'You squashed ' + (R.ladies === 1 ? 'a ladybird' : R.ladies + ' ladybirds') + '. Even I felt a little bit sorry for them.');
     add(R.golds > 0, 'You squashed ' + (R.golds === 1 ? 'one of my golden children' : R.golds + ' of my golden children') + '. They were my favourites. Do not tell the others.');
     add(R.bestStreak >= 15, R.bestStreak + ' smashes in a row! Who taught you that?');
