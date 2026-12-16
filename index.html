@@ -66,7 +66,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   <div class="stat score" id="stat-score"><small>Points</small><b id="score">0</b><em class="mult" id="mult" hidden>x2</em></div>
   <div class="stat" id="stat-hits"><small>Hits</small><b id="hits">0</b></div>
   <div class="stat best" id="stat-best"><small id="best-label">Best</small><b><span class="crownmark" id="crownmark" hidden aria-label="Queen beaten"></span><span id="best">0</span></b></div>
-  <button class="lvl" id="lvl" type="button" aria-label="Level and path"><small>Level</small><b id="lvl-n">1</b><i><span id="lvl-bar"></span></i></button>
+  <button class="lvl" id="lvl" type="button" aria-label="Level and path"><small id="lvl-label">Level</small><b id="lvl-n">1</b><i><span id="lvl-bar"></span></i></button>
   <button id="btn-sound" type="button" aria-pressed="true" aria-label="Sound effects">
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg>
   </button>
@@ -581,6 +581,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .peppers label small{display:block;font-weight:500;font-size:12px}
 .peppers input{margin-top:2px;width:18px;height:18px;accent-color:var(--tomato)}
 .stat.best.met b{color:#9be37a}
+@media (max-width:600px){#stat-time.long{flex:1.25}#stat-time.long b{font-size:17px;line-height:1.45}}
 .newgame,.restart{margin:10px auto 0!important;font-size:15px}
 .restart .linkbtn{font-size:16px}
 .tip{margin:10px 0 0;font-size:14px;opacity:.75}
@@ -1623,6 +1624,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function part(){ return (d.level - 1) / (span() - 1); }   // how far along the levels this game is
   function fresh(){ return d.level === 1 && !d.runScore; }        // nothing to continue
   function isOpen(u){ return lv() >= u.lvl || (mode === 'endless' && state === 'play' && !!R); }   // Endless comes after every power-up is earned, so it has them all
+  var WAVE_HITS = 12, ENDLESS_WAVES = 5;   // Endless: one more roach on the floor every 12 hits, up to 5 (the HUD shows it as the wave)
   var PU_SECS = 10;          // a power-up lasts this long, once per level
   var DBL_SECS = 2;          // a double smash while a power-up is on adds this many seconds to it (not to the cheese)
   var CHEESE_SECS = 6;       // the cheese bait lasts this long at most, and double smashes don't extend it
@@ -2358,6 +2360,16 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   /* ---------- Level and stickers ---------- */
   var lvlEl = $('lvl');
   function drawLevel(up){
+    if (mode === 'endless' && R && state !== 'idle'){        // Endless has no levels: the box shows the wave (how many roaches at once) instead
+      var wv = wanted(), top = wv >= ENDLESS_WAVES;
+      if (R.waveShown && wv > R.waveShown) up = true;
+      R.waveShown = wv;
+      $('lvl-label').textContent = 'Wave'; $('lvl-n').textContent = wv;
+      $('lvl-bar').style.width = (top ? 100 : Math.round(R.hits % WAVE_HITS / WAVE_HITS * 100)) + '%';
+      if (up){ lvlEl.classList.remove('up'); void lvlEl.offsetWidth; lvlEl.classList.add('up'); }
+      return;
+    }
+    $('lvl-label').textContent = 'Level';
     $('lvl-n').textContent = lv();
     var w = R && R.L && state === 'play' ? Math.min(1, R.pts / R.L.goal) : part();   // in a level: how close to the goal
     $('lvl-bar').style.width = Math.round(w * 100) + '%';
@@ -2433,6 +2445,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     roundLen = m === 'queen' ? QUEEN_ROUND : m === 'endless' ? 99999 : ROUND;
     if (m === 'endless') R.last = [];           // the last 20 taps: on target or not
     quitBtn.textContent = m === 'endless' ? 'Stop' : 'Quit';
+    $('stat-time').classList.toggle('long', m === 'endless');   // Endless shows m:ss, which needs a smaller font on a phone
     timeLeft = roundLen; shownTime = -1; slow = 1;
     state = 'play';
     clearMarks(); clearBugs();
@@ -2470,7 +2483,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 
   function wanted(){
     if (mode === 'queen') return R.q.stage === 1 ? Math.min(5, 2 + R.q.lvl) : 0;
-    if (mode === 'endless') return Math.min(5, 1 + Math.floor(R.hits / 12));
+    if (mode === 'endless') return Math.min(ENDLESS_WAVES, 1 + Math.floor(R.hits / WAVE_HITS));
     if (R.L){ var k = 0; for (var i = 0; i < R.L.at.length; i++) if (R.hits >= R.L.at[i]) k = i; return R.L.bugs[k]; }
     return R.hits >= THIRD_AT ? 3 : R.hits >= SECOND_AT ? 2 : 1;
   }
