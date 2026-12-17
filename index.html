@@ -1481,6 +1481,9 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     pump(mus, Infinity);
   }
   document.addEventListener('pointerdown', function(){ if (musicOn && !splash && !clipOn){ if (!mus) startMusic(); else ctx(); } }, true);
+  // A smash on the floor stops the browser's usual focus move, so inside a frame (like a preview page) the keys would stay with the page around it.
+  // Take the keyboard back on any click or tap, so 1 to 5, Space, P and Esc keep working.
+  document.addEventListener('pointerdown', function(){ if (!document.hasFocus()) try { window.focus(); } catch (_){} }, true);
   document.addEventListener('keydown', function(){ if (musicOn && !splash && !clipOn && !mus) startMusic(); }, true);
   document.addEventListener('visibilitychange', function(){   // quiet while the game is in the background
     if (!actx) return;
