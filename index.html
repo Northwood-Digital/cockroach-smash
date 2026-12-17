@@ -183,6 +183,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <p class="more" id="end-more"></p>
     <p class="also" id="end-also" hidden></p>
     <div class="rewards" id="end-rewards"></div>
+    <div class="diff enddiff" id="end-diff" role="radiogroup" aria-label="Difficulty for the next game"></div>
+    <p class="diffhow" id="end-diff-how"></p>
     <button class="play" id="btn-again" type="button">Play again</button>
     <p class="restart" id="restart-row" hidden><button class="linkbtn" id="btn-restart" type="button">Start the game again from level 1</button></p>
     <p class="links"><button class="linkbtn" id="btn-menu" type="button">Menu</button> · <button class="linkbtn" id="btn-share" type="button">Share score</button></p>
@@ -516,6 +518,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .diff button.god[aria-checked="true"]{background:#ffd84a;color:#2a0f3d}
 .godnew{color:#7a1010;font-size:13px}
 .diffhow{margin:2px 0 8px;font-size:12px;min-height:1em}
+.enddiff{margin-top:14px}
 .diff .won{display:block;font-size:15px;line-height:1;letter-spacing:3px;margin-top:2px}
 .diff .won i{font-style:normal;opacity:.2}
 .diff .won i.on{opacity:1}
@@ -2943,6 +2946,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     $('btn-restart').textContent = o.restart === 'done' ? 'New game from level 1' : 'Start the game again from level 1';
     againBtn.textContent = o.again || 'Play again';
     againBtn.onclick = o.onAgain;
+    drawEndDiff();
     CARDS.forEach(function(c){ $(c).hidden = c !== 'end'; });
     endCard.scrollTop = 0;
     state = 'over';
@@ -3617,15 +3621,26 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     }
     return d.beat;
   }
-  function setDiff(id){            // each difficulty keeps its own records
+  function setDiff(id, stay){      // each difficulty keeps its own records; stay: don't go back to the start screen
     if (id === 'god') d.godNew = false;
     var old = DIFF().id; if (old === id) return;
     d.bestBy = d.bestBy || {};
     d.bestBy[old] = { best: d.best, endlessBest: d.endlessBest || 0, bestRun: d.bestRun || 0, qBest: d.qBest || 0 };
     var b = d.bestBy[id] || { best: 0, endlessBest: 0, bestRun: 0, qBest: 0 };
     d.best = b.best; d.endlessBest = b.endlessBest; d.bestRun = b.bestRun; d.qBest = b.qBest;
-    d.diff = id; keep(); showStart();
+    d.diff = id; keep();
+    if (!stay) showStart();
   }
+  function drawEndDiff(){           // the end card: change the difficulty for the next game without going back to the menu
+    var df = DIFF();
+    $('end-diff').innerHTML = DIFFS.filter(function(x){ return !x.locked || d.badges.qimp; }).map(function(x){
+      return '<button type="button" role="radio" class="' + x.id + '" data-id="' + x.id + '" aria-checked="' + (x === df) + '">' + x.name + '</button>'; }).join('');
+    $('end-diff-how').textContent = 'Next game: ' + df.name + '. ' + df.how + '.';
+  }
+  $('end-diff').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b || state !== 'over') return;
+    snd('egg'); setDiff(b.getAttribute('data-id'), true); drawEndDiff(); drawScore();
+  });
   $('diff').addEventListener('click', function(e){ var b = e.target.closest('button'); if (b){ snd('egg'); setDiff(b.getAttribute('data-id')); } });
   function showStart(){
     var df = DIFF(), bt = beat(), marks = d.queens > 0 || (d.king || 0) > 0;   // crowns on the picker once a boss has been beaten
