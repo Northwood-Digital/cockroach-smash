@@ -1635,7 +1635,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   var CHEESE_SECS = 6;       // the cheese bait lasts this long everywhere: every level, every difficulty and Endless. Double smashes don't extend it
   var SPRAY_PUFFS = 6;       // puffs in a can of bug spray (the difficulty changes it)
   var DIFFS = [              // spd: roach speed, goal: level goals, pu: power-up seconds, puffs: spray, qh/qg: extra Queen hits/guards, tele: Queen teleport gaps
-    { id: 'easy',   name: 'Easy',       spd: 0.75, goal: 0.6, pu: 15, puffs: 8, qh: -3, qg: -4, tele: 1.5, how: 'Slower roaches, lower goals, longer power-ups', badge: 'qeasy' },
+    { id: 'easy',   name: 'Easy',       spd: 0.6,  goal: 0.45, pu: 20, puffs: 10, qh: -4, qg: -6, tele: 2, reach: 1.25, how: 'Slow roaches, low goals, long power-ups, bigger tap area', badge: 'qeasy' },   // reach: how far from a roach a tap still hits it
     { id: 'medium', name: 'Medium',     spd: 1,    goal: 1,   pu: 10, puffs: 6, qh: 0,  qg: 0,  tele: 1,   how: 'The game as it was made to be played' },
     { id: 'hard',   name: 'Hard',       spd: 1.25, goal: 1.5, pu: 6,  puffs: 5, qh: 2,  qg: 2,  tele: 0.75, missPts: 10, how: 'Faster roaches, higher goals, short power-ups, misses cost points', badge: 'qhard' },
     { id: 'imp',    name: 'Impossible', spd: 1.5,  goal: 2,   pu: 5,  puffs: 4, qh: 2,  qg: 0,  tele: 0.7, one: true, dodge: 0.25, missPts: 20,
@@ -2823,7 +2823,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     e.preventDefault();
     var box = field.getBoundingClientRect(), px = cx - box.left, py = cy - box.top;
     if (how !== 'keep') moveSpot(px, py);
-    var base = (type === 'mouse' ? 32 : 42) * scale * tool().reach, hit = null, best = Infinity, near = [];
+    var base = (type === 'mouse' ? 32 : 42) * scale * tool().reach * (DIFF().reach || 1), hit = null, best = Infinity, near = [];
     for (var i = 0; i < bugs.length; i++){
       if (hidden(bugs[i]) || bugs[i].gone) continue;   // under furniture or teleporting: out of reach
       var r = bugs[i], reach = base * (r.size > 1 ? r.size * 0.8 : 0.5 + 0.5 * r.size),
