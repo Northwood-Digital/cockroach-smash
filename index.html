@@ -3639,7 +3639,9 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   }
   $('end-diff').addEventListener('click', function(e){
     var b = e.target.closest('button'); if (!b || state !== 'over') return;
+    var was = DIFF().id;
     snd('egg'); setDiff(b.getAttribute('data-id'), true); drawEndDiff(); drawScore();
+    var rw = $('reset-wrap'); if (rw && DIFF().id !== was) rw.hidden = true;   // Endless's Reset best would now hit the newly picked difficulty's best
   });
   $('diff').addEventListener('click', function(e){ var b = e.target.closest('button'); if (b){ snd('egg'); setDiff(b.getAttribute('data-id')); } });
   function showStart(){
