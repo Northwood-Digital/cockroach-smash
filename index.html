@@ -116,6 +116,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   opacity:.45;pointer-events:none;animation:miss .35s ease-out forwards}
 @keyframes miss{from{transform:scale(.3);opacity:.5}to{transform:scale(1);opacity:0}}
 
+#field.menu .roach,#field.menu .tport{visibility:hidden}   /* menu open during play: the roaches are hidden */
 .card{position:absolute;left:50%;top:50%;z-index:5;transform:translate(-50%,-50%) rotate(-1.5deg);
   width:min(430px,calc(100% - 32px));max-height:calc(100% - 24px);overflow:auto;touch-action:pan-y;cursor:default;
   background:var(--hazard);border:3px solid var(--ink);border-radius:10px;box-shadow:0 18px 50px rgba(0,0,0,.55);
@@ -2430,6 +2431,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function startRound(m){
     heldFor = 0;
     paused = false;
+    field.classList.remove('menu');
     audio();                                   // sound is allowed from this click on
     if (m === 'normal' && lvl().queen){
       if (!d.seen.qclip){ d.seen.qclip = 1; keep(); return playClip('queen-arrives', function(){ showQprep(true); }); }   // first time at level 10
@@ -3589,6 +3591,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function showOnly(id){ CARDS.forEach(function(c){ $(c).hidden = c !== id; }); var el = $(id); if (el) el.scrollTop = 0; }
   function menu(){
     paused = false;
+    field.classList.remove('menu');
     vT.forEach(clearTimeout); vT = [];
     $('victory').hidden = true;
     state = 'idle'; R = null; timeLeft = ROUND; roundLen = ROUND; shownTime = -1; slow = 1;
@@ -3786,7 +3789,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function openOptions(){
     showSound();
     var inGame = state === 'play';
-    if (inGame){ paused = true; $('btn-options-close').textContent = 'Resume'; }
+    if (inGame){ paused = true; field.classList.add('menu'); $('btn-options-close').textContent = 'Resume'; }
     else $('btn-options-close').textContent = 'Back';
     $('options').classList.toggle('ingame', inGame);
     showOnly('options');
@@ -3796,10 +3799,28 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function setPause(on){
     if (on){
       if (state !== 'play' || paused) return;
-      paused = true; showOnly('pause');
+      paused = true; showOnly('pause'); field.classList.add('menu');
       $('pause-endless').hidden = mode !== 'endless';   // Endless can be started over from here
       try { $('btn-resume').focus({ preventScroll: true }); } catch (err) {}
-    } else if (paused && !$('pause').hidden){ paused = false; $('pause').hidden = true; }
+    } else if (paused && !$('pause').hidden){ $('pause').hidden = true; unpause(); }
+  }
+  // While the menu (or in-game Options) is open the roaches are hidden, and when the game goes on they are all somewhere else,
+  // so nobody can line up a tap while reading the menu.
+  function unpause(){ paused = false; field.classList.remove('menu'); scatter(); }
+  function scatter(){
+    if (state !== 'play' || !R) return;
+    var gap = 64 * scale, lines = [];
+    bugs.forEach(function(r){
+      if (r.kind === 'queen' || r.kind === 'egg' || r.flee || r.sprayAt || r.under || r.gone || clock < (r.deadUntil || 0)) return;
+      if (r.line){ if (lines.indexOf(r.line) < 0) lines.push(r.line); return; }
+      spawn(r, r.x, r.y);                         // a new spot, well away from the old one
+    });
+    lines.forEach(function(old){                  // a marching line comes back in on a fresh path, from an edge
+      var line = marchLine(), team = bugs.filter(function(r){ return r.line === old; }).sort(function(a, b){ return b.s - a.s; });
+      team.forEach(function(r, i){ var q = along(line, -i * gap); r.line = line; r.s = -i * gap; r.x = q.x; r.y = q.y; r.a = q.a; place(r); });
+    });
+    var q = R.q;                                  // the Queen dives into a crack and pops out somewhere else
+    if (mode === 'queen' && R.queen && q && q.stage >= 2 && !q.tele) q.nextTele = clock;
   }
   $('btn-pause').addEventListener('click', function(){ setPause(true); });
   $('btn-resume').addEventListener('click', function(){ setPause(false); });
@@ -3813,7 +3834,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     else quit();
   });
   $('btn-options-close').addEventListener('click', function(){
-    if (paused){ paused = false; $('options').hidden = true; }
+    if (paused){ $('options').hidden = true; unpause(); }
     else showStart();
   });
   function showTune(){ $('tune-name').textContent = trackOf(trackId).name; }
@@ -3827,7 +3848,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   $('btn-share').addEventListener('click', share);
   lvlEl.addEventListener('click', function(){ if (state === 'idle' || state === 'over') showPath(); });
   function quit(){                             // leaving a level part way counts as not passing it
-    if (state === 'play' && mode === 'endless' && R){ paused = false; $('pause').hidden = true; return finish(); }   // Endless: Stop ends the run and keeps the score
+    if (state === 'play' && mode === 'endless' && R){ paused = false; field.classList.remove('menu'); $('pause').hidden = true; return finish(); }   // Endless: Stop ends the run and keeps the score
     if (state === 'play' && R && R.camp && clock - R.t0 > 3){ failLevel(); keep(); }
     menu();
   }
@@ -3893,7 +3914,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     }
     if (k === 'escape' && state === 'play'){     // Esc opens the menu (the pause card); Esc again goes back to the game
       e.preventDefault();
-      if (!$('options').hidden){ if (paused){ paused = false; $('options').hidden = true; } }
+      if (!$('options').hidden){ if (paused){ $('options').hidden = true; unpause(); } }
       else setPause(!paused);
       return;
     }
