@@ -66,7 +66,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   <div class="stat score" id="stat-score"><small>Points</small><b id="score">0</b><em class="mult" id="mult" hidden>x2</em></div>
   <div class="stat" id="stat-hits"><small>Hits</small><b id="hits">0</b></div>
   <div class="stat best" id="stat-best"><small id="best-label">Best</small><b><span class="crownmark" id="crownmark" hidden aria-label="Queen beaten"></span><span id="best">0</span></b></div>
-  <button class="lvl" id="lvl" type="button" aria-label="Level and path"><small>Level</small><b id="lvl-n">1</b><i><span id="lvl-bar"></span></i></button>
+  <button class="lvl" id="lvl" type="button" aria-label="Level and path"><small id="lvl-label">Level</small><b id="lvl-n">1</b><i><span id="lvl-bar"></span></i></button>
   <button id="btn-sound" type="button" aria-pressed="true" aria-label="Sound effects">
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg>
   </button>
@@ -187,7 +187,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <p class="diffhow" id="end-diff-how"></p>
     <button class="play" id="btn-again" type="button">Play again</button>
     <p class="restart" id="restart-row" hidden><button class="linkbtn" id="btn-restart" type="button">Start the game again from level 1</button></p>
-    <p class="links"><button class="linkbtn" id="btn-menu" type="button">Menu</button> · <button class="linkbtn" id="btn-share" type="button">Share score</button></p>
+    <p class="links"><button class="linkbtn" id="btn-menu" type="button">Menu</button> · <button class="linkbtn" id="btn-share" type="button">Share score</button><span id="reset-wrap" hidden> · <button class="linkbtn" id="btn-reset-best" type="button">Reset best</button></span></p>
     <p class="tip" id="tip-row" hidden>Free to play, no ads. Enjoying it? <a id="tip-link" target="_blank" rel="noopener">&#9749; Buy the maker a coffee</a></p>
   </section>
 
@@ -215,6 +215,13 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <button class="play" id="btn-diary-close" type="button">Back</button>
     <p class="links"><button class="linkbtn" id="diary-share" type="button">Share this story</button></p>
     <div class="shelf" id="diary-shelf" hidden></div>
+  </section>
+
+  <section class="card" id="epick" hidden>
+    <h2>Endless mode</h2>
+    <p>Pick a difficulty. Each one keeps its own best.</p>
+    <div class="epick" id="epick-list"></div>
+    <p class="links"><button class="linkbtn" id="btn-epick-back" type="button">Back</button></p>
   </section>
 
   <section class="card" id="pause" hidden>
@@ -525,6 +532,17 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .diff button.god{background:#2a0f3d;color:#ffd84a}
 .diff button.god[aria-checked="true"]{background:#ffd84a;color:#2a0f3d}
 .godnew{color:#7a1010;font-size:13px}
+.epick{display:flex;flex-direction:column;gap:8px;max-width:340px;margin:6px auto 10px}
+.epick button{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;text-align:left;padding:9px 12px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit;cursor:pointer;box-shadow:0 3px 0 var(--ink)}
+.epick button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.epick b{font-size:17px}
+.epick small{grid-column:1;font-size:12px;font-weight:500;opacity:.8}
+.epick .eb{grid-column:2;grid-row:1 / span 2;font-size:13px;font-weight:700;text-align:right}
+.epick button.cur{background:var(--ink);color:var(--hazard)}
+.epick button.cur small{color:var(--paper)}
+.epick button.imp{border-color:#7a1010}
+.epick button.god{background:#2a0f3d;color:#ffd84a}
+.epick button.god small{color:#fff}
 .diffhow{margin:2px 0 8px;font-size:12px;min-height:1em}
 .enddiff{margin-top:14px}
 .diff .won{display:block;font-size:15px;line-height:1;letter-spacing:3px;margin-top:2px}
@@ -594,6 +612,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 .peppers label small{display:block;font-weight:500;font-size:12px}
 .peppers input{margin-top:2px;width:18px;height:18px;accent-color:var(--tomato)}
 .stat.best.met b{color:#9be37a}
+@media (max-width:600px){#stat-time.long{flex:1.25}#stat-time.long b{font-size:17px;line-height:1.45}}
 .newgame,.restart{margin:10px auto 0!important;font-size:15px}
 .restart .linkbtn{font-size:16px}
 .tip{margin:10px 0 0;font-size:14px;opacity:.75}
@@ -865,7 +884,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       bar = $('clockbar'), clockEl = $('clock'), statTime = $('stat-time'), statScore = $('stat-score'),
       startCard = $('start'), endCard = $('end'), playBtn = $('btn-play'), againBtn = $('btn-again'),
       quitBtn = $('btn-quit'), soundBtn = $('btn-sound'), tpl = $('roach-tpl'), spotEl = $('spot');
-  var CARDS = ['start', 'end', 'qprep', 'path', 'book', 'diary', 'options', 'looks', 'pause'];
+  var CARDS = ['start', 'end', 'qprep', 'path', 'book', 'diary', 'options', 'looks', 'pause', 'epick'];
 
   var splash = $('splash');
   if (splash) $('sp-run').appendChild(tpl.content.cloneNode(true));
@@ -1641,6 +1660,12 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function part(){ return (d.level - 1) / (span() - 1); }   // how far along the levels this game is
   function fresh(){ return d.level === 1 && !d.runScore; }        // nothing to continue
   function isOpen(u){ return lv() >= u.lvl || (mode === 'endless' && state === 'play' && !!R); }   // Endless comes after every power-up is earned, so it has them all
+  /* Endless speeds up like Tetris: every SPEED_HITS hits is a new speed level, with no top, so a run always ends in the end */
+  var SPEED_HITS = 10;       // hits per speed level
+  var SPEED_UP = 0.1;        // from level 4, each level makes the roaches this much faster than the usual top speed (level 13 is twice as fast)
+  var ESCAPE_KEEP = 0.93;    // each level a roach gets away this much sooner (8 s at level 1)
+  var ESCAPE_MIN = 1;        // but never sooner than this, in seconds
+  var ENDLESS_ROACHES = 5;   // roaches on the floor at once: one more each level, up to this
   var PU_SECS = 10;          // a power-up lasts this long, once per level
   var DBL_SECS = 2;          // a double smash while a power-up is on adds this many seconds to it (not to the cheese)
   var CHEESE_SECS = 6;       // the cheese bait lasts this long everywhere: every level, every difficulty and Endless. Double smashes don't extend it
@@ -1807,7 +1832,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   }
 
   /* ---------- Endless mode ---------- */
-  function escapeTime(){ return Math.max(3.2, 8 - R.hits * 0.04); }
+  function speedLevel(){ return 1 + Math.floor((R ? R.hits : 0) / SPEED_HITS); }   // Endless
+  function escapeTime(){ return Math.max(ESCAPE_MIN, 8 * Math.pow(ESCAPE_KEEP, speedLevel() - 1)); }
   function gotAway(r){ popText(r.x, r.y - 20 * scale, 'Got away!', 'bad'); snd('lost'); streakLost(); }   // Endless: it only breaks the multiplier
   /* Endless has no time limit and no lives. The first minute is free play. After it, the game stops when fewer than
      20% of the last 20 taps were on target, or when no cockroach has been hit for 10 seconds. The bar at the top of the
@@ -2127,6 +2153,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 
   function baseSpeed(){
     if (state !== 'play' && state !== 'victory') return BASE * 0.7 * scale;
+    if (mode === 'endless' && R) return Math.min(TOP, BASE + R.hits * STEP_UP) * (1 + Math.max(0, speedLevel() - 3) * SPEED_UP) * scale * DIFF().spd;   // Endless: the usual ramp to TOP, then 10% more each level from level 4, with no top
     var L = R && R.L, up = L && L.slowUp ? STEP_UP / 2 : STEP_UP;
     return Math.min(TOP, BASE + (R ? R.hits : 0) * up) * scale * (L ? L.spd : 1) * (mode === 'queen' ? Math.min(DIFF().qcap || 1.12, Math.sqrt(DIFF().spd)) : DIFF().spd);   // the Queen's guards speed up less: she is hard enough
   }
@@ -2385,6 +2412,16 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   /* ---------- Level and stickers ---------- */
   var lvlEl = $('lvl');
   function drawLevel(up){
+    if (mode === 'endless' && R && state !== 'idle'){        // Endless has no levels: the box shows the speed level instead, like Tetris
+      var sl = speedLevel();
+      if (R.speedShown && sl > R.speedShown) up = true;
+      R.speedShown = sl;
+      $('lvl-label').textContent = 'Speed'; $('lvl-n').textContent = sl;
+      $('lvl-bar').style.width = Math.round(R.hits % SPEED_HITS / SPEED_HITS * 100) + '%';
+      if (up){ lvlEl.classList.remove('up'); void lvlEl.offsetWidth; lvlEl.classList.add('up'); }
+      return;
+    }
+    $('lvl-label').textContent = 'Level';
     $('lvl-n').textContent = lv();
     var w = R && R.L && state === 'play' ? Math.min(1, R.pts / R.L.goal) : part();   // in a level: how close to the goal
     $('lvl-bar').style.width = Math.round(w * 100) + '%';
@@ -2464,6 +2501,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     roundLen = m === 'queen' ? QUEEN_ROUND : m === 'endless' ? 99999 : ROUND;
     if (m === 'endless') R.last = [];           // the last 20 taps: on target or not
     quitBtn.textContent = m === 'endless' ? 'Stop' : 'Quit';
+    $('stat-time').classList.toggle('long', m === 'endless');   // Endless shows m:ss, which needs a smaller font on a phone
     timeLeft = roundLen; shownTime = -1; slow = 1;
     state = 'play';
     clearMarks(); clearBugs();
@@ -2501,7 +2539,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 
   function wanted(){
     if (mode === 'queen') return R.q.stage === 1 ? Math.min(5, 2 + R.q.lvl) : 0;
-    if (mode === 'endless') return Math.min(5, 1 + Math.floor(R.hits / 12));
+    if (mode === 'endless') return Math.min(ENDLESS_ROACHES, speedLevel());
     if (R.L){ var k = 0; for (var i = 0; i < R.L.at.length; i++) if (R.hits >= R.L.at[i]) k = i; return R.L.bugs[k]; }
     return R.hits >= THIRD_AT ? 3 : R.hits >= SECOND_AT ? 2 : 1;
   }
@@ -2957,6 +2995,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     $('tip-row').hidden = !TIP_URL;
     if (TIP_URL) $('tip-link').href = TIP_URL;
     $('restart-row').hidden = !o.restart;
+    $('reset-wrap').hidden = !(mode === 'endless' && d.endlessBest);   // Endless: wipe the best (two taps)
+    $('btn-reset-best').textContent = 'Reset best'; $('btn-reset-best').removeAttribute('data-sure');
     $('btn-restart').textContent = o.restart === 'done' ? 'New game from level 1' : 'Start the game again from level 1';
     againBtn.textContent = o.again || 'Play again';
     againBtn.onclick = o.onAgain;
@@ -3726,7 +3766,23 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     showOnly('start');
   }
   $('night').addEventListener('change', function(){ d.night = this.checked; keep(); showStart(); });
-  $('btn-endless').addEventListener('click', function(){ startRound('endless'); });
+  /* Endless asks for a difficulty first (Padre). Endless keeps its own difficulty (d.ediff), separate from the levels */
+  var ENDLESS_HOW = { easy: 'Slower roaches, longer power-ups', medium: 'Normal speed', hard: 'Faster roaches, short power-ups, misses cost points',
+    imp: 'Even faster, roaches dodge, misses cost more', god: 'Twice as fast, roaches dodge, misses cost a lot' };
+  function showEndlessPick(){
+    var cur = diffOf('endless').id, bb = d.bestBy || {};
+    $('epick-list').innerHTML = DIFFS.filter(function(x){ return !x.locked || d.badges.qimp; }).map(function(x){
+      var best = x.id === cur ? d.endlessBest || 0 : (bb[x.id] || {}).endlessBest || 0;
+      return '<button type="button" class="' + x.id + (x.id === cur ? ' cur' : '') + '" data-id="' + x.id + '"><b>' + x.name + '</b><span class="eb">' + (best ? 'Best ' + fmt(best) : '') + '</span><small>' + ENDLESS_HOW[x.id] + '</small></button>';
+    }).join('');
+    showOnly('epick');
+  }
+  $('epick-list').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    snd('egg'); setDiff(b.getAttribute('data-id'), true, 'endless'); startRound('endless');
+  });
+  $('btn-epick-back').addEventListener('click', function(){ showStart(); });
+  $('btn-endless').addEventListener('click', showEndlessPick);
   $('btn-new').addEventListener('click', function(){       // two taps, so a slip can't wipe a game
     var b = this;
     if (!b.getAttribute('data-sure')){
@@ -3905,6 +3961,16 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   $('btn-book-close').addEventListener('click', showStart);
   $('btn-menu').addEventListener('click', menu);
   $('btn-share').addEventListener('click', share);
+  $('btn-reset-best').addEventListener('click', function(){   // two taps, so a slip can't wipe the Endless best
+    var b = this;
+    if (!b.getAttribute('data-sure')){ b.setAttribute('data-sure', '1'); b.textContent = 'Sure? Tap again to reset'; return; }
+    d.endlessBest = 0; keep();
+    $('reset-wrap').hidden = true;
+    $('end-rank').textContent = 'Endless best reset to 0';
+    var cells = $('end-break').children, last = cells[cells.length - 1];
+    if (last && last.querySelector('b')) last.querySelector('b').textContent = '0';
+    drawScore();
+  });
   lvlEl.addEventListener('click', function(){ if (state === 'idle' || state === 'over') showPath(); });
   function quit(){                             // leaving a level part way counts as not passing it
     if (state === 'play' && mode === 'endless' && R){ paused = false; field.classList.remove('menu'); $('pause').hidden = true; return finish(); }   // Endless: Stop ends the run and keeps the score
