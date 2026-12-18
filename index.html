@@ -219,9 +219,17 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
 
   <section class="card" id="pause" hidden>
     <h2>Paused</h2>
+    <div id="pause-main">
     <p>The clock and the cockroaches are waiting.</p>
     <button class="play" id="btn-resume" type="button">Resume</button>
     <p class="links"><span id="pause-endless" hidden><button class="linkbtn" id="btn-pause-again" type="button">Start over</button> · </span><button class="linkbtn" id="btn-pause-menu" type="button">Main menu</button> · <button class="linkbtn" id="btn-pause-opt" type="button">Options</button></p>
+    </div>
+    <div id="pause-pick" hidden>
+    <p>Start Endless over on:</p>
+    <div class="diff" id="pause-diff" role="radiogroup" aria-label="Difficulty for the new run"></div>
+    <p class="diffhow" id="pause-diff-how"></p>
+    <p class="links"><button class="linkbtn" id="btn-pause-back" type="button">Back</button></p>
+    </div>
     <p class="small keys">On a keyboard, Esc, P or Space pauses and resumes. Keys 1 to 5 use the power-ups.</p>
   </section>
 
@@ -3818,6 +3826,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       if (state !== 'play' || paused) return;
       paused = true; showOnly('pause'); field.classList.add('menu');
       $('pause-endless').hidden = mode !== 'endless';   // Endless can be started over from here
+      $('pause-main').hidden = false; $('pause-pick').hidden = true;
       try { $('btn-resume').focus({ preventScroll: true }); } catch (err) {}
     } else if (paused && !$('pause').hidden){ $('pause').hidden = true; unpause(); }
   }
@@ -3845,7 +3854,20 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function keepEndlessBest(){       // leaving an Endless run from the menu still keeps its score as the best if it beats it
     if (mode === 'endless' && R && R.pts > (d.endlessBest || 0)){ d.endlessBest = R.pts; keep(); }
   }
-  $('btn-pause-again').addEventListener('click', function(){ keepEndlessBest(); startRound('endless'); });
+  $('btn-pause-again').addEventListener('click', function(){   // Start over: pick the difficulty for the new run first
+    var df = DIFF();
+    $('pause-diff').innerHTML = DIFFS.filter(function(x){ return !x.locked || d.badges.qimp; }).map(function(x){
+      return '<button type="button" role="radio" class="' + x.id + '" data-id="' + x.id + '" aria-checked="' + (x === df) + '">' + x.name + '</button>'; }).join('');
+    $('pause-diff-how').textContent = 'Now: ' + df.name + '. Tap one to start a new run.';
+    $('pause-main').hidden = true; $('pause-pick').hidden = false;
+    try { $('pause-diff').querySelector('[aria-checked="true"]').focus({ preventScroll: true }); } catch (err) {}
+  });
+  $('pause-diff').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b || !paused || mode !== 'endless') return;
+    snd('egg'); keepEndlessBest();              // the run being left keeps its best on its own difficulty
+    setDiff(b.getAttribute('data-id'), true); startRound('endless');
+  });
+  $('btn-pause-back').addEventListener('click', function(){ $('pause-pick').hidden = true; $('pause-main').hidden = false; });
   $('btn-pause-menu').addEventListener('click', function(){   // the start screen; leaving a level part way counts as not passing it, as Quit does
     if (mode === 'endless'){ keepEndlessBest(); stopPlay(); menu(); }
     else quit();
