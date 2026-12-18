@@ -1655,7 +1655,12 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
       how: 'Twice as hard as Impossible. Unlocked by beating the Queen on Impossible', badge: 'qgod', locked: true }
   ];
   function DIFF(){ if (!DIFFS) return { qh: 0, qg: 0, spd: 1, goal: 1, pu: 10, puffs: 6, tele: 1 };   // asked before the list is set up
-    for (var i = 0; i < DIFFS.length; i++) if (DIFFS[i].id === (d && d.diff)) return DIFFS[i]; return DIFFS[1]; }
+    return diffOf(eOn ? 'endless' : 'levels'); }
+  // The level game and Endless each keep their own difficulty: d.diff for the levels, d.ediff for Endless (the levels' one until first picked).
+  var eOn = false;           // true from the start of an Endless run until the start screen comes back
+  function diffOf(which){
+    var id = d && (which === 'endless' ? d.ediff || d.diff : d.diff);
+    for (var i = 0; i < DIFFS.length; i++) if (DIFFS[i].id === id) return DIFFS[i]; return DIFFS[1]; }
   function goalOf(L){ return L && L.goal ? Math.max(50, Math.round(L.goal * DIFF().goal / 50) * 50) : 0; }
   function scaleL(L){ if (!L) return L; var c = {}; for (var k in L) c[k] = L[k]; c.goal = goalOf(L); return c; }
   function howOf(L){ return L.queen ? L.how.replace('12 guards', qGuards(1) + ' guards').replace('10 times', qHits(1) + ' times') : L.how; }
@@ -2440,6 +2445,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   function goldEvery(){ return every(GOLD_EVERY) * (R.L && R.L.gold ? R.L.gold : 1); }
 
   function startRound(m){
+    eOn = m === 'endless';
     heldFor = 0;
     paused = false;
     field.classList.remove('menu');
@@ -3602,6 +3608,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   /* ---------- Menus ---------- */
   function showOnly(id){ CARDS.forEach(function(c){ $(c).hidden = c !== id; }); var el = $(id); if (el) el.scrollTop = 0; }
   function menu(){
+    eOn = false;
     paused = false;
     field.classList.remove('menu');
     vT.forEach(clearTimeout); vT = [];
@@ -3629,14 +3636,26 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     }
     return d.beat;
   }
-  function setDiff(id, stay){      // each difficulty keeps its own records; stay: don't go back to the start screen
+  // Each difficulty keeps its own records. stay: don't go back to the start screen.
+  // which: 'levels' or 'endless'; left out, it is the game being played (or the Endless difficulty card, when that is open).
+  function setDiff(id, stay, which){
+    if (!which){ var ep = $('epick'); which = eOn || (ep && !ep.hidden) ? 'endless' : 'levels'; }
     if (id === 'god') d.godNew = false;
-    var old = DIFF().id; if (old === id) return;
+    var old = diffOf(which).id; if (old === id) return;
     d.bestBy = d.bestBy || {};
-    d.bestBy[old] = { best: d.best, endlessBest: d.endlessBest || 0, bestRun: d.bestRun || 0, qBest: d.qBest || 0 };
-    var b = d.bestBy[id] || { best: 0, endlessBest: 0, bestRun: 0, qBest: 0 };
-    d.best = b.best; d.endlessBest = b.endlessBest; d.bestRun = b.bestRun; d.qBest = b.qBest;
-    d.diff = id; keep();
+    var was = d.bestBy[old] = d.bestBy[old] || {}, b = d.bestBy[id] || {};
+    if (which === 'endless'){                   // Endless: only its own best swaps; the level game's difficulty stays as it was
+      if (!d.ediff) d.ediff = d.diff;
+      was.endlessBest = d.endlessBest || 0;
+      d.endlessBest = b.endlessBest || 0;
+      d.ediff = id;
+    } else {
+      was.best = d.best; was.bestRun = d.bestRun || 0; was.qBest = d.qBest || 0;
+      d.best = b.best || 0; d.bestRun = b.bestRun || 0; d.qBest = b.qBest || 0;
+      if (!d.ediff) d.ediff = d.diff;           // the first split: Endless stays on the difficulty it had
+      d.diff = id;
+    }
+    keep();
     if (!stay) showStart();
   }
   function drawEndDiff(){           // the end card: change the difficulty for the next game without going back to the menu
@@ -3651,9 +3670,10 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     snd('egg'); setDiff(b.getAttribute('data-id'), true); drawEndDiff(); drawScore();
     var rw = $('reset-wrap'); if (rw && DIFF().id !== was) rw.hidden = true;   // Endless's Reset best would now hit the newly picked difficulty's best
   });
-  $('diff').addEventListener('click', function(e){ var b = e.target.closest('button'); if (b){ snd('egg'); setDiff(b.getAttribute('data-id')); } });
+  $('diff').addEventListener('click', function(e){ var b = e.target.closest('button'); if (b){ snd('egg'); setDiff(b.getAttribute('data-id'), false, 'levels'); } });
   function showStart(){
-    var df = DIFF(), bt = beat(), marks = d.queens > 0 || (d.king || 0) > 0;   // crowns on the picker once a boss has been beaten
+    eOn = false;
+    var df = diffOf('levels'), bt = beat(), marks = d.queens > 0 || (d.king || 0) > 0;   // crowns on the picker once a boss has been beaten
     $('diff').innerHTML = DIFFS.filter(function(x){ return !x.locked || d.badges.qimp; }).map(function(x){ return '<button type="button" role="radio" class="' + x.id + '" data-id="' + x.id + '" aria-checked="' + (x === df) + '"' +
       (marks ? ' aria-label="' + x.name + '. Queen ' + (bt.q[x.id] ? 'beaten' : 'not beaten yet') + '. King ' + (bt.k[x.id] ? 'beaten' : 'not beaten yet') + '."' : '') + '>' + x.name +
       (marks ? '<small class="won"><i' + (bt.q[x.id] ? ' class="on"' : '') + '>&#9819;</i><i' + (bt.k[x.id] ? ' class="on"' : '') + '>&#9818;</i></small>' : '') + '</button>'; }).join('');
@@ -3680,7 +3700,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     $('queen-label').textContent = queenName(qLevel());
     $('queen-what').textContent = 'Rematch, beaten ' + d.queens + (d.queens === 1 ? ' time' : ' times');
     /* Endless is featured at the top of the start card and open to everyone (Padre asked) */
-    $('endless-what').textContent = d.endlessBest ? 'Your best ' + fmt(d.endlessBest) : '';
+    $('endless-what').textContent = d.endlessBest ? 'Your best ' + fmt(d.endlessBest) + ' on ' + diffOf('endless').name : '';
     $('endless-what').hidden = !d.endlessBest;
     $('modes').hidden = !has('daily') && !has('rematch');
     /* Only the power-ups won so far in this game: the rest are on the path */
