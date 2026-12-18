@@ -1673,10 +1673,10 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   var DIFFS = [              // spd: roach speed, goal: level goals, pu: power-up seconds, puffs: spray, qh/qg: extra Queen hits/guards, tele: Queen teleport gaps
     { id: 'easy',   name: 'Easy',       spd: 0.6,  goal: 0.45, pu: 20, puffs: 10, qh: -4, qg: -6, tele: 2, reach: 1.25, how: 'Slow roaches, low goals, long power-ups, bigger tap area', badge: 'qeasy' },   // reach: how far from a roach a tap still hits it
     { id: 'medium', name: 'Medium',     spd: 1,    goal: 1,   pu: 10, puffs: 6, qh: 0,  qg: 0,  tele: 1,   how: 'The game as it was made to be played' },
-    { id: 'hard',   name: 'Hard',       spd: 1.25, goal: 1.5, pu: 6,  puffs: 5, qh: 2,  qg: 2,  tele: 0.75, missPts: 10, how: 'Faster roaches, higher goals, short power-ups, misses cost points', badge: 'qhard' },
-    { id: 'imp',    name: 'Impossible', spd: 1.5,  goal: 2,   pu: 5,  puffs: 4, qh: 2,  qg: 0,  tele: 0.7, one: true, dodge: 0.25, missPts: 20,
-      how: 'Roaches dodge, misses cost points, one power-up a level', badge: 'qimp' },
-    { id: 'god',    name: 'God',        spd: 2,    goal: 3.5, pu: 4,  puffs: 3, qh: 6,  qg: 4,  tele: 0.45, one: true, dodge: 0.45, missPts: 40, dodgeFree: true, qcap: 1.3,
+    { id: 'hard',   name: 'Hard',       spd: 1.25, goal: 1.5, pu: 6,  puffs: 5, qh: 2,  qg: 2,  tele: 0.75, how: 'Faster roaches, higher goals, short power-ups', badge: 'qhard' },
+    { id: 'imp',    name: 'Impossible', spd: 1.5,  goal: 2,   pu: 5,  puffs: 4, qh: 2,  qg: 0,  tele: 0.7, one: true, dodge: 0.25,
+      how: 'Roaches dodge, one power-up a level', badge: 'qimp' },
+    { id: 'god',    name: 'God',        spd: 2,    goal: 3.5, pu: 4,  puffs: 3, qh: 6,  qg: 4,  tele: 0.45, one: true, dodge: 0.45, qcap: 1.3,
       how: 'Twice as hard as Impossible. Unlocked by beating the Queen on Impossible', badge: 'qgod', locked: true }
   ];
   function DIFF(){ if (!DIFFS) return { qh: 0, qg: 0, spd: 1, goal: 1, pu: 10, puffs: 6, tele: 1 };   // asked before the list is set up
@@ -2857,7 +2857,6 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     snd('thud');
     R.misses++;
     streakLost();
-    if (DIFF().missPts && R.pts > 0 && !(dodged && DIFF().dodgeFree)){ R.pts = Math.max(0, R.pts - DIFF().missPts); drawScore(); popText(px, py - 30, '-' + DIFF().missPts, 'bad'); }
     if (mode === 'queen' && R.peppers.nomiss){ timeLeft -= 3; popText(px, py - 30, '-3s', 'bad'); }
     if (!dodged) queenMiss(px, py, 'floor');
     for (var i = 0; i < bugs.length; i++){   // a near miss makes it bolt
@@ -3767,8 +3766,8 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
   }
   $('night').addEventListener('change', function(){ d.night = this.checked; keep(); showStart(); });
   /* Endless asks for a difficulty first (Padre). Endless keeps its own difficulty (d.ediff), separate from the levels */
-  var ENDLESS_HOW = { easy: 'Slower roaches, longer power-ups', medium: 'Normal speed', hard: 'Faster roaches, short power-ups, misses cost points',
-    imp: 'Even faster, roaches dodge, misses cost more', god: 'Twice as fast, roaches dodge, misses cost a lot' };
+  var ENDLESS_HOW = { easy: 'Slower roaches, longer power-ups', medium: 'Normal speed', hard: 'Faster roaches, short power-ups',
+    imp: 'Even faster, roaches dodge', god: 'Twice as fast, roaches dodge' };
   function showEndlessPick(){
     var cur = diffOf('endless').id, bb = d.bestBy || {};
     $('epick-list').innerHTML = DIFFS.filter(function(x){ return !x.locked || d.badges.qimp; }).map(function(x){
