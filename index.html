@@ -228,7 +228,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     <p>Start Endless over on:</p>
     <div class="diff" id="pause-diff" role="radiogroup" aria-label="Difficulty for the new run"></div>
     <p class="diffhow" id="pause-diff-how"></p>
-    <p class="links"><button class="linkbtn" id="btn-pause-back" type="button">Back</button></p>
+    <p class="links"><button class="linkbtn" id="btn-pause-back" type="button">Back to the game</button></p>
     </div>
     <p class="small keys">On a keyboard, Esc, P or Space pauses and resumes. Keys 1 to 5 use the power-ups.</p>
   </section>
@@ -3867,7 +3867,7 @@ button:focus-visible{outline:3px solid var(--tomato);outline-offset:3px}
     snd('egg'); keepEndlessBest();              // the run being left keeps its best on its own difficulty
     setDiff(b.getAttribute('data-id'), true); startRound('endless');
   });
-  $('btn-pause-back').addEventListener('click', function(){ $('pause-pick').hidden = true; $('pause-main').hidden = false; });
+  $('btn-pause-back').addEventListener('click', function(){ setPause(false); });   // Back works like Esc: close the menu and go on playing
   $('btn-pause-menu').addEventListener('click', function(){   // the start screen; leaving a level part way counts as not passing it, as Quit does
     if (mode === 'endless'){ keepEndlessBest(); stopPlay(); menu(); }
     else quit();
